@@ -336,7 +336,7 @@ for (const i of BT) {
   const nApps = i.apps.filter(a => a.rec).length, nAlt = i.apps.length - nApps;
   const title = `Stravik ${i.pn} ${btDesc(i)} | ${i.box} case`.slice(0, 120);
   const desc = `Stravik ${btLc(btDesc(i))}, ${i.ser}, case ${i.box} (${i.l} × ${i.w} × ${i.h} mm).` + (i.sab.length ? ` SAB ${i.sab.join(" / ")}.` : "") + (mk.length ? ` Fits ${list(mk, 4)}.` : "");
-  const item = { key: i.pn, no: i.pn, cat: "Batteries", desc: btDesc(i).replace(" 12V", "") + ", " + i.box + " case", link: `/part/${i.pn}/`, kind: "bat" };
+  const item = { key: i.pn, no: i.pn, cat: "Batteries", desc: btDesc(i).replace(" 12V", "") + ", " + i.box + " case" + (i.sab.length ? ", SAB " + i.sab.join(" / ") : ""), link: `/part/${i.pn}/`, kind: "bat" };
   const ss = i.t === "EFB" || i.t === "AGM" || /Start-Stop/.test(i.ser);
   const tabs = [["description", "Description"], ["features", "Features & benefits"], ["specifications", "Technical specifications"], ["vehicles", "Application"], ["warranty", "Warranty"], ["disclaimer", "Disclaimer"]];
   const vehicles = (i.apps.length ? `<p class="pp-note">Matched by SAB size: the battery fits vehicles whose recommended battery size is SAB ${esc(i.sab.join(" / "))}${nAlt ? ", and can be used where it is the alternative size" : ""}. ${nApps} ${nApps === 1 ? "vehicle" : "vehicles"}, ${mk.length} ${mk.length === 1 ? "make" : "makes"}${nAlt ? `, plus ${nAlt} as the alternative size` : ""} (South African applications, SABAT).</p>` +

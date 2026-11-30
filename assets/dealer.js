@@ -610,7 +610,7 @@ async function cart(app){
   // each cart line is one part in one condition: new (N) or remanufactured (R), allowed and priced on its own
   const po=filtering();
   const L=items.map(i=>{const x=by[i.no]||{},cond=condOf(i),R=cond==="R",price=R?x.price_r:x.price;
-    return {i,cond,price:price==null?null:Number(price),desc:x.description||i.desc||"",ok:!!(R?x.allowed_r:x.allowed)&&!(po&&price==null)};});
+    return {i,cond,price:price==null?null:Number(price),desc:((d,m)=>m&&!/\bSAB\b/.test(d)?d+m[0]:d)(x.description||i.desc||"",i.kind==="bat"&&/, SAB [^,]+$/.exec(i.desc||"")),ok:!!(R?x.allowed_r:x.allowed)&&!(po&&price==null)};});
   const ok=L.filter(l=>l.ok),no=L.filter(l=>!l.ok);
   const cw=l=>l.cond==="R"?` <span class="dcond">Remanufactured</span>`:"";
   // where to deliver: the store, one of the customer's delivery addresses, or another address typed for this order

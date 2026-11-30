@@ -107,7 +107,7 @@ const clampQty=q=>Math.max(1,Math.min(99999,parseInt(q,10)||1));
 const Cart={
   items:cartLoad,
   has:k=>cartLoad().some(i=>i.key===k),
-  add(it,qty){const items=cartLoad(),ex=items.find(i=>i.key===it.key);if(ex)ex.qty=clampQty((ex.qty||1)+(qty||1));else items.push(Object.assign({note:""},it,{qty:clampQty(qty||1)}));cartSave(items);return !ex;},
+  add(it,qty){const items=cartLoad(),ex=items.find(i=>i.key===it.key);if(ex){ex.qty=clampQty((ex.qty||1)+(qty||1));if(it.desc)ex.desc=it.desc;}else items.push(Object.assign({note:""},it,{qty:clampQty(qty||1)}));cartSave(items);return !ex;},
   remove(k){cartSave(cartLoad().filter(i=>i.key!==k));},
   set(k,f,v){cartSave(cartLoad().map(i=>{if(i.key===k)i[f]=v;return i;}));},
   clear(){cartSave([]);}

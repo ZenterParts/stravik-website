@@ -86,6 +86,8 @@ table.list tbody tr:hover{background:var(--sand)}
 .th img{max-width:100%;max-height:100%}
 td .pnl{font-family:var(--disp);font-weight:700;font-size:16px}
 .dwl{border:1px solid var(--line);background:#fff;border-radius:3px;padding:3px 8px;font-family:var(--disp);font-weight:700;color:var(--db);cursor:pointer}
+.addc{border:0;background:var(--bronze);color:#fff;border-radius:3px;padding:5px 12px;font-family:var(--disp);font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
+.addc:hover{background:var(--db)}
 .dwl:hover{border-color:var(--bronze)}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sand);color:var(--db)}
 .badge.efb{background:#e3ecf7;color:#1d4f8f}.badge.agm{background:#e6f1ea;color:#1d6b3a}.badge.hdb{background:#ece9f5;color:#4a3d8a}

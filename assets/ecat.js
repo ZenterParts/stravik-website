@@ -348,11 +348,11 @@ function card(r){
    <div class="kv"><span>Size</span><b>${r.L} × ${r.W} × ${r.H}</b><span>Layout</span><b>${esc(r.layout)}</b><span>SAB</span><b>${esc(r.sab||"–")}</b><span>Made in</span><b>${esc(ORG[r.origin])}</b></div>
    <div class="cfoot"><span>${(vByPn[r.pn]||[]).length} vehicle applications</span>${r.dwg?`<span class="dwb">Drawing ${esc(r.dwg)}</span>`:""}</div></div></button>`;
 }
-const COLS=[["","",null],["pn","Part no."],["","Your price","n"],["type","Type"],["series","Series"],["box","Case"],["ah","Ah","n"],["cca","CCA","n"],["L","L × W × H"],["layout","Layout"],["hd","Hold-down"],["sab","SAB"],["origin","Made in"],["dwg","Drawing"]];
+const COLS=[["","",null],["pn","Part no."],["","Your price","n"],["type","Type"],["series","Series"],["box","Case"],["ah","Ah","n"],["cca","CCA","n"],["L","L × W × H"],["layout","Layout"],["hd","Hold-down"],["sab","SAB"],["origin","Made in"],["dwg","Drawing"],["","",null]];
 function row(r){const p=photo(r)||dwthumb(r.dwg);
   return `<tr data-pn="${esc(r.pn)}"><td><span class="th">${p?`<img src="${p}" alt="" loading="lazy">`:""}</span></td><td><span class="pnl">${esc(r.pn)}</span></td><td class="n"><span class="eprice" data-p="${esc(r.pn)}"></span></td><td><span class="badge ${r.type.toLowerCase()}">${esc(r.type==="HDB"?"Heavy duty":r.type)}</span></td>
   <td>${esc(r.series)}</td><td>${esc(r.box)}</td><td class="n">${esc(r.ah)}</td><td class="n">${esc(r.cca)}</td><td>${r.L} × ${r.W} × ${r.H}</td><td>${esc(r.layout)}</td><td>${esc(r.hd)}</td><td>${esc(r.sab||"–")}</td><td>${esc(ORG[r.origin])}</td>
-  <td>${r.dwg?`<button type="button" class="dwl" data-dw="${esc(r.dwg)}" data-pn="${esc(r.pn)}">${esc(r.dwg)}</button>`:""}</td></tr>`;}
+  <td>${r.dwg?`<button type="button" class="dwl" data-dw="${esc(r.dwg)}" data-pn="${esc(r.pn)}">${esc(r.dwg)}</button>`:""}</td><td><button type="button" class="addc" data-add="${esc(r.pn)}">${addShort(r.pn)}</button></td></tr>`;}
 function paint(){
   const out=$("#out"),sl=list.slice(0,st.shown);
   if(!list.length){out.innerHTML=`<div class="empty"><b>No batteries match.</b><br>Try a part number, case (e.g. L3), SAB number (e.g. 646) or remove a filter.</div>`;}
@@ -364,6 +364,7 @@ function paint(){
 $("#more").addEventListener("click",()=>{st.shown+=st.view==="list"?100:48;paint();});
 $("#out").addEventListener("click",e=>{
   const th=e.target.closest("th[data-k]");if(th){const k=th.dataset.k==="L"?"L":th.dataset.k;st.sort=st.sort===k?"-"+k:k;const o=[...$("#sort").options].find(x=>x.value===st.sort);$("#sort").value=o?st.sort:"range";run(false);return;}
+  const ad=e.target.closest(".addc");if(ad){const r=byPn[ad.dataset.add];if(r){cartAdd(r);addRefresh();}return;}
   const dw=e.target.closest(".dwl");if(dw){openPart(dw.dataset.pn,"d");return;}
   const c=e.target.closest("[data-pn]");if(c)openPart(c.dataset.pn);});
 
@@ -466,7 +467,7 @@ function openPart(pn,v,order){
     vb.innerHTML=m.slice(0,300).map(v=>{const rec=v.fit.includes(r.pn);return `<tr><td>${esc(v.m)}</td><td>${esc(v.o)}</td><td>${esc(v.y)}</td><td><span class="rec${rec?"":" alt"}">${esc(rec?v.r+" rec.":(v.a||v.r)+" alt.")}</span></td></tr>`}).join("");
     $("#d-vn").textContent=m.length>300?`Showing 300 of ${m.length} – type a make or model to narrow the list`:`${m.length} shown`;};vf.addEventListener("input",draw);draw();}
   $("#g-guide").onclick=()=>{closeD();tab("gd");scrollTo(0,0);};wireUpgrade(r);
-  $("#g-add").onclick=()=>{cartAdd(r);$("#g-add").textContent=addLabel(r.pn);};
+  $("#g-add").onclick=()=>{cartAdd(r);$("#g-add").textContent=addLabel(r.pn);addRefresh();};
   const i=seq.indexOf(r.pn);$("#d-prev").disabled=i<=0;$("#d-next").disabled=i<0||i>=seq.length-1;
   $("#gscroll").scrollTop=0;
   if(dlg.hidden){dlg.hidden=false;document.body.style.overflow="hidden";$("#d-close").focus();}
@@ -487,11 +488,13 @@ document.addEventListener("keydown",e=>{
   if(!dlg.hidden&&fs.hidden&&!/INPUT|SELECT/.test(act().tagName)){if(e.key==="ArrowRight")$("#d-next").click();if(e.key==="ArrowLeft")$("#d-prev").click();}});
 
 /* ---------- cart: the website's cart (signed-in customers see their prices there) ---------- */
-const citem=r=>({key:r.pn,no:r.pn,cat:"Batteries",desc:TNAME[r.type]+" "+r.ah+"Ah "+r.cca+"A (EN), "+r.box+" case",link:"/part/"+r.pn+"/",kind:"bat"});
+const citem=r=>({key:r.pn,no:r.pn,cat:"Batteries",desc:TNAME[r.type]+" "+r.ah+"Ah "+r.cca+"A (EN), "+r.box+" case"+(r.sab?", SAB "+r.sab:""),link:"/part/"+r.pn+"/",kind:"bat"});
 const cqty=pn=>{const C=window.STV&&STV.Cart;if(!C)return 0;const it=C.items().find(i=>i.key===pn);return it?it.qty||1:0;};
 const addLabel=pn=>{const n=cqty(pn);return n?"In cart ("+n+") · add 1":"Add to cart";};
+const addShort=pn=>{const n=cqty(pn);return n?"In cart ("+n+") · +1":"Add to cart";};
+const addRefresh=()=>$$(".addc").forEach(b=>{b.textContent=addShort(b.dataset.add);});
 function cartAdd(r){if(!window.STV)return;STV.Cart.add(citem(r),1);STV.toast("1 × "+r.pn+" added to your cart");}
-addEventListener("storage",()=>{if(!dlg.hidden&&cur){const a=$("#g-add");if(a)a.textContent=addLabel(cur.pn);}});
+addEventListener("storage",()=>{addRefresh();if(!dlg.hidden&&cur){const a=$("#g-add");if(a)a.textContent=addLabel(cur.pn);}});
 
 /* ---------- battery guide and warranty (added) ---------- */
 const WARRANTY_URL="/warranty/battery/";
