@@ -77,7 +77,7 @@ const CATS={
   "wiper-blades":{
     photo:"/assets/img/wiper-blades/photo.webp",
     icon:"wiper",
-    title:"Wiper blades", one:"wiper blade", many:"wiper blades", cat:"Wiper Blades", data:"/wiper-blades.json", vehicles:false,
+    title:"Wiper blades", one:"wiper blade", many:"wiper blades", cat:"Wiper Blades", data:"/wiper-blades.json", vehicles:true,
     crumbs:[["Our products","#/products"]],
     lead:"Conventional, flat, hybrid, rear and truck and bus wiper blades. Find the right Stravik blade by Stravik number, OE or cross-reference number, or size.",
     placeholder:"Stravik no., OE no., Bosch / Denso / Valeo no., or size (e.g. 22)",
