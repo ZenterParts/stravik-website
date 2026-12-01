@@ -1,4 +1,4 @@
-// The Autobarn page (/autobarn/): the network's own way in to Stravik.
+// The network page (/autobarn/ for Autobarn, /network/?n=<code> for every other network): a network's own way in to Stravik.
 //   - not signed in: sign in (the same customer accounts as the rest of the site, assets/dealer.js)
 //   - a store: a short welcome with the way to its range, cart and orders
 //   - the head office: its dashboard. Orders of the stores under it (who ordered what, how many, when), the store list,
@@ -8,7 +8,13 @@
 // Nothing here is in a public file: every function answers only the signed-in account it is meant for.
 (function(){
 "use strict";
-const NET=document.body.dataset.network||"autobarn",NAME=document.body.dataset.networkName||"Autobarn";
+// which network: fixed by the page (/autobarn/) or ?n=<code> on the shared page (/network/); a signed-in account of a
+// network always gets its own network's name
+let NET=document.body.dataset.network||new URLSearchParams(location.search).get("n")||"",NAME=document.body.dataset.networkName||"";
+const FOR=()=>NAME?`Stravik for ${NAME}`:"Stravik";
+const fileName=s=>String(s||"network").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+const netPath=c=>window.StravikDealer.networkPath(c);
+function setNet(code,name){NET=code||NET;NAME=name||NAME;const b=document.querySelector("header.site .brand");if(b&&NET){b.href=netPath(NET);b.setAttribute("aria-label",FOR());}}
 const app=document.getElementById("app");
 const SD=()=>window.StravikDealer;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -33,8 +39,8 @@ let C=null;   // Supabase client
 // sign in
 // ---------------------------------------------------------------------------------------------------------------
 function signIn(){
-  document.title=NAME+" login | Stravik";
-  app.innerHTML=head(NAME+" stores","Sign in to see your Stravik range and prices, send orders and follow them to delivery.","Stravik for "+NAME)+
+  document.title=(NAME?NAME+" login":"Sign in")+" | Stravik";
+  app.innerHTML=head(NAME?NAME+" stores":"Sign in","Sign in to see your Stravik range and prices, send orders and follow them to delivery.",FOR())+
   `<div class="wrap ab-in">
     <form class="enq ab-card" id="abf" novalidate>
       <h2 class="full">Sign in</h2>
@@ -44,9 +50,9 @@ function signIn(){
       <div class="status" id="abst" role="alert"></div>
     </form>
     <aside class="ab-side">
-      <h2>New ${esc(NAME)} store?</h2>
-      <p>Each store has its own account. Register your store once; we check it with ${esc(NAME)} head office and email you when your prices are ready.</p>
-      <p><a class="btn line" href="/#/dealer?m=new&g=${esc(NET)}">Register your store</a></p>
+      <h2>${NAME?"New "+esc(NAME)+" store?":"New store?"}</h2>
+      <p>Each store has its own account. Register your store once; we check it with ${NAME?esc(NAME)+" head office":"your head office"} and email you when your prices are ready.</p>
+      <p><a class="btn line" href="/#/dealer?m=new${NET?"&g="+esc(encodeURIComponent(NET)):""}">Register your store</a></p>
       <h2>What you can do here</h2>
       <ul><li>See the Stravik range stocked in South Africa, with your prices</li><li>Order online for delivery to your store</li><li>Follow each order, its invoice and its delivery</li></ul>
     </aside>
@@ -75,13 +81,13 @@ async function signOut(){try{await C.auth.signOut();}catch(e){}try{await SD().re
 // accounts that are not a head office
 // ---------------------------------------------------------------------------------------------------------------
 function note(title,html){
-  app.innerHTML=head(title,null,"Stravik for "+NAME)+`<div class="wrap ab-note"><div class="dnote">${html}</div><p><button class="btn line" type="button" id="about">Sign out</button></p></div>`;
+  app.innerHTML=head(title,null,FOR())+`<div class="wrap ab-note"><div class="dnote">${html}</div><p><button class="btn line" type="button" id="about">Sign out</button></p></div>`;
   app.querySelector("#about").onclick=signOut;
 }
 function store(d){
   document.title=(d.trading_name||d.company_name)+" | Stravik";
   const sa=SD().state.sa,landed=sa&&sa.parts_in_stock>0;
-  app.innerHTML=head(d.trading_name||d.company_name,sa?(landed?`${num(sa.parts_in_stock)} Stravik parts are in stock in South Africa for your store.`:`${num(sa.parts)} Stravik parts are on their way to South Africa${sa.expected_from?", first deliveries expected in "+esc(monthOf(sa.expected_from)):""}.`):"Your Stravik account.",d.head_office?d.head_office:"Stravik for "+NAME)+
+  app.innerHTML=head(d.trading_name||d.company_name,sa?(landed?`${num(sa.parts_in_stock)} Stravik parts are in stock in South Africa for your store.`:`${num(sa.parts)} Stravik parts are on their way to South Africa${sa.expected_from?", first deliveries expected in "+esc(monthOf(sa.expected_from)):""}.`):"Your Stravik account.",d.head_office?d.head_office:FOR())+
   `<div class="wrap ab-note"><div class="ab-go"><a class="btn gold" href="/">See your range and prices</a><a class="btn line" href="/#/cart">Your cart</a><a class="btn line" href="/#/dealer">Your orders</a></div>
    <p class="dhint">Signed in as ${esc(d.email)}. <button type="button" class="linkbtn" id="about">Sign out</button></p></div>`;
   app.querySelector("#about").onclick=signOut;
@@ -113,7 +119,7 @@ function hq(d){
   document.title=NAME+" head office | Stravik";
   const t=(location.hash||"").replace(/^#\/?/,"");if(TABS.some(x=>x[0]===t))H.tab=t;
   const D=H.data,stores=D.stores,reg=stores.filter(s=>s.registered).length;
-  app.innerHTML=head((D.network&&D.network.name||NAME)+" head office","Every order your stores send to Stravik, the parts they order, your prices and the launch dates.","Stravik for "+NAME)+
+  app.innerHTML=head((D.network&&D.network.name||NAME)+" head office","Every order your stores send to Stravik, the parts they order, your prices and the launch dates.",FOR())+
   `<section class="ab-stats" aria-label="Your network in numbers"><div class="wrap" id="abstats"></div></section>
    <div class="wrap ab-dash">
      <div class="ab-tabs" role="tablist">${TABS.map(x=>`<button type="button" role="tab" data-tab="${x[0]}" aria-selected="${x[0]===H.tab}">${esc(x[1])}</button>`).join("")}</div>
@@ -178,7 +184,7 @@ function paneOrders(){
       rows:os.map(o=>[day(o.created_at),o.order_no,o.store,o.po_ref||"",o.lines,o.units,Number(o.subtotal||0),Number(o.vat_amount||0),Number(o.total||0),st(o.status),o.invoice_no||""])},
     {name:"Order lines",widths:[12,18,32,14,50,16,8,12,14,20],head:["Date","Order","Store","Part","Description","Range","Qty","Price excl. VAT","Total excl. VAT","Status"],
       rows:os.flatMap(o=>(o.items||[]).map(i=>[day(o.created_at),o.order_no,o.store,i.pn,i.description||"",i.range||"",i.qty,Number(i.price||0),Number(i.total||0),st(o.status)]))}
-  ],"Stravik_"+NAME+"_orders.xlsx");
+  ],"Stravik_"+fileName(NAME)+"_orders.xlsx");
 }
 
 // ---- Stores: every store of the network, registered with Stravik or not
@@ -216,7 +222,7 @@ function paneProducts(){
     {name:"By part",widths:[14,50,16,8,14,60],head:["Part","Description","Range","Units","Value excl. VAT","Ordered by (units)"],rows:pr.map(p=>[p.pn,p.d||"",p.r,p.u,p.v,Array.from(p.s).map(x=>x[0]+" ("+x[1]+")").join(", ")])},
     {name:"By store and part",widths:[32,14,50,16,8],head:["Store","Part","Description","Range","Units"],rows:pr.flatMap(p=>Array.from(p.s).map(x=>[x[0],p.pn,p.d||"",p.r,x[1]])).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]))},
     {name:"By range",widths:[18,8,8,8,14],head:["Range","Parts","Stores","Units","Value excl. VAT"],rows:rr.map(r=>[r.r,r.p.size,r.s.size,r.u,r.v])}
-  ],"Stravik_"+NAME+"_parts_ordered.xlsx");
+  ],"Stravik_"+fileName(NAME)+"_parts_ordered.xlsx");
 }
 
 // ---- Price list: the South African range with the head office's prices, and its own suggested price per part
@@ -337,13 +343,19 @@ async function readSug(file){
 // start
 // ---------------------------------------------------------------------------------------------------------------
 async function start(){
-  app.innerHTML=head(NAME,"Loading…","Stravik for "+NAME)+`<div class="wrap ab-note"></div>`;
+  app.innerHTML=head(NAME||"Stravik","Loading…",FOR())+`<div class="wrap ab-note"></div>`;
   try{C=await SD().client();}catch(e){app.querySelector(".ab-note").innerHTML=`<p class="dnote bad">${esc(msg(e))}. Check your connection and reload the page.</p>`;return;}
+  if(NET&&!NAME){try{const r=await C.rpc("stravik_network_label",{p_code:NET});if(r.data)NAME=r.data;}catch(e){}}
+  setNet(NET,NAME);
   const {data:{session}}=await C.auth.getSession();
   if(!session)return signIn();
   const me=await SD().refresh();
   if(!me)return signIn();
   const d=me.dealer;
+  if(d&&d.network&&d.network.code){   // an account of a network belongs on its own network's page
+    if(netPath(d.network.code)!==netPath(NET||"-")){location.replace(netPath(d.network.code)+location.hash);return;}
+    setNet(d.network.code,d.network.name);
+  }
   if(!d&&me.partner&&!me.staff){location.href="/insync/";return;}   // a DP World InSync user belongs on its portal
   if(!d)return note(NAME,me.staff?`You are signed in as <b>${esc(me.email)}</b>, a staff account. Store networks are managed in the <a href="/admin/#/networks">admin site</a>.`:`You are signed in as <b>${esc(me.email)}</b>, but your store is not registered yet. <a href="/#/dealer/register">Register your store</a>.`);
   if(d.status!=="Approved")return note(d.trading_name||d.company_name,d.status==="Pending"?`Your registration is with our team. We will email <b>${esc(d.email)}</b> when your account is approved. <a href="/#/dealer">See your registration</a>.`:`Your account is not active at the moment. <a href="/#/dealer">See your account</a> or <a href="/#/contact">contact us</a>.`);

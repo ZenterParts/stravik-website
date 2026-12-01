@@ -10,6 +10,8 @@
   var FILTERS = [{ key: 'reg', label: 'Registered', group: 'Account', single: true }, { key: 'noreg', label: 'Not registered', group: 'Account', single: true }, { key: 'pilot', label: 'Pilot stores', group: 'Programme' }, { key: 'norep', label: 'No field team member', group: 'Programme' }];
   var rand = function (v) { return v == null || v === '' ? '' : 'R' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); };
   var rand2 = function (v) { return v == null || v === '' ? '' : 'R' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  // a network's login page: Autobarn (and its test network) keep /autobarn/, every other network shares /network/?n=<code>
+  var netPath = function (c) { return /^autobarn(-|$)/.test(c) ? '/autobarn/' : '/network/?n=' + encodeURIComponent(c); };
   var dname = function (d) { return d ? (d.trading_name || d.company_name) : ''; };
   var inp = function (id, v, attrs) { return '<input id="' + id + '" value="' + esc(v == null ? '' : v) + '"' + (L.isEditor() ? '' : ' readonly') + (attrs ? ' ' + attrs : '') + '>'; };
   var sel = function (id, opts, v) { return '<select id="' + id + '"' + (L.isEditor() ? '' : ' disabled') + '>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v == null ? '' : v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
@@ -23,7 +25,7 @@
 
   // ---------- networks
   async function home() {
-    L.cp({ crumbs: [['Networks']], buttons: '' }); $('cpSearch').innerHTML = '';
+    L.cp({ crumbs: [['Networks']], buttons: '<a class="btn editor-only" href="' + L.href('networks', ['new']) + '">New network</a>' }); $('cpSearch').innerHTML = '';
     try {
       var r = await Promise.all([sb.from('stravik_networks').select('*').order('is_test').order('name'), L.fetchAll(function () { return sb.from('stravik_network_stores').select('network,dealer_id,store_class,country').order('id'); }), dealers()]);
       var nets = L.must(r[0]), stores = r[1], ds = r[2];
@@ -35,7 +37,7 @@
         { label: 'In the programme', num: true, render: function (n) { return L.qty(stores.filter(function (s) { return s.network === n.code && s.store_class && s.country === 'South Africa'; }).length); } },
         { label: 'Registered', num: true, render: function (n) { return L.qty(stores.filter(function (s) { return s.network === n.code && s.dealer_id; }).length); } },
         { label: 'Annual sell-out budget', num: true, render: function (n) { return rand(n.annual_sellout_budget); } },
-        { label: 'Login page', render: function (n) { return n.code === 'autobarn' ? '<span class="small">/autobarn/</span>' : ''; } }
+        { label: 'Login page', render: function (n) { return '<span class="small">' + esc(netPath(n.code)) + '</span>'; } }
       ], nets, function (n) { return L.href('networks', [n.code]); }));
     } catch (e) { L.fail(e); }
   }
@@ -144,7 +146,7 @@
         crumbs: [['Networks', BASE], [n.name, L.href('networks', [code])], ['Head office and targets']],
         buttons: '<button type="button" class="btn editor-only" id="ntSave">Save</button><a class="btn ghost editor-only" href="' + L.href('networks', [code]) + '">Discard</a>',
         sheet: '<div class="o-title"><h1>' + esc(n.name) + '</h1>' + (n.is_test ? L.pill('Test') : '') + '</div><div class="o-groups">' +
-          L.group('Head office', [['Network name', inp('nt_name', n.name)], ['Head office account', sel('nt_hq', [['', 'Not set']].concat(cand.map(function (x) { return [x.id, dname(x) + (x.city ? ', ' + x.city : '') + ' (' + x.status + ')']; })), n.hq_dealer_id)]]) +
+          L.group('Head office', [['Network name', inp('nt_name', n.name)], ['Login page', '<a href="' + esc(netPath(n.code)) + '" target="_blank" rel="noopener">stravikparts.com' + esc(netPath(n.code)) + '</a>'], ['Head office account', sel('nt_hq', [['', 'Not set']].concat(cand.map(function (x) { return [x.id, dname(x) + (x.city ? ', ' + x.city : '') + ' (' + x.status + ')']; })), n.hq_dealer_id)]]) +
           L.group('Targets', [['Annual sell-out budget (ZAR)', inp('nt_budget', Number(n.annual_sellout_budget), 'inputmode="decimal"')], ['Weight class A', inp('nt_a', Number(n.weight_a), 'inputmode="decimal"')], ['Weight class B', inp('nt_b', Number(n.weight_b), 'inputmode="decimal"')], ['Weight class C', inp('nt_c', Number(n.weight_c), 'inputmode="decimal"')]]) + '</div>' +
           '<div class="o-group"><div class="o-group-title">Targets by class</div><div id="ntPrev"></div></div>' +
           '<p class="small muted">The head office account is a customer account that has registered and been approved in the usual way. Making it the head office lets it see the orders of every store linked to it on the store list. The budget is reported sales at store buy price, at full run rate.</p>'
@@ -161,6 +163,39 @@
         } catch (e) { L.fail(e); }
       };
     } catch (e) { L.fail(e); }
+  }
+
+  // ---------- a new network: its name, its code (in its login page address) and whether it is a test network.
+  // The head office account, budget and weights are set next, on "Head office and targets".
+  function newNetwork() {
+    if (!L.isEditor()) { L.cp({ crumbs: [['Networks', BASE], ['New network']] }); return L.content(L.empty('Only the data team can add networks', '')); }
+    var slug = function (s) { return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
+    L.form({
+      crumbs: [['Networks', BASE], ['New network']],
+      buttons: '<button type="button" class="btn" id="nnSave">Add network</button><a class="btn ghost" href="' + BASE + '">Discard</a>',
+      sheet: '<div class="o-title"><h1>New network</h1></div><div class="o-groups">' +
+        L.group('Network', [['Network name', '<input id="nn_name" placeholder="BatteryHQ">'], ['Code', '<input id="nn_code" placeholder="batteryhq"><div class="small muted" id="nnPath"></div>'],
+          ['Test network', '<label><input type="checkbox" id="nn_test"> Only test accounts can be its head office and stores</label>']]) + '</div>' +
+        '<p class="small muted">The code is the network\'s short name in its login page address: lower-case letters, numbers and hyphens. It cannot be changed later. Next you choose the head office account and add the stores.</p>'
+    });
+    var typed = false;
+    var show = function () { var c = $('nn_code').value.trim(); $('nnPath').textContent = c ? 'Login page: stravikparts.com' + netPath(c) : ''; };
+    $('nn_name').oninput = function () { if (!typed) $('nn_code').value = slug($('nn_name').value) + ($('nn_test').checked && slug($('nn_name').value) ? '-test' : ''); show(); };
+    $('nn_test').onchange = function () { if (!typed) $('nn_name').oninput(); };
+    $('nn_code').oninput = function () { typed = true; show(); };
+    $('nnSave').onclick = async function () {
+      try {
+        var name = $('nn_name').value.trim(), code = $('nn_code').value.trim().toLowerCase(), test = $('nn_test').checked;
+        if (!name) throw new Error('Enter the network name');
+        if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(code)) throw new Error('The code takes lower-case letters, numbers and single hyphens, such as batteryhq');
+        if (code === 'new' || code === 'suggestions') throw new Error('Choose another code: "' + code + '" is used by the admin site');
+        var have = L.must(await sb.from('stravik_networks').select('code,name')).filter(function (x) { return x.code === code || x.name.toLowerCase() === name.toLowerCase(); });
+        if (have.length) throw new Error('There is already a network ' + (have[0].code === code ? 'with the code ' + code : 'called ' + have[0].name));
+        L.must(await sb.from('stravik_networks').insert({ code: code, name: name, is_test: test }));
+        L.toast('Added ' + name + '. Now choose its head office account.');
+        L.go(L.href('networks', [code, 'settings']));
+      } catch (e) { L.fail(e); }
+    };
   }
 
   // ---------- prices suggested by head offices
@@ -193,6 +228,7 @@
     route: function (r) {
       var p = r.parts;
       if (!p[0]) return home();
+      if (p[0] === 'new') return newNetwork();
       if (p[0] === 'suggestions') return suggestions();
       if (p[1] === 'settings') return settings(p[0]);
       if (p[1] === 's' && p[2]) return storeForm(p[0], p[2]);

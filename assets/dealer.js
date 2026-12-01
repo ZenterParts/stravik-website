@@ -237,9 +237,11 @@ function paintNav(){
 }
 // where an account belongs after signing in: DP World InSync users to their portal, a head office to its dashboard,
 // a store of a group (Autobarn) to its product list on the home page; null = the account page
+// a network's own page: Autobarn (and its test network) keep /autobarn/, every other network shares /network/?n=<code>
+function networkPath(c){return !c||/^autobarn(-|$)/.test(c)?"/autobarn/":"/network/?n="+encodeURIComponent(c);}
 function homeFor(me){
   if(!me)return null;const d=me.dealer;
-  if(d&&d.status==="Approved"&&d.account_type==="head_office")return "/autobarn/";
+  if(d&&d.status==="Approved"&&d.account_type==="head_office")return networkPath(d.network&&d.network.code);
   if(!d&&me.partner&&!me.staff)return "/insync/";
   if(!d&&me.counter&&!me.staff)return "/allstar/";
   if(d&&d.status==="Approved"&&d.network)return "/";
@@ -249,7 +251,7 @@ async function goHome(){S.loading=null;const me=await ensure();const to=homeFor(
 // the account menu behind the person icon: the signed-in account's own links
 function acctItems(me){
   const d=me.dealer,it=[],sa=d&&d.country==="South Africa"&&["T1","T2","T3","T4","T5","PREF"].indexOf(d.price_group)>=0;
-  if(d&&d.status==="Approved"&&d.account_type==="head_office")it.push(["/autobarn/","Head office dashboard"],["/#/dealer","Your account"]);
+  if(d&&d.status==="Approved"&&d.account_type==="head_office")it.push([networkPath(d.network&&d.network.code),"Head office dashboard"],["/#/dealer","Your account"]);
   else if(d&&d.status==="Approved"){
     it.push(sa?["/","Your products and prices"]:["/#/products","Browse the catalogue"]);
     it.push(["/#/cart","Your cart"],["/#/dealer","Your orders and account"]);
@@ -678,7 +680,7 @@ if(hasSession()){const hold=[buyBox()].concat([...document.querySelectorAll(".bl
   if(hold.length){hold.forEach(e=>{e.style.visibility="hidden";});ready().then(()=>hold.forEach(e=>{e.style.visibility="";}));}}
 if(hasSession()){ready();paintRanges();rangesReady().then(()=>paintRanges(true));}   // the menu and the range links wait for the customer's catalogues
 if(hasSession()||/[?&]code=/.test(location.search))ensure().then(()=>{if(/[?&]code=/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);});
-window.StravikDealer={page,cart,tag,client,refresh:()=>{S.loading=null;return ensure();},state:S,
+window.StravikDealer={page,cart,tag,client,networkPath,refresh:()=>{S.loading=null;return ensure();},state:S,
   filtering,visible,range,ready,pending,condOf,rev:()=>REV,noList:NOLIST,
   rangeHas,rangeCounts,rangesReady,rangesPending,rangesKnown:rcKnown,rangeN:()=>rcKnown()?RC.n:null};
 })();
