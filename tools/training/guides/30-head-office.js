@@ -18,7 +18,7 @@ module.exports = {
       url: "stravikparts.com/network/?n=…",
       body: `<div class="m-head"><div class="m-eye">Stravik for Your Group</div><div class="m-h1">Your Group head office</div><p>Every order your stores send to Stravik, the parts they order, your prices and the launch dates.</p></div>` +
         (pins ? m.stats([["38 of 86", "stores registered " + K.pin(1)], ["24", "stores have ordered"], ["112", "orders"], ["6,840", "units ordered"], ["R 412,730.00", "order value excl. VAT"]]) : "") +
-        m.wrap(m.tabs(["Orders", "Stores", "Parts ordered", "Price list", "Launch dates", "All Star"].map((t, i) => i === 0 && pins ? t + " " + K.pin(2) : t), tab) + inner, "navy"),
+        m.wrap(m.tabs(["Orders", "Stores", "Parts ordered", "Price list", "Launch dates"].map((t, i) => i === 0 && pins ? t + " " + K.pin(2) : t), tab) + inner, "navy"),
     });
     const orders = dash(0, `<div class="m-row" style="margin-bottom:2mm">${["All orders", "All stores", "Any status"].map(x => `<div class="m-input sel" style="width:24mm;background-color:#16243f;color:#e8ecf2;border-color:#2b3a57">${x}</div>`).join("")}<div class="m-input" style="flex:1;background:#16243f;border-color:#2b3a57;color:#b3b9c6">Order, PO or part number ${K.pin(3)}</div>${m.btn("Download " + K.pin(4), "line-w")}</div>` +
       m.table(["Order", "Store", "Date", "Units", "Value excl. VAT", "Status"], [
@@ -50,7 +50,6 @@ module.exports = {
         ["Parts ordered", "What your stores buy"],
         ["Price list and suggested prices", "Your prices, and telling us about the market"],
         ["Launch dates", "When each range lands"],
-        ["All Star", "For groups on the programme"],
         ["Bringing your stores on board", "A checklist for your team"],
       ], K.tree({ t: "Head office", s: "Your dashboard" }, [{ t: "Store", s: "Orders" }, { t: "Store", s: "Orders" }, { t: "Store", s: "Orders" }, { t: "Store", s: "Not registered yet", dim: 1 }]) +
         K.p("<span style='color:#5b6475;font-size:8.3pt'>The screens in this guide are simplified examples. Names, numbers and prices in them are made up.</span>")) +
@@ -72,7 +71,7 @@ module.exports = {
           ]),
           K.sees(
             { t: "Your dashboard shows", items: [["Every store on your group's list, registered or not", 1], ["Every order your stores send, with parts and status", 1], ["Your price list, and your suggested prices", 1], ["When each range lands in South Africa", 1]] },
-            { t: "It doesn't", items: [["Order for a store", 0], ["Change a store's orders or prices", 0], ["Show a store's login or password", 0], ["Show counter staff names or rewards", 0]] }).replace('class="sees"', 'class="sees" style="grid-template-columns:1fr"'))) +
+            { t: "It doesn't", items: [["Order for a store", 0], ["Change a store's orders or prices", 0], ["Show a store's login or password", 0]] }).replace('class="sees"', 'class="sees" style="grid-template-columns:1fr"'))) +
 
       K.section(2, "Signing in", "Sign in at stravikparts.com, or at your group's own page. Your dashboard opens straight away.", S.signin({ hq: 1, group: "Your Group" }) +
         K.note("Your group has its own page on stravikparts.com. Your Stravik sales manager sends you its address. Signing in at stravikparts.com works just as well.")) +
@@ -81,7 +80,7 @@ module.exports = {
         K.figure(orders, "") +
         K.legend([
           "Headline figures: stores registered out of your store list, stores that have ordered, orders, units and order value excl. VAT.",
-          "The tabs: Orders, Stores, Parts ordered, Price list, Launch dates and, for groups on the programme, All Star.",
+          "The tabs: Orders, Stores, Parts ordered, Price list and Launch dates.",
           "Filters and search, on every tab that lists orders or parts.",
           "Download the list you're looking at as an Excel file.",
         ]) + K.note("The figures count every order of the last 18 months that wasn't cancelled.")) +
@@ -126,14 +125,7 @@ module.exports = {
         K.figure(launch, "Dates are when stock is expected at the warehouse in Kempton Park.") +
         K.p("Only the ranges on your account are shown. When stock arrives, the date changes to <b>In stock</b>.")) +
 
-      K.section(9, "All Star", "Only for groups on the Stravik All Star programme.",
-        K.cols(
-          K.p("The <b>All Star</b> tab shows, for each store: its counter staff registered, its monthly sales reports and its sales this quarter against its target.") +
-          K.p("Sales count at the store's buy price, for the parts covered by its invoices.") +
-          K.note("You see each store's progress, but not counter staff names or their rewards. Those are between the store owner and their staff."),
-          K.boxes([{ icon: "star", t: "Not on All Star?", s: "If your group isn't on the programme, the tab isn't there. Not every group takes part.", navy: 1 }]).replace('class="k-boxes"', 'class="k-boxes" style="grid-template-columns:1fr"'))) +
-
-      K.section(10, "Bringing your stores on board", "A checklist for your team.",
+      K.section(9, "Bringing your stores on board", "A checklist for your team.",
         K.flow([
           { icon: "link", t: "Share your group's link", s: "Send it to every store" },
           { icon: "user", t: "Each store registers", s: "Its own login and details" },

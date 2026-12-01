@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T07:38:35.134Z",
+ "updated": "2026-12-01T08:15:10.625Z",
  "guides": [
   {
    "id": "independent-stores",
@@ -38,8 +38,8 @@
    "group": "Head offices",
    "summary": "For head office admins: getting the head office account, the dashboard tabs, suggested prices, launch dates and bringing stores on board.",
    "internal": false,
-   "pages": 13,
-   "size": 802101,
+   "pages": 12,
+   "size": 793312,
    "file": "head-office.pdf",
    "thumb": "head-office.jpg",
    "edition": "Edition December 2026",
