@@ -59,7 +59,7 @@ K.icon = (name, cls) => `<svg class="ic ${cls || ""}" viewBox="0 0 24 24" fill="
 // ---------------------------------------------------------------------------------------------------------------------
 // page structure
 K.cover = o => `<section class="cover">
-  <div class="cv-photo">${K.img(o.photo || "assets/img/home-parts.webp", 1500, "cv-img")}</div>
+  <div class="cv-photo">${o.photo ? K.img(o.photo, 1500, "cv-img") : K.img("assets/img/home-parts.webp", 1300, "cv-img cv-parts") + K.img("assets/img/batteries/card.webp", 1200, "cv-img cv-bat")}</div>
   <div class="cv-brand">${K.logoMark("cv-mark")}${K.logoWord("cv-word")}</div>
   <div class="cv-body">
     <div class="cv-kicker">${esc(o.kicker || "Training guide")}</div>
@@ -185,6 +185,8 @@ h4{font-size:10.5pt;font-weight:600;margin:0 0 1.5mm}
 .cover,.back{page:bleed;height:297mm;width:210mm;background:var(--navy);color:#fff;position:relative;overflow:hidden;break-after:page}
 .cv-photo{position:absolute;inset:0 0 auto 0;height:150mm;overflow:hidden}
 .cv-img{width:100%;height:150mm;object-fit:cover;object-position:70% 50%;display:block}
+.cv-parts{position:absolute;left:-30mm;top:0;width:150mm!important;object-position:55% 55%!important;-webkit-mask-image:radial-gradient(ellipse 62% 70% at 50% 52%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 62% 70% at 50% 52%,#000 55%,transparent 100%)}
+.cv-bat{position:absolute;right:0;top:22mm;width:126mm!important;height:112mm!important;object-position:50% 58%!important;-webkit-mask-image:radial-gradient(ellipse 60% 62% at 52% 55%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 52% 55%,#000 58%,transparent 100%)}
 .cv-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,32,61,0) 45%,#0b203d 100%)}
 .cv-brand{position:absolute;top:16mm;left:18mm;display:flex;align-items:center;gap:4mm}
 .cv-mark{width:15mm;height:13.5mm;object-fit:contain;background:#fff;border-radius:2mm;padding:.6mm}
