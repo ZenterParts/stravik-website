@@ -6,7 +6,7 @@
   var esc = L.esc, $ = L.$;
   var BASE = L.href('training');
   var DIR = '/admin/training/';
-  var GROUPS = ['Independent stores', 'Stores in a group', 'Head offices', 'All Star (Autobarn)', 'Batteries', 'Stravik staff'];
+  var GROUPS = ['Independent stores', 'Stores in a group', 'Head offices', 'All Star', 'Batteries', 'Stravik staff'];
 
   // the app's own styles, once
   if (!document.getElementById('trCss')) {

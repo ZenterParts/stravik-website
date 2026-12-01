@@ -2,15 +2,15 @@
 module.exports = {
   id: "allstar-owners",
   order: 40,
-  group: "All Star (Autobarn)",
+  group: "All Star",
   title: "Stravik All Star: store owner guide",
   short: "All Star: store owners",
-  summary: "For Autobarn store owners: the rewards, adding Heroes, the monthly sales report, statements and paying Heroes.",
+  summary: "For store owners on All Star: the rewards, adding Heroes, the monthly sales report, statements and paying Heroes.",
   cover: {
     kicker: "Stravik All Star",
     title: "All Star: store owner guide",
     lede: "Earn rewards on every Stravik part your store sells, and reward the counter team who sell them.",
-    audience: "Store owners of groups on All Star, such as Autobarn",
+    audience: "Store owners in groups on the All Star programme",
   },
   html: (K, S, ed) => {
     const m = K.m;
@@ -80,7 +80,7 @@ module.exports = {
             ["Store owners: email and password", "The same login you use to order."],
             ["Heroes: mobile number and PIN", "Your counter staff sign in with their own mobile number and the 6-digit PIN you give them."],
           ]),
-          K.note("All Star is for stores on a group's store list that takes part, such as Autobarn. If your page says your store isn't part of it, contact your Stravik sales manager."))) +
+          K.note("All Star is for stores in a group that takes part. If your page says your store isn't part of it, contact your Stravik sales manager."))) +
 
       K.section(4, "Adding your Heroes", "Every person who sells at your counter can be an All Stars Hero.",
         K.figure(heroes, "") +

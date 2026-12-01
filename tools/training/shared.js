@@ -1,5 +1,5 @@
 // Sections used by more than one guide: creating a login, registering the business, approval, signing in,
-// finding parts, the cart and following orders. o.group is the group's name for stores of a group (Autobarn, BatteryHQ).
+// finding parts, the cart and following orders. o.group is the group's name for stores of a group (the example screens use "Your Group").
 "use strict";
 module.exports = K => {
   const S = {};
@@ -12,7 +12,7 @@ module.exports = K => {
       body: o.group
         ? m.head(o.group + " stores", "Sign in to see your Stravik range and prices, send orders and follow them to delivery.", "Stravik for " + o.group) +
           m.wrap(`<div class="m-grid2"><div><div class="m-h2">Sign in</div><div class="m-form">${m.field("Email", "", { full: 1 })}${m.field("Password", "", { full: 1 })}</div><div style="margin-top:2mm">${m.btn("Sign in")} <span class="m-muted">Forgot your password?</span></div></div>
-            <div class="m-side"><b>New ${K.esc(o.group)} store? ${K.pin(1)}</b><p class="m-muted" style="margin:0 0 1.6mm">Each store has its own account. Register your store once; we check it with ${K.esc(o.group)} head office.</p>${m.btn("Register your store", "line")}</div></div>`)
+            <div class="m-side"><b>New store in this group? ${K.pin(1)}</b><p class="m-muted" style="margin:0 0 1.6mm">Each store has its own account. Register your store once; we check it with your head office.</p>${m.btn("Register your store", "line")}</div></div>`)
         : m.head("Create a customer account", "Approved Stravik customers see their prices in the catalogue and order online.") +
           m.wrap(`<div class="m-grid2"><div>${m.tabs(["Sign in", "Create an account " + K.pin(1)], 1)}<div class="m-form">${m.field("Email", "orders@yourstore.co.za", { full: 1 })}${m.field("Password", "••••••••••", { full: 1 })}${m.field("Repeat the password", "••••••••••", { full: 1 })}</div><div style="margin-top:2mm">${m.btn("Create account " + K.pin(2))}</div></div>
             <div class="m-side"><b>Why register?</b><ul><li>See your prices on every catalogue page</li><li>Send order requests online</li><li>Track your orders and invoices</li></ul></div></div>`),
@@ -20,7 +20,7 @@ module.exports = K => {
     return K.figure(shot, o.group ? `Your group's page. ${K.pin(1)} New stores register here.` : `${K.pin(1)} The Create an account tab. ${K.pin(2)} Create account sends the confirmation email.`) + K.cols(
       (o.group
         ? K.steps([
-          ["Open your group's Stravik page", `Your head office gives you the link, for example <b>stravikparts.com/autobarn/</b> for Autobarn. You can also start at <b>stravikparts.com</b>.`],
+          ["Open your group's Stravik page", `Your head office gives you the link to your group's page. You can also start at <b>stravikparts.com</b>.`],
           ["Choose Register your store", "This opens the account form with your group already chosen for you."],
           ["Create your login", "Enter the email address you want to use and a password of at least 8 characters, twice. Choose <b>Create account</b>."],
           ["Confirm your email", "We email you a confirmation link. Open it to continue to the registration form."],
@@ -57,7 +57,7 @@ module.exports = K => {
       K.h3("Documents").replace("<h3>", "<h3 style='margin-top:0'>") +
       K.p("Upload your company registration certificate (CIPC), VAT certificate, proof of business address and a bank confirmation letter. PDF, JPG or PNG, up to 10 MB each. Having them ready makes approval quicker."),
       (o.group
-        ? K.note(`Check that <b>Does your store belong to a group?</b> shows <b>${K.esc(o.group)}</b>. That is how we know which head office to confirm your store with.`)
+        ? K.note(`Check that <b>Does your store belong to a group?</b> shows your group's name. That is how we know which head office to confirm your store with.`)
         : K.note("<b>Does your store belong to a group?</b> If you're an independent store, choose <b>No, we are independent</b>.")));
   };
 

@@ -2,7 +2,7 @@
 module.exports = {
   id: "allstar-heroes",
   order: 50,
-  group: "All Star (Autobarn)",
+  group: "All Star",
   title: "Stravik All Star: Heroes",
   short: "All Star: Heroes",
   summary: "For counter staff (All Stars Heroes): signing in with mobile and PIN, their reward, badges and confirming payments.",
