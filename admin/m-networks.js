@@ -36,6 +36,7 @@
         { label: 'Stores', num: true, render: function (n) { return L.qty(stores.filter(function (s) { return s.network === n.code; }).length); } },
         { label: 'In the programme', num: true, render: function (n) { return L.qty(stores.filter(function (s) { return s.network === n.code && s.store_class && s.country === 'South Africa'; }).length); } },
         { label: 'Registered', num: true, render: function (n) { return L.qty(stores.filter(function (s) { return s.network === n.code && s.dealer_id; }).length); } },
+        { label: 'All Star', render: function (n) { return n.allstar ? 'Yes' : '<span class="muted">No</span>'; } },
         { label: 'Annual sell-out budget', num: true, render: function (n) { return rand(n.annual_sellout_budget); } },
         { label: 'Login page', render: function (n) { return '<span class="small">' + esc(netPath(n.code)) + '</span>'; } }
       ], nets, function (n) { return L.href('networks', [n.code]); }));
@@ -146,7 +147,7 @@
         crumbs: [['Networks', BASE], [n.name, L.href('networks', [code])], ['Head office and targets']],
         buttons: '<button type="button" class="btn editor-only" id="ntSave">Save</button><a class="btn ghost editor-only" href="' + L.href('networks', [code]) + '">Discard</a>',
         sheet: '<div class="o-title"><h1>' + esc(n.name) + '</h1>' + (n.is_test ? L.pill('Test') : '') + '</div><div class="o-groups">' +
-          L.group('Head office', [['Network name', inp('nt_name', n.name)], ['Login page', '<a href="' + esc(netPath(n.code)) + '" target="_blank" rel="noopener">stravikparts.com' + esc(netPath(n.code)) + '</a>'], ['Head office account', sel('nt_hq', [['', 'Not set']].concat(cand.map(function (x) { return [x.id, dname(x) + (x.city ? ', ' + x.city : '') + ' (' + x.status + ')']; })), n.hq_dealer_id)]]) +
+          L.group('Head office', [['Network name', inp('nt_name', n.name)], ['Login page', '<a href="' + esc(netPath(n.code)) + '" target="_blank" rel="noopener">stravikparts.com' + esc(netPath(n.code)) + '</a>'], ['All Star', '<label><input type="checkbox" id="nt_as"' + (n.allstar ? ' checked' : '') + (L.isEditor() ? '' : ' disabled') + '> Its stores take part in All Star</label>'], ['Head office account', sel('nt_hq', [['', 'Not set']].concat(cand.map(function (x) { return [x.id, dname(x) + (x.city ? ', ' + x.city : '') + ' (' + x.status + ')']; })), n.hq_dealer_id)]]) +
           L.group('Targets', [['Annual sell-out budget (ZAR)', inp('nt_budget', Number(n.annual_sellout_budget), 'inputmode="decimal"')], ['Weight class A', inp('nt_a', Number(n.weight_a), 'inputmode="decimal"')], ['Weight class B', inp('nt_b', Number(n.weight_b), 'inputmode="decimal"')], ['Weight class C', inp('nt_c', Number(n.weight_c), 'inputmode="decimal"')]]) + '</div>' +
           '<div class="o-group"><div class="o-group-title">Targets by class</div><div id="ntPrev"></div></div>' +
           '<p class="small muted">The head office account is a customer account that has registered and been approved in the usual way. Making it the head office lets it see the orders of every store linked to it on the store list. The budget is reported sales at store buy price, at full run rate.</p>'
@@ -158,7 +159,7 @@
           var b = L.num($('nt_budget').value), w = ['nt_a', 'nt_b', 'nt_c'].map(function (k) { return L.num($(k).value); });
           if (b == null || Number.isNaN(b) || b < 0 || w.some(function (x) { return x == null || Number.isNaN(x) || x < 0; })) throw new Error('The budget and the weights must be numbers, 0 or more');
           if (!$('nt_name').value.trim()) throw new Error('Enter the network name');
-          L.must(await sb.from('stravik_networks').update({ name: $('nt_name').value.trim(), hq_dealer_id: $('nt_hq').value || null, annual_sellout_budget: b, weight_a: w[0], weight_b: w[1], weight_c: w[2] }).eq('code', code));
+          L.must(await sb.from('stravik_networks').update({ name: $('nt_name').value.trim(), hq_dealer_id: $('nt_hq').value || null, annual_sellout_budget: b, weight_a: w[0], weight_b: w[1], weight_c: w[2], allstar: $('nt_as').checked }).eq('code', code));
           L.toast('Saved ' + $('nt_name').value.trim()); settings(code);
         } catch (e) { L.fail(e); }
       };
@@ -175,7 +176,7 @@
       buttons: '<button type="button" class="btn" id="nnSave">Add network</button><a class="btn ghost" href="' + BASE + '">Discard</a>',
       sheet: '<div class="o-title"><h1>New network</h1></div><div class="o-groups">' +
         L.group('Network', [['Network name', '<input id="nn_name" placeholder="BatteryHQ">'], ['Code', '<input id="nn_code" placeholder="batteryhq"><div class="small muted" id="nnPath"></div>'],
-          ['Test network', '<label><input type="checkbox" id="nn_test"> Only test accounts can be its head office and stores</label>']]) + '</div>' +
+          ['Test network', '<label><input type="checkbox" id="nn_test"> Only test accounts can be its head office and stores</label>'], ['All Star', '<label><input type="checkbox" id="nn_as" checked> Its stores take part in All Star</label>']]) + '</div>' +
         '<p class="small muted">The code is the network\'s short name in its login page address: lower-case letters, numbers and hyphens. It cannot be changed later. Next you choose the head office account and add the stores.</p>'
     });
     var typed = false;
@@ -191,7 +192,7 @@
         if (code === 'new' || code === 'suggestions') throw new Error('Choose another code: "' + code + '" is used by the admin site');
         var have = L.must(await sb.from('stravik_networks').select('code,name')).filter(function (x) { return x.code === code || x.name.toLowerCase() === name.toLowerCase(); });
         if (have.length) throw new Error('There is already a network ' + (have[0].code === code ? 'with the code ' + code : 'called ' + have[0].name));
-        L.must(await sb.from('stravik_networks').insert({ code: code, name: name, is_test: test }));
+        L.must(await sb.from('stravik_networks').insert({ code: code, name: name, is_test: test, allstar: $('nn_as').checked }));
         L.toast('Added ' + name + '. Now choose its head office account.');
         L.go(L.href('networks', [code, 'settings']));
       } catch (e) { L.fail(e); }

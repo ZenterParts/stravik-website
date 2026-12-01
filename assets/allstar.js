@@ -926,6 +926,7 @@ async function start(){
       if(st){await loadAll();return owner(me.email);}
       return note(d.trading_name||d.company_name,"All Star is for the stores of a group taking part in the programme, such as Autobarn. Your store is not part of it yet. Please contact your Stravik sales manager.");
     }
+    if(d&&d.account_type==="head_office"&&d.network&&d.network.allstar===false)return note(d.trading_name||d.company_name,"All Star is not part of the Stravik programme for "+esc(d.network.name)+".");
     if(d&&d.account_type==="head_office")return note(d.trading_name||d.company_name,`All Star is run by each store. Your stores' progress is on the All Star tab of your <a href="${esc(SD().networkPath(d.network&&d.network.code))}#allstar">head office dashboard</a>.`);
     if(me.partner&&!me.staff){location.href="/insync/";return;}
     if(me.staff)return note("All Star",`You are signed in as <b>${esc(me.email)}</b>, a staff account. All Star is managed in the <a href="/admin/">admin site</a>.`);

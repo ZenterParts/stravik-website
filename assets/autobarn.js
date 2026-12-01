@@ -98,6 +98,8 @@ function store(d){
 // ---------------------------------------------------------------------------------------------------------------
 const H={data:null,sug:new Map(),dirty:new Map(),tab:"orders",period:"all",store:"",status:"",text:"",stores:"all",open:new Set(),ranges:new Set()};
 const TABS=[["orders","Orders"],["stores","Stores"],["products","Parts ordered"],["prices","Price list"],["launch","Launch dates"],["allstar","All Star"]];
+let AS=true;   // whether this network takes part in All Star (from the signed-in account)
+const tabs=()=>AS?TABS:TABS.filter(x=>x[0]!=="allstar");
 const PERIODS=[["all","All orders"],["month","This month"],["last","Last month"],["90","Last 90 days"]];
 
 function inPeriod(o){
@@ -117,12 +119,12 @@ const live=os=>os.filter(o=>o.status!=="Cancelled");
 
 function hq(d){
   document.title=NAME+" head office | Stravik";
-  const t=(location.hash||"").replace(/^#\/?/,"");if(TABS.some(x=>x[0]===t))H.tab=t;
+  const t=(location.hash||"").replace(/^#\/?/,"");if(tabs().some(x=>x[0]===t))H.tab=t;
   const D=H.data,stores=D.stores,reg=stores.filter(s=>s.registered).length;
   app.innerHTML=head((D.network&&D.network.name||NAME)+" head office","Every order your stores send to Stravik, the parts they order, your prices and the launch dates.",FOR())+
   `<section class="ab-stats" aria-label="Your network in numbers"><div class="wrap" id="abstats"></div></section>
    <div class="wrap ab-dash">
-     <div class="ab-tabs" role="tablist">${TABS.map(x=>`<button type="button" role="tab" data-tab="${x[0]}" aria-selected="${x[0]===H.tab}">${esc(x[1])}</button>`).join("")}</div>
+     <div class="ab-tabs" role="tablist">${tabs().map(x=>`<button type="button" role="tab" data-tab="${x[0]}" aria-selected="${x[0]===H.tab}">${esc(x[1])}</button>`).join("")}</div>
      <div id="abpane"></div>
      <p class="dhint ab-foot">Signed in as ${esc(d.email)}. <button type="button" class="linkbtn" id="about">Sign out</button></p>
    </div>`;
@@ -354,7 +356,7 @@ async function start(){
   const d=me.dealer;
   if(d&&d.network&&d.network.code){   // an account of a network belongs on its own network's page
     if(netPath(d.network.code)!==netPath(NET||"-")){location.replace(netPath(d.network.code)+location.hash);return;}
-    setNet(d.network.code,d.network.name);
+    setNet(d.network.code,d.network.name);AS=d.network.allstar!==false;
   }
   if(!d&&me.partner&&!me.staff){location.href="/insync/";return;}   // a DP World InSync user belongs on its portal
   if(!d)return note(NAME,me.staff?`You are signed in as <b>${esc(me.email)}</b>, a staff account. Store networks are managed in the <a href="/admin/#/networks">admin site</a>.`:`You are signed in as <b>${esc(me.email)}</b>, but your store is not registered yet. <a href="/#/dealer/register">Register your store</a>.`);

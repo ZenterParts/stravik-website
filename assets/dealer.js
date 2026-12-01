@@ -256,7 +256,7 @@ function acctItems(me){
     it.push(sa?["/","Your products and prices"]:["/#/products","Browse the catalogue"]);
     it.push(["/#/cart","Your cart"],["/#/dealer","Your orders and account"]);
   }else if(d)it.push(["/#/dealer",d.status==="Pending"?"Your registration":"Your account"]);
-  if(d&&d.status==="Approved"&&d.network&&d.account_type!=="head_office")it.push(["/allstar/","All Star"]);
+  if(d&&d.status==="Approved"&&d.network&&d.network.allstar!==false&&d.account_type!=="head_office")it.push(["/allstar/","All Star"]);
   if(!d&&me.counter)it.push(["/allstar/","Your All Star"]);
   if(me.partner)it.push(["/insync/","DP World InSync portal"]);
   if(me.staff)it.push(["/admin/","Admin site"]);
