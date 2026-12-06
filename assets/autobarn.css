@@ -85,6 +85,7 @@
 .ab-range .ab-scroll{border:0;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
 .ab-sug{width:108px;font:inherit;font-size:15px;text-align:right;padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
 .ab-sug:focus{border-color:var(--gold);outline:none}
+.ab-brand{width:150px;text-align:left}
 .ab-sug.dirty{border-color:var(--gold);background:var(--gold-tint)}
 .ab-sug.bad{border-color:#b3261e;background:#fdf3f2;color:#8c1d18}
 .ab-table.prices td{vertical-align:middle}

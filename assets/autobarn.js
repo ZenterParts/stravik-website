@@ -234,21 +234,28 @@ function priceRows(){
   // stock rows: [part, available, on order, expected, range, description]
   return sa.stock.filter(x=>pm.has(x[0])).map(x=>{const p=Number(pm.get(x[0]).p);return {pn:x[0],avail:Number(x[1]||0),order:Number(x[2]||0),exp:x[3],range:x[4],desc:x[5],price:p,vat:Math.round(p*vat*100)/100,incl:Math.round(p*(1+vat)*100)/100};});
 }
-const sugOf=pn=>H.dirty.has(pn)?H.dirty.get(pn):(H.sug.has(pn)?String(H.sug.get(pn)):"");
+// a suggestion is a price and the brand it was compared with. H.sug: saved {p, b}; H.dirty: changed {p, b} (strings)
+const savedP=pn=>H.sug.has(pn)?String(H.sug.get(pn).p):"",savedB=pn=>H.sug.has(pn)?(H.sug.get(pn).b||""):"";
+const sugOf=pn=>H.dirty.has(pn)?H.dirty.get(pn).p:savedP(pn),brandOf=pn=>H.dirty.has(pn)?H.dirty.get(pn).b:savedB(pn);
+const okP=v=>v===""||/^\d+(\.\d{1,4})?$/.test(v);
+const noBrand=pn=>sugOf(pn)!==""&&!brandOf(pn).trim();
+function setSug(pn,p,bd){const sp=savedP(pn),same=(p===sp||(p!==""&&sp!==""&&Number(p)===Number(sp)))&&bd.trim()===savedB(pn);if(same)H.dirty.delete(pn);else H.dirty.set(pn,{p,b:bd});}
 function panePrices(){
   const rows=priceRows(),vatPct=Math.round((SD().state.prices&&Number(SD().state.prices.vat)||0)*100),by=new Map();
   rows.forEach(r=>{if(!by.has(r.range))by.set(r.range,[]);by.get(r.range).push(r);});
   const q=(H.ptext||"").trim().toLowerCase(),hit=r=>!q||(r.pn+" "+(r.desc||"")).toLowerCase().indexOf(q)>=0;
+  const brands=Array.from(new Set(Array.from(H.sug.values()).map(x=>x.b).concat(Array.from(H.dirty.values()).map(x=>x.b)).map(x=>String(x||"").trim()).filter(Boolean))).sort();
   P().innerHTML=!rows.length?empty("No price list yet","Your prices appear here as soon as the South African range is priced for your account."):
    `<div class="ab-filters"><label class="grow">Search<input id="ptext" type="search" placeholder="Part number or description" value="${esc(H.ptext||"")}"></label>
       <button type="button" class="btn line small" id="pall">${H.ranges.size===by.size?"Close all ranges":"Open all ranges"}</button>
       <button type="button" class="btn line small" id="pdl">Download price list</button><button type="button" class="btn line small" id="pup">Upload suggested prices</button><input type="file" id="pfile" accept=".xlsx" hidden></div>
-    <p class="ab-lead">Tell us where a price should be. Type your suggested price excl. VAT next to a part, or download the list, fill in the “Your suggested price” column and upload it. We use your suggestions to check our prices against the market; they do not change a price.</p>
+    <p class="ab-lead">Tell us where a price should be. Type your suggested price excl. VAT next to a part and the brand you compared it with, or download the list, fill in the “Your suggested price” and “Brand you compared” columns and upload it. We use your suggestions to check our prices against the market; they do not change a price.</p>
+    <datalist id="abBrands">${brands.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
     ${Array.from(by.keys()).sort().map(rg=>{const list=by.get(rg).filter(hit),open=q?list.length>0:H.ranges.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],n=list.filter(r=>sugOf(r.pn)!=="").length;
       if(q&&!list.length)return "";
       return `<details class="ab-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span>${exp&&!list.some(r=>r.avail>0)?`<span>Expected ${esc(monthOf(exp))}</span>`:""}${n?`<span class="ab-pill ok">${num(n)} suggested</span>`:""}</summary>
-        ${open?`<div class="ab-scroll"><table class="ab-table prices"><thead><tr><th>Part</th><th>Description</th><th class="n">Available</th><th class="n">Price excl. VAT</th><th class="n">VAT ${vatPct}%</th><th class="n">Price incl. VAT</th><th class="n">Your suggested price</th></tr></thead><tbody>${list.map(r=>
-          `<tr><td class="no"><a href="/part/${esc(r.pn)}/">${esc(r.pn)}</a></td><td>${esc(r.desc||"")}</td><td class="n">${r.avail>0?num(r.avail):`<span class="ab-dim">${r.order?"On order":"0"}</span>`}</td><td class="n">${esc(money(r.price))}</td><td class="n">${esc(money(r.vat))}</td><td class="n">${esc(money(r.incl))}</td><td class="n"><input class="ab-sug${H.dirty.has(r.pn)?" dirty":""}" data-pn="${esc(r.pn)}" inputmode="decimal" aria-label="Your suggested price for ${esc(r.pn)}, excl. VAT" value="${esc(sugOf(r.pn))}"></td></tr>`).join("")}</tbody></table></div>`:""}</details>`;}).join("")}
+        ${open?`<div class="ab-scroll"><table class="ab-table prices"><thead><tr><th>Part</th><th>Description</th><th class="n">Available</th><th class="n">Price excl. VAT</th><th class="n">VAT ${vatPct}%</th><th class="n">Price incl. VAT</th><th class="n">Your suggested price</th><th>Brand you compared</th></tr></thead><tbody>${list.map(r=>{const d=H.dirty.has(r.pn);
+          return `<tr data-pn="${esc(r.pn)}"><td class="no"><a href="/part/${esc(r.pn)}/">${esc(r.pn)}</a></td><td>${esc(r.desc||"")}</td><td class="n">${r.avail>0?num(r.avail):`<span class="ab-dim">${r.order?"On order":"0"}</span>`}</td><td class="n">${esc(money(r.price))}</td><td class="n">${esc(money(r.vat))}</td><td class="n">${esc(money(r.incl))}</td><td class="n"><input class="ab-sug${d?" dirty":""}${okP(sugOf(r.pn))?"":" bad"}" data-pn="${esc(r.pn)}" inputmode="decimal" aria-label="Your suggested price for ${esc(r.pn)}, excl. VAT" value="${esc(sugOf(r.pn))}"></td><td><input class="ab-sug ab-brand${d?" dirty":""}${d&&noBrand(r.pn)?" bad":""}" data-pn="${esc(r.pn)}" list="abBrands" maxlength="60" placeholder="Brand" aria-label="The brand you compared for ${esc(r.pn)}" value="${esc(brandOf(r.pn))}"></td></tr>`;}).join("")}</tbody></table></div>`:""}</details>`;}).join("")}
     <div class="ab-save" id="psave"${H.dirty.size?"":" hidden"}><span id="pcount"></span><button type="button" class="btn gold" id="pgo">Save suggested prices</button><button type="button" class="linkbtn" id="pundo">Undo changes</button></div>`;
   if(!rows.length)return;
   const paintSave=()=>{const b=P().querySelector("#psave");b.hidden=!H.dirty.size;P().querySelector("#pcount").textContent=H.dirty.size+(H.dirty.size===1?" change":" changes")+" not saved";};
@@ -257,32 +264,34 @@ function panePrices(){
   P().querySelector("#pall").onclick=()=>{if(H.ranges.size===by.size)H.ranges.clear();else by.forEach((v,k)=>H.ranges.add(k));panePrices();};
   let tm=0;P().querySelector("#ptext").oninput=e=>{H.ptext=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{const pos=e.target.selectionStart;panePrices();const n=P().querySelector("#ptext");n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}},250);};
   P().oninput=onSug;
-  function onSug(e){const i=e.target.closest(".ab-sug");if(!i)return;const pn=i.dataset.pn,v=i.value.trim().replace(/^R\s*/i,"").replace(/\s/g,"").replace(",","."),was=H.sug.has(pn)?String(H.sug.get(pn)):"";
-    if(v===was||(v!==""&&was!==""&&Number(v)===Number(was)))H.dirty.delete(pn);else H.dirty.set(pn,v);
-    i.classList.toggle("dirty",H.dirty.has(pn));i.classList.toggle("bad",v!==""&&!/^\d+(\.\d{1,4})?$/.test(v));paintSave();}
+  function onSug(e){const i=e.target.closest(".ab-sug");if(!i)return;const tr=i.closest("tr"),pn=tr.dataset.pn,pi=tr.querySelector(".ab-sug:not(.ab-brand)"),bi=tr.querySelector(".ab-brand");
+    const v=pi.value.trim().replace(/^R\s*/i,"").replace(/\s/g,"").replace(",",".");setSug(pn,v,bi.value);
+    const d=H.dirty.has(pn);[pi,bi].forEach(x=>x.classList.toggle("dirty",d));pi.classList.toggle("bad",!okP(v));bi.classList.toggle("bad",d&&v!==""&&!bi.value.trim());paintSave();}
   P().querySelector("#pundo").onclick=()=>{H.dirty.clear();panePrices();};
   P().querySelector("#pgo").onclick=saveSug;
-  P().querySelector("#pdl").onclick=()=>xlsx([{name:"Price list",widths:[14,56,16,12,14,12,14,18],head:["Stravik PN","Description","Range","Available","Price excl. VAT","VAT "+vatPct+"%","Price incl. VAT","Your suggested price"],
-    rows:rows.slice().sort((a,b)=>a.range.localeCompare(b.range)||a.pn.localeCompare(b.pn)).map(r=>[r.pn,r.desc||"",r.range,r.avail,r.price,r.vat,r.incl,sugOf(r.pn)===""?"":Number(sugOf(r.pn))])}],"Stravik_"+NAME+"_price_list.xlsx");
+  P().querySelector("#pdl").onclick=()=>xlsx([{name:"Price list",widths:[14,56,16,12,14,12,14,18,22],head:["Stravik PN","Description","Range","Available","Price excl. VAT","VAT "+vatPct+"%","Price incl. VAT","Your suggested price","Brand you compared"],
+    rows:rows.slice().sort((a,b)=>a.range.localeCompare(b.range)||a.pn.localeCompare(b.pn)).map(r=>[r.pn,r.desc||"",r.range,r.avail,r.price,r.vat,r.incl,sugOf(r.pn)===""?"":Number(sugOf(r.pn)),brandOf(r.pn)])}],"Stravik_"+fileName(NAME)+"_price_list.xlsx");
   const file=P().querySelector("#pfile");P().querySelector("#pup").onclick=()=>file.click();
   file.onchange=async()=>{const f=file.files[0];file.value="";if(!f)return;
     try{const got=await readSug(f),known=new Set(rows.map(r=>r.pn));let n=0,skip=0;
-      got.forEach(g=>{if(!known.has(g.pn)){skip++;return;}const was=H.sug.has(g.pn)?Number(H.sug.get(g.pn)):null;if(was!==g.price){H.dirty.set(g.pn,String(g.price));n++;}});
+      got.forEach(g=>{if(!known.has(g.pn)){skip++;return;}const was=H.dirty.has(g.pn);setSug(g.pn,String(g.price),g.brand||brandOf(g.pn));if(H.dirty.has(g.pn)&&!was)n++;});
       by.forEach((v,k)=>{if(v.some(r=>H.dirty.has(r.pn)))H.ranges.add(k);});
-      panePrices();toast(n?n+(n===1?" suggested price":" suggested prices")+" read from the file. Check them and save."+(skip?" "+skip+" part numbers are not on your price list.":""):"No new suggested prices in the file.");
+      const miss=Array.from(H.dirty.keys()).filter(noBrand).length;
+      panePrices();toast(n?n+(n===1?" suggested price":" suggested prices")+" read from the file. Check them and save."+(miss?" "+miss+" still need the brand you compared.":"")+(skip?" "+skip+" part numbers are not on your price list.":""):"No new suggested prices in the file.");
     }catch(e){toast(msg(e));}};
 }
 async function saveSug(){
-  const bad=Array.from(H.dirty).filter(x=>x[1]!==""&&!/^\d+(\.\d{1,4})?$/.test(x[1]));
-  if(bad.length){toast("Check the prices marked in red: use numbers such as 125.50.");return;}
+  const ch=Array.from(H.dirty);
+  if(ch.some(x=>!okP(x[1].p))){toast("Check the prices marked in red: use numbers such as 125.50.");return;}
+  if(ch.some(x=>x[1].p!==""&&!x[1].b.trim())){P().querySelectorAll("tr[data-pn]").forEach(tr=>{const bi=tr.querySelector(".ab-brand");if(bi)bi.classList.toggle("bad",H.dirty.has(tr.dataset.pn)&&noBrand(tr.dataset.pn));});toast("Add the brand you compared for each suggested price (marked in red).");return;}
   const btn=P().querySelector("#pgo");btn.disabled=true;btn.textContent="Saving…";
   try{
-    const r=must(await C.rpc("stravik_suggest_prices",{p:Array.from(H.dirty).map(x=>({pn:x[0],price:x[1]===""?null:x[1]}))}));
+    const r=must(await C.rpc("stravik_suggest_prices",{p:ch.map(x=>({pn:x[0],price:x[1].p===""?null:x[1].p,brand:x[1].b.trim()}))}));
     H.dirty.clear();await loadSug();panePrices();
     toast("Saved "+(r.saved||0)+(r.saved===1?" suggested price":" suggested prices")+(r.removed?", removed "+r.removed:"")+". Thank you.");
   }catch(e){toast(msg(e));btn.disabled=false;btn.textContent="Save suggested prices";}
 }
-async function loadSug(){H.sug=new Map(must(await C.rpc("stravik_my_price_suggestions")).map(x=>[x[0],Number(x[1])]));}
+async function loadSug(){H.sug=new Map(must(await C.rpc("stravik_my_price_suggestions")).map(x=>[x[0],{p:Number(x[1]),b:x[4]||""}]));}
 
 // ---- Launch dates: the ranges coming to South Africa and when
 // ---- All Star: each store's counter staff, monthly reports and the quarter against its target (no staff names or shares)
@@ -333,11 +342,11 @@ async function readSug(file){
   const X=await excel(),wb=new X.Workbook();await wb.xlsx.load(await file.arrayBuffer());
   const ws=wb.worksheets[0];if(!ws)throw new Error("The file has no sheet.");
   const val=c=>{let v=c.value;if(v&&typeof v==="object")v=v.result!=null?v.result:v.text!=null?v.text:v.richText?v.richText.map(t=>t.text).join(""):"";return v;};
-  let cp=0,cs=0;ws.getRow(1).eachCell((c,i)=>{const h=String(val(c)||"").toLowerCase().replace(/[^a-z]/g,"");if(h==="stravikpn"||h==="part"||h==="partnumber")cp=i;if(h.indexOf("suggested")>=0)cs=i;});
+  let cp=0,cs=0,cb=0;ws.getRow(1).eachCell((c,i)=>{const h=String(val(c)||"").toLowerCase().replace(/[^a-z]/g,"");if(h==="stravikpn"||h==="part"||h==="partnumber")cp=i;if(h.indexOf("suggested")>=0)cs=i;if(h.indexOf("brand")>=0)cb=i;});
   if(!cp||!cs)throw new Error("The file needs the columns “Stravik PN” and “Your suggested price”. Download the price list and fill it in.");
   const out=[];ws.eachRow((row,n)=>{if(n===1)return;const pn=String(val(row.getCell(cp))||"").trim().toUpperCase(),raw=val(row.getCell(cs));
     if(!pn||raw==null||raw==="")return;const p=typeof raw==="number"?raw:Number(String(raw).replace(/^R\s*/i,"").replace(/\s/g,"").replace(",","."));
-    if(Number.isFinite(p)&&p>0)out.push({pn,price:Math.round(p*100)/100});});
+    if(Number.isFinite(p)&&p>0)out.push({pn,price:Math.round(p*100)/100,brand:cb?String(val(row.getCell(cb))||"").trim().slice(0,60):""});});
   return out;
 }
 
