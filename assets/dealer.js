@@ -274,7 +274,7 @@ function acctMenu(nav,a,label){
   a.onclick=e=>{e.preventDefault();acctOpen(m.hidden);};
   m.innerHTML=`<div class="acct-who"><b>${esc(label)}</b><span>${esc(S.me.email||"")}</span></div>`+acctItems(S.me).map(x=>`<a href="${x[0]}">${esc(x[1])}</a>`).join("")+`<button type="button" class="acct-out">Sign out</button>`;
   m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>acctOpen(false)));
-  m.querySelector(".acct-out").onclick=async()=>{acctOpen(false);try{const c=await client();await signOut(c);}catch(e){location.href="/#/dealer";}};
+  m.querySelector(".acct-out").onclick=async()=>{acctOpen(false);const home=/^\/(index\.html)?$/.test(location.pathname);try{const c=await client();if(home)await signOut(c);else{await c.auth.signOut();location.href="/#/dealer";}}catch(e){location.href="/#/dealer";}};
   if(!acctWired){acctWired=true;
     document.addEventListener("click",e=>{const mm=document.getElementById("acctmenu");if(mm&&!mm.hidden&&!e.target.closest(".acct-wrap"))acctOpen(false);});
     document.addEventListener("keydown",e=>{const mm=document.getElementById("acctmenu");if(e.key==="Escape"&&mm&&!mm.hidden){acctOpen(false);const x=document.querySelector("a[data-nav=dealer]");if(x)x.focus();}});}

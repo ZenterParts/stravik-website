@@ -29,7 +29,11 @@ const crypto = require("crypto");
 const ASSETS = ["site.css", "stdcat.css", "catalog.js", "common.js", "dealer.js", "stdcat.js", "stdcat-ranges.js", "app.js", "warranty.js", "ecat.js", "ecat.css", "fcat.js", "fcat.css", "gate.js"];
 const V = {}; ASSETS.forEach(f => V[f] = "/assets/" + f + "?v=" + crypto.createHash("sha1").update(rd("assets/" + f)).digest("hex").slice(0, 10));
 { const before = rd("index.html"), after = before.replace(/\/assets\/(site\.css|stdcat\.css|catalog\.js|common\.js|dealer\.js|stdcat\.js|stdcat-ranges\.js|app\.js|gate\.js)(\?v=[0-9a-z]+)?/g, (m, f) => V[f]);
-  if (after !== before) { fs.writeFileSync(path.join(ROOT, "index.html"), after); console.log("index.html: asset versions updated"); } }
+  if (after !== before) { fs.writeFileSync(path.join(ROOT, "index.html"), after); console.log("index.html: asset versions updated"); }
+  // the stand-alone app pages load the same shared files: stamp them too, so they never keep an old copy
+  ["autobarn", "allstar", "network", "insync"].forEach(d => { const f = d + "/index.html"; if (!fs.existsSync(path.join(ROOT, f))) return;
+    const b = rd(f), a = b.replace(/\/assets\/(site\.css|stdcat\.css|catalog\.js|common\.js|dealer\.js|stdcat\.js|stdcat-ranges\.js|app\.js|gate\.js)(\?v=[0-9a-z]+)?/g, (m, x) => V[x]);
+    if (a !== b) { fs.writeFileSync(path.join(ROOT, f), a); console.log(f + ": asset versions updated"); } }); }
 // the admin app the same way: every /admin/<file>.js|css gets its own content hash, so staff get the new screens right after a merge
 { const before = rd("admin/index.html"), after = before.replace(/\/admin\/([\w.-]+\.(?:js|css))(\?v=[0-9a-z]+)?(?=["'])/g, (m, f) =>
     fs.existsSync(path.join(ROOT, "admin", f)) ? "/admin/" + f + "?v=" + crypto.createHash("sha1").update(rd("admin/" + f)).digest("hex").slice(0, 10) : m);
