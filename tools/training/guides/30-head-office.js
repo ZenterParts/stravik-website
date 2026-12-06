@@ -32,10 +32,10 @@ module.exports = {
       ["Upington store", "Upington", "C", m.badge("Pending", "wait"), "0", "0", "R 0.00"],
       ["Kimberley store", "Kimberley", "B", m.badge("Not registered"), "", "", ""],
     ]));
-    const prices = dash(3, `<p style="color:#c3ccda;margin:0 0 2mm">Tell us where a price should be. Type your suggested price excl. VAT next to a part, or download the list, fill in the “Your suggested price” column and upload it.</p><div class="m-row" style="margin-bottom:2mm"><div class="m-input" style="flex:1;background:#16243f;border-color:#2b3a57;color:#b3b9c6">Part number or description</div>${m.btn("Download price list", "line-w small")}${m.btn("Upload suggested prices", "line-w small")}</div>` +
-      m.table(["Stravik PN", "Description", "Excl. VAT", "Incl. VAT", "Your suggested price"], [
-        ["<b>SOF0102</b>", "Oil filter, spin-on", "R 58.20", "R 66.93", `<div class="m-input" style="width:20mm;background:#16243f;border-color:#b98a45;color:#fff">55.00</div>`],
-        ["<b>SAF0311</b>", "Air filter, panel", "R 112.40", "R 129.26", `<div class="m-input" style="width:20mm;background:#16243f;border-color:#2b3a57"></div>`],
+    const prices = dash(3, `<p style="color:#c3ccda;margin:0 0 2mm">Tell us where a price should be. Type your suggested price excl. VAT next to a part and the brand you compared it with, or download the list, fill in both columns and upload it.</p><div class="m-row" style="margin-bottom:2mm"><div class="m-input" style="flex:1;background:#16243f;border-color:#2b3a57;color:#b3b9c6">Part number or description</div>${m.btn("Download price list", "line-w small")}${m.btn("Upload suggested prices", "line-w small")}</div>` +
+      m.table(["Stravik PN", "Description", "Excl. VAT", "Incl. VAT", "Your suggested price", "Brand you compared"], [
+        ["<b>SOF0102</b>", "Oil filter, spin-on", "R 58.20", "R 66.93", `<div class="m-input" style="width:20mm;background:#16243f;border-color:#b98a45;color:#fff">55.00</div>`, `<div class="m-input" style="width:24mm;background:#16243f;border-color:#b98a45;color:#fff">Brand X</div>`],
+        ["<b>SAF0311</b>", "Air filter, panel", "R 112.40", "R 129.26", `<div class="m-input" style="width:20mm;background:#16243f;border-color:#2b3a57"></div>`, `<div class="m-input" style="width:24mm;background:#16243f;border-color:#2b3a57;color:#8e9bb0">Brand</div>`],
       ]));
     const launch = dash(4, m.table(["Range", "Parts", "Units on order", "Units in stock", "Expected"], [
       ["<b>Filters</b>", "57", "28,300", "0", "16 Mar 2027"], ["<b>Wiper Blades</b>", "26", "15,000", "0", "16 Mar 2027"], ["<b>Bulbs</b>", "47", "65,000", "0", "5 Apr 2027"],
@@ -115,7 +115,8 @@ module.exports = {
         K.cols(
           K.steps([
             ["Check your prices", "Each part with its price excl. VAT, VAT and incl. VAT, by range."],
-            ["Suggest a price", "Type it next to a part, or choose <b>Download price list</b>, fill in the column <b>Your suggested price</b> and choose <b>Upload suggested prices</b>."],
+            ["Suggest a price", "Type it next to a part, with the <b>brand you compared</b> it with. Or choose <b>Download price list</b>, fill in the columns <b>Your suggested price</b> and <b>Brand you compared</b>, and choose <b>Upload suggested prices</b>."],
+            ["Name the brand", "Every suggested price needs the brand you compared. A price without one is marked in red and can't be saved until you add it."],
             ["Save", "Your suggestions are saved against your account."],
           ]),
           K.note("Suggested prices are market research only. They don't change any price; our pricing team uses them to check our prices against the market.") +
