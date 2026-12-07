@@ -1329,9 +1329,9 @@ function brResults(d,list,q,max,v){
 const BTI={};BAT_TYPES.forEach(t=>BTI[t[0]]={code:t[0],one:t[1],many:t[2],icon:t[3],slug:slug(t[2])});
 const BAT_SEGS=[["Passenger Cars & SUVs","Cars & SUVs"],["Light Commercial Vehicles","Light commercial"],["Commercial Vehicles","Commercial"],["Tractors & Fork Lifts","Tractors & fork lifts"]];
 const BAT_GROUPS=[["DIN (European) cases","European (DIN) case"],["JIS (Asian) cases","Asian (JIS) case"],["Heavy duty","Heavy duty case"]];
-const batOrigin=o=>o==="Hungary"?"EU":(o||"");
+const BAT_ORG={Hungary:"EU",Turkey:"K",Tunisia:"TU"};const batOrigin=o=>BAT_ORG[o]||(o||"");
 const EU_MARK=`<svg class="eu" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#003399"/>${Array.from({length:12},(_,k)=>{const a=k*Math.PI/6,x=20+13*Math.sin(a),y=20-13*Math.cos(a);return `<path transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(.26)" d="M0-10 2.35-3.24 9.51-3.09 3.8 1.24 5.88 8.09 0 4 -5.88 8.09 -3.8 1.24 -9.51-3.09 -2.35-3.24z" fill="#ffcc00"/>`;}).join("")}<text x="20" y="24.6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#fff">EU</text></svg>`;
-const batOriginHtml=o=>o==="Hungary"?`<span class="borig">${EU_MARK}Made in EU</span>`:o?`<span class="borig">Made in ${esc(o)}</span>`:"";
+const batOriginHtml=o=>o==="Hungary"?`<span class="borig">${EU_MARK}Made in EU</span>`:o?`<span class="borig">Made in ${esc(batOrigin(o))}</span>`:"";
 const batPhoto=i=>{const k=BAT_PHOTO.exact[i.pn]||BAT_PHOTO.rep[i.ser+"|"+i.t];return k?"/assets/img/batteries/"+k+".webp":"";};
 let BTP=null;
 function loadBAT(){return viewed(loadBAT0);}
@@ -1439,7 +1439,7 @@ function batPage(slugT,params){
       <label class="sr" for="tsg">Vehicle type</label><select id="tsg"><option value="">All vehicle types</option>${BAT_SEGS.map(s=>`<option value="${esc(s[0])}"${s[0]===sg?" selected":""}>${esc(s[1])}</option>`).join("")}</select>
       <label class="sr" for="tse">Series</label><select id="tse"><option value="">All series</option></select>
       <label class="sr" for="tgr">Case</label><select id="tgr"><option value="">All cases</option>${BAT_GROUPS.map(s=>`<option value="${esc(s[0])}"${s[0]===grp?" selected":""}>${esc(s[1])}</option>`).join("")}</select>
-      <label class="sr" for="tor">Origin</label><select id="tor"><option value="">All origins</option>${[["Hungary","EU"],["Turkey","Turkey"],["Tunisia","Tunisia"]].map(s=>`<option value="${s[0]}"${s[0]===org?" selected":""}>Made in ${s[1]}</option>`).join("")}</select>
+      <label class="sr" for="tor">Origin</label><select id="tor"><option value="">All origins</option>${[["Hungary","EU"],["Turkey","K"],["Tunisia","TU"]].map(s=>`<option value="${s[0]}"${s[0]===org?" selected":""}>Made in ${s[1]}</option>`).join("")}</select>
       <p class="fcount" id="tcount" aria-live="polite"></p></div>
       <div class="vtoggle" role="group" aria-label="Show batteries as"><button type="button" data-v="list" aria-pressed="${view==="list"}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg>List</button><button type="button" data-v="cards" aria-pressed="${view==="cards"}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Cards</button></div></div>
     <div id="tveh"></div><div id="tdw"></div>

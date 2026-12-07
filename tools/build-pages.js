@@ -285,7 +285,7 @@ const btMonths = i => /platinum|agm/i.test(i.ser + i.t) ? 24 : /gold|efb/i.test(
 const btDesc = i => (BTT[i.t] ? BTT[i.t].one : "Battery") + " 12V " + i.ah + "Ah " + i.cca + "A (EN)";
 const btLc = t => t.replace(/^Heavy duty/, "heavy duty");   // keep SMF, EFB and AGM in capitals
 const BT_GRP = { "DIN (European) cases": "European (DIN) case", "JIS (Asian) cases": "Asian (JIS) case", "Heavy duty": "heavy duty case" };
-const btOrigin = o => o === "Hungary" ? "EU" : o;
+const btOrigin = o => ({ Hungary: "EU", Turkey: "K", Tunisia: "TU" })[o] || o;
 const btPhoto = i => { const k = BAT_PHOTO.exact[i.pn] || BAT_PHOTO.rep[i.ser + "|" + i.t]; return k ? "/assets/img/batteries/" + k + ".webp" : ""; };
 const btMakes = i => uniq(i.apps.filter(a => a.rec).map(a => a.mk));
 const btBySab = new Map(); BT.forEach(i => i.sab.forEach(s => { if (!btBySab.has(s)) btBySab.set(s, []); btBySab.get(s).push(i); }));

@@ -250,7 +250,7 @@ Promise.all([fetch("/batteries.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw
 }).catch(e=>{const w=root.querySelector(".ecatload");if(w)w.textContent="The battery catalogue could not be loaded. Check your connection and refresh the page.";console.error(e);});
 
 function convert(B){
-  const OR={Hungary:"Made in EU",Turkey:"Made in TR",Tunisia:"Made in TN"};
+  const OR={Hungary:"Made in EU",Turkey:"Made in K",Tunisia:"Made in TU"};
   let cat=(B.parts||[]).map(p=>({pn:p[0],type:p[1],series:p[2]||"",group:p[3]||"",box:p[4]||"",ah:p[5],cca:String(p[6]),L:p[7],W:p[8],H:p[9],layout:p[10]||"",hd:p[11]||"",dwg:p[12]||"",origin:OR[p[13]]||("Made in "+p[13]),sab:(p[14]||[]).join(" / "),_s:p[14]||[]}));
   const pns=ix=>(ix||[]).map(i=>cat[i]&&cat[i].pn).filter(Boolean);
   let veh=(B.vehicles||[]).map(v=>{const sb=String(v[3]||"").replace(/^SAB\s*/i,""),m=sb.match(/^(.*?)\s*\(alt\.\s*(.*)\)\s*$/);
@@ -270,7 +270,7 @@ const esc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const TYPES=[["SMF","SMF"],["EFB","EFB"],["AGM","AGM"],["HDB","Heavy duty"],["MAR","Marine"]];
 const TNAME={SMF:"SMF battery",EFB:"EFB battery",AGM:"AGM battery",HDB:"Heavy duty battery",MAR:"Marine battery"};
-const ORG={"Made in EU":"EU","Made in TR":"Turkey","Made in TN":"Tunisia"};
+const ORG={"Made in EU":"EU","Made in K":"K","Made in TU":"TU"};
 const LABEL={"Platinum Series":"art_front_plat","Gold Series":"art_front_gold","Silver Series":"art_front_silver"};
 const byPn={};CAT.forEach(r=>{byPn[r.pn]=r;r.sabs=String(r.sab||"").match(/\d{3}[A-Z]?/g)||[];
   r._t=[r.pn,r.series,r.type,TNAME[r.type],r.box,r.group,ORG[r.origin],r.ah+"ah",r.ah+" ah",r.cca+"a",r.cca,r.L+"x"+r.W+"x"+r.H,r.layout,r.hd,"sab "+r.sab,r.sab,r.dwg||""].join(" ").toLowerCase();});
