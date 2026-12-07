@@ -208,7 +208,7 @@ root.addEventListener('click',e=>{
   const m=e.target.closest('[data-mk]'); if(m){setMake(m.dataset.mk);}
 });
 $('more').onclick=()=>{shown+=48; renderGrid(false)};
-let t; $('q').addEventListener('input',e=>{clearTimeout(t); t=setTimeout(()=>{q=e.target.value.trim(); if(mode!=='prod') setMode('prod'); renderGrid(true)},120)});
+let t; $('q').addEventListener('input',e=>{clearTimeout(t); t=setTimeout(()=>{q=$('q').value.trim(); if(mode!=='prod') setMode('prod'); renderGrid(true)},120)});
 
 // vehicle view
 const VI={}; // make -> model -> rowKey -> {a, pns:{fam:[...]}}
