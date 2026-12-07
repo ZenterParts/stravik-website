@@ -275,7 +275,7 @@ ${cantFind}`;
 const BTR = JSON.parse(rd("batteries.json"));
 const { BAT_TYPES, BAT_DWG, BAT_PHOTO } = ctx;
 const BTT = {}; BAT_TYPES.forEach(t => BTT[t[0]] = { code: t[0], one: t[1], many: t[2], icon: t[3], slug: slug(t[2]) });
-const BT = BTR.parts.map(p => ({ pn: p[0], t: p[1], ser: p[2] || "", grp: p[3] || "", box: p[4] || "", ah: p[5], cca: p[6], l: p[7], w: p[8], h: p[9], lay: p[10] || "", hd: p[11] || "", dwg: p[12] || "", org: p[13] || "", sab: p[14] || [], apps: [] }));
+const BT = BTR.parts.map(p => ({ pn: p[0], t: p[1], ser: p[2] || "", grp: p[3] || "", box: p[4] || "", ah: p[5], cca: p[6], l: p[7], w: p[8], h: p[9], lay: p[10] || "", hd: p[11] || "", dwg: p[12] || "", org: p[13] || "", sab: p[14] || [], dsc: p[15] || "", apps: [] }));
 // vehicles are listed once with the batteries recommended for them (same SAB size) and the alternative-size batteries
 (BTR.vehicles || []).forEach(v => { const base = { mk: BTR.makes[v[0]], mo: v[1] || "", yr: v[2] || "", sb: v[3] || "", sg: v[4] || "" };
   (v[5] || []).forEach(ix => BT[ix] && BT[ix].apps.push(Object.assign({ rec: true }, base)));
@@ -340,7 +340,7 @@ for (const i of BT) {
   const nApps = i.apps.filter(a => a.rec).length, nAlt = i.apps.length - nApps;
   const title = `Stravik ${i.pn} ${btDesc(i)} | ${i.box} case`.slice(0, 120);
   const desc = `Stravik ${btLc(btDesc(i))}, ${i.ser}, case ${i.box} (${i.l} × ${i.w} × ${i.h} mm).` + (i.sab.length ? ` SAB ${i.sab.join(" / ")}.` : "") + (mk.length ? ` Fits ${list(mk, 4)}.` : "");
-  const item = { key: i.pn, no: i.pn, cat: "Batteries", desc: btDesc(i).replace(" 12V", "") + ", " + i.box + " case" + (i.sab.length ? ", SAB " + i.sab.join(" / ") : ""), link: `/part/${i.pn}/`, kind: "bat" };
+  const item = { key: i.pn, no: i.pn, cat: "Batteries", desc: (i.dsc || btDesc(i).replace(" 12V", "") + ", " + i.box + " case") + (i.sab.length ? ", SAB " + i.sab.join(" / ") : ""), link: `/part/${i.pn}/`, kind: "bat" };
   const ss = i.t === "EFB" || i.t === "AGM" || /Start-Stop/.test(i.ser);
   const tabs = [["description", "Description"], ["features", "Features & benefits"], ["specifications", "Technical specifications"], ["vehicles", "Application"], ["warranty", "Warranty"], ["disclaimer", "Disclaimer"]];
   const vehicles = (i.apps.length ? `<p class="pp-note">Matched by SAB size: the battery fits vehicles whose recommended battery size is SAB ${esc(i.sab.join(" / "))}${nAlt ? ", and can be used where it is the alternative size" : ""}. ${nApps} ${nApps === 1 ? "vehicle" : "vehicles"}, ${mk.length} ${mk.length === 1 ? "make" : "makes"}${nAlt ? `, plus ${nAlt} as the alternative size` : ""} (South African applications, SABAT).</p>` +
@@ -349,7 +349,7 @@ for (const i of BT) {
   const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/batteries/", "Batteries"], [`/batteries/catalogue/?type=${T.code}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(btLc(btDesc(i)))}, ${esc(i.ser)}</p></div></div>
 <div class="wrap detail fdetail bdetail"><div class="visual"><span class="tag">${esc(btApp(i))}</span>${ph ? `<img class="bphoto" src="${ph}" alt="Stravik ${esc(btLc(T.one))}, ${esc(i.ser)}">` : `<div class="big">${icon("battery")}</div>`}</div>
 <div class="info">
-<div class="bchips"><span class="bchip ser" style="--c:${BT_SERCOL[i.ser] || "#15264a"}">${esc(i.ser)}</span><span class="bchip">${esc(BT_TECH[i.t] || T.one)}</span><span class="bchip">12 V</span><span class="bchip">${esc(i.box)} case</span><span class="bchip">Made in ${esc(btOrigin(i.org))}</span></div>
+<div class="bchips"><span class="bchip ser" style="--c:${BT_SERCOL[i.ser] || "#15264a"}">${esc(i.ser)}</span><span class="bchip">${esc(BT_TECH[i.t] || T.one)}</span><span class="bchip">12 V</span><span class="bchip">${esc(i.box)} case</span><span class="bchip">Made in ${esc(btOrigin(i.org))}</span>${(i.dsc.match(/(?:^|\s)(R\+\/L\+|R\+|L\+)(?=\s|$)/) || [])[1] ? `<span class="bchip">${esc(i.dsc.match(/(?:^|\s)(R\+\/L\+|R\+|L\+)(?=\s|$)/)[1])}</span>` : ""}</div>
 <p class="blede">${esc(BT_SERINFO[i.ser] || i.ser)} ${esc((BT_TYPEINFO[i.t] || "").split(". ")[0])}.</p>
 <div class="bstats"><div><b>${esc(i.ah)}</b><span>Ah</span></div><div><b>${esc(i.cca)}</b><span>CCA (EN)</span></div><div><b>${esc(i.box)}</b><span>Case</span></div><div><b>${esc(String(i.lay).split(" ")[0])}</b><span>Layout</span></div></div>
 ${buyBox(item)}
@@ -357,7 +357,7 @@ ${buyBox(item)}
 ${/\/mock_/.test(ph) ? `<p class="sib">The picture shows the ${esc(i.ser)} SMF label design; the case size and shape depend on the battery.</p>` : ""}
 </div></div>
 <section class="ptabs" id="details"><nav class="ptabbar" aria-label="Battery information"><div class="wrap">${tabs.map(([k, t]) => `<a href="#${k}" data-tab="${k}">${esc(t)}</a>`).join("")}</div></nav><div class="wrap">
-<div class="ppanel" id="description" data-panel="description"><h2>Description</h2><p class="gsub">${esc(i.pn)} · ${esc(BT_SERINFO[i.ser] || i.ser)}</p><p>${esc(BT_TYPEINFO[i.t] || "")}</p>
+<div class="ppanel" id="description" data-panel="description"><h2>Description</h2>${i.dsc ? `<p class="bdsc"><b>${esc(i.dsc)}</b></p>` : ""}<p class="gsub">${esc(i.pn)} · ${esc(BT_SERINFO[i.ser] || i.ser)}</p><p>${esc(BT_TYPEINFO[i.t] || "")}</p>
 <h3>Capacity and starting power</h3><p>${esc(i.ah)} Ah capacity (20-hour rate) and ${esc(i.cca)} A cold cranking current (EN, at −18 °C). Choose values equal to or higher than the original battery.</p>
 <h3>Case and fitting</h3><p>${esc(btCase(i))} Size ${i.l} × ${i.w} × ${i.h} mm.</p><p>${esc(btLayout(i.lay))}</p><p>${esc(btHd(i.hd))}</p>
 ${ss ? `<p class="bss"><b>Start-stop vehicles:</b> replace like for like (AGM with AGM, EFB with EFB or AGM) and register the new battery with the vehicle's battery management system after fitting.</p>` : ""}

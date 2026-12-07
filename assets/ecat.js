@@ -251,7 +251,7 @@ Promise.all([fetch("/batteries.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw
 
 function convert(B){
   const OR={Hungary:"Made in EU",Turkey:"Made in K",Tunisia:"Made in TU"};
-  let cat=(B.parts||[]).map(p=>({pn:p[0],type:p[1],series:p[2]||"",group:p[3]||"",box:p[4]||"",ah:p[5],cca:String(p[6]),L:p[7],W:p[8],H:p[9],layout:p[10]||"",hd:p[11]||"",dwg:p[12]||"",origin:OR[p[13]]||("Made in "+p[13]),sab:(p[14]||[]).join(" / "),_s:p[14]||[]}));
+  let cat=(B.parts||[]).map(p=>({pn:p[0],type:p[1],series:p[2]||"",group:p[3]||"",box:p[4]||"",ah:p[5],cca:String(p[6]),L:p[7],W:p[8],H:p[9],layout:p[10]||"",hd:p[11]||"",dwg:p[12]||"",origin:OR[p[13]]||("Made in "+p[13]),sab:(p[14]||[]).join(" / "),_s:p[14]||[],dsc:p[15]||""}));
   const pns=ix=>(ix||[]).map(i=>cat[i]&&cat[i].pn).filter(Boolean);
   let veh=(B.vehicles||[]).map(v=>{const sb=String(v[3]||"").replace(/^SAB\s*/i,""),m=sb.match(/^(.*?)\s*\(alt\.\s*(.*)\)\s*$/);
     return {m:String((B.makes||[])[v[0]]||""),o:v[1]||"",y:v[2]||"",r:m?m[1]:sb,a:m?m[2]:"",s:v[4]||"",fit:pns(v[5]),alt:pns(v[6])};});
@@ -488,7 +488,7 @@ document.addEventListener("keydown",e=>{
   if(!dlg.hidden&&fs.hidden&&!/INPUT|SELECT/.test(act().tagName)){if(e.key==="ArrowRight")$("#d-next").click();if(e.key==="ArrowLeft")$("#d-prev").click();}});
 
 /* ---------- cart: the website's cart (signed-in customers see their prices there) ---------- */
-const citem=r=>({key:r.pn,no:r.pn,cat:"Batteries",desc:TNAME[r.type]+" "+r.ah+"Ah "+r.cca+"A (EN), "+r.box+" case"+(r.sab?", SAB "+r.sab:""),link:"/part/"+r.pn+"/",kind:"bat"});
+const citem=r=>({key:r.pn,no:r.pn,cat:"Batteries",desc:(r.dsc||TNAME[r.type]+" "+r.ah+"Ah "+r.cca+"A (EN), "+r.box+" case")+(r.sab?", SAB "+r.sab:""),link:"/part/"+r.pn+"/",kind:"bat"});
 const cqty=pn=>{const C=window.STV&&STV.Cart;if(!C)return 0;const it=C.items().find(i=>i.key===pn);return it?it.qty||1:0;};
 const addLabel=pn=>{const n=cqty(pn);return n?"In cart ("+n+") · add 1":"Add to cart";};
 const addShort=pn=>{const n=cqty(pn);return n?"In cart ("+n+") · +1":"Add to cart";};

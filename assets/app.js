@@ -1343,7 +1343,7 @@ function loadBAT0(){
   return BTP||(BTP=fetch("/batteries.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();}).then(raw=>{
     const d={at:raw.at,makes:raw.makes.map(m=>({name:m,label:m}))};
     d.items=raw.parts.map((p,ord)=>{
-      return {pn:p[0],t:p[1],ser:p[2]||"",grp:p[3]||"",box:p[4]||"",ah:p[5],cca:p[6],l:p[7],w:p[8],h:p[9],lay:p[10]||"",hd:p[11]||"",dwg:p[12]||"",org:p[13]||"",sab:p[14]||[],ord,apps:[]};});
+      return {pn:p[0],t:p[1],ser:p[2]||"",grp:p[3]||"",box:p[4]||"",ah:p[5],cca:p[6],l:p[7],w:p[8],h:p[9],lay:p[10]||"",hd:p[11]||"",dwg:p[12]||"",org:p[13]||"",sab:p[14]||[],dsc:p[15]||"",ord,apps:[]};});
     (raw.vehicles||[]).forEach(v=>{const base={mk:v[0],mo:v[1]||"",yr:v[2]||"",sb:v[3]||"",sg:v[4]||""};
       (v[5]||[]).forEach(ix=>{if(d.items[ix])d.items[ix].apps.push(Object.assign({rec:true},base));});
       (v[6]||[]).forEach(ix=>{if(d.items[ix])d.items[ix].apps.push(Object.assign({rec:false},base));});});
@@ -1361,7 +1361,7 @@ function loadBAT0(){
   }).catch(e=>{BTP=null;throw e;}));
 }
 const batDesc=i=>(BTI[i.t]?BTI[i.t].one:"Battery")+" "+i.ah+"Ah "+i.cca+"A";
-const batItem=i=>({key:i.pn,no:i.pn,cat:"Batteries",desc:batDesc(i)+", "+i.box+" case",link:"/part/"+i.pn+"/",kind:"bat"});
+const batItem=i=>({key:i.pn,no:i.pn,cat:"Batteries",desc:(i.dsc||batDesc(i)+", "+i.box+" case")+(i.sab.length?", SAB "+i.sab.join(" / "):""),link:"/part/"+i.pn+"/",kind:"bat"});
 const batmatch=samatch;
 // vehicle filter: make index, exact model (catalogue) or model words (Find a part), year, vehicle segment
 const batAppOk=(a,v)=>(v.mk<0||a.mk===v.mk)&&(!v.mo||a.mo===v.mo)&&(!v.mq||lc(a.mo).includes(v.mq))&&(!v.sg||a.sg===v.sg)&&yearIn(String(a.yr).replace(/>$/,"–").replace(/^(\d{4})-(\d{2})$/,(m,a1,b)=>a1+"–"+(+b<+a1.slice(2)?"20":a1.slice(0,2))+b),v.yr);
