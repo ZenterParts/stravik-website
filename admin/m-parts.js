@@ -19,7 +19,7 @@
     stravik_steering_suspension_full: ['sv_pn', 'description', 'position', 'ctr_number', 'old_ctr_numbers', 'oe_numbers', 'vehicle_makes'],
     stravik_shock_absorbers_full: ['sv_pn', 'description', 'position', 'external_no', 'oe_numbers', 'vehicle_makes'],
     stravik_brakes_full: ['sv_pn', 'description', 'type', 'position', 'size', 'external_no', 'wva_numbers', 'oe_numbers', 'vehicle_makes'],
-    stravik_batteries_full: ['sv_pn', 'description', 'type', 'series', 'case_size', 'capacity', 'cca', 'sab_numbers', 'origin', 'prefix', 'vehicle_makes'],
+    stravik_batteries_full: ['sv_pn', 'description', 'type', 'series', 'case_size', 'capacity', 'cca', 'sab_numbers', 'origin', 'prefix', 'vehicle_makes', 'supplier_pn'],
     stravik_gas_springs_full: ['sv_pn', 'description', 'type', 'position', 'extended_length', 'stroke', 'force', 'lucas_pn', 'oe_numbers', 'cross_references', 'vehicle_makes'],
     stravik_ignition_coils_full: ['sv_pn', 'description', 'type', 'connector', 'ignition_module', 'vehicle_type', 'lucas_pn', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
     stravik_bulbs_full: ['sv_pn', 'description', 'type', 'bulb', 'bulb_type', 'range', 'voltage', 'wattage', 'base', 'lucas_pn', 'supplier_pn'],
