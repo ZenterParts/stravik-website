@@ -455,6 +455,39 @@ ${photo("battery_fitted", "Battery fitted, with the hold-down clamp", "The clamp
   write("batteries/catalogue", page({ url, title, desc, type: "website", scripts: ["ecat.js"], jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Stravik battery e-catalogue", url, description: desc }, body }));
   urls.push(url);
 }
+// priced-only customers: index of the range + script that redraws the landing page with the batteries on their price list
+const btPricedOnly = RANGES => {
+  const idx = { b: BT.map(i => [i.pn, i.t, i.ser, btApp(i), btPhoto(i), BT_TECH[i.t] || (BTT[i.t] || {}).one || "Battery", i.ah, i.cca, i.box, BT_SERCOL[i.ser] || "#15264a"]),
+    r: RANGES.map(r => [r.k, r.n, r.q]), many: Object.fromEntries(Object.values(BTT).map(t => [t.code, t.many])), ic: icon("battery") };
+  return '<script type="application/json" id="btidx">' + JSON.stringify(idx).replace(/</g, "\\u003c") + '</script>\n<script>' + BT_PO_JS + '</script>\n';
+};
+const BT_PO_JS = `(function(){var X=JSON.parse(document.getElementById("btidx").textContent),CAT="/batteries/catalogue/",ORD={SMF:0,EFB:1,AGM:2,HDB:3,MAR:4},orig=null;
+var e=function(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+var inR=function(r,b){var q=r[2];return q.indexOf("?series=")===0?b[2]===decodeURIComponent(q.slice(8)):b[1]===q.slice(6);};
+var card=function(b){return '<a class="brc" href="/part/'+e(b[0])+'/" style="--c:'+b[9]+'"><span class="brk">'+e(b[3])+'</span><span class="brp">'+(b[4]?'<img src="'+e(b[4])+'" alt="" loading="lazy">':'<span class="ic">'+X.ic+'</span>')+'</span><b class="brn">'+e(b[0])+'</b><span class="brs">'+e(b[2])+'</span><span class="brt">'+e(b[5])+' · 12 Volt</span><span class="brv">'+e(b[6])+' Ah · '+e(b[7])+' A · '+e(b[8])+'</span><span class="brb">View battery</span></a>';};
+var uniq=function(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i;});};
+function sel(){return [].slice.call(document.querySelectorAll(".bapp[data-app],.btc[data-t],#ranges [data-tab],#ranges [data-panel]"));}
+function apply(){var D=window.StravikDealer,f=!!(D&&D.filtering&&D.filtering());
+  if(!orig){orig=sel().map(function(el){return [el,el.innerHTML,el.hidden];});}
+  orig.forEach(function(o){o[0].innerHTML=o[1];o[0].hidden=o[2];});
+  if(!f)return;
+  var V=X.b.filter(function(b){return D.visible(b[0]);});
+  [["car",function(b){return b[1]!=="HDB"&&b[1]!=="MAR";}],["truck",function(b){return b[1]==="HDB";}]].forEach(function(a){var el=document.querySelector('.bapp[data-app="'+a[0]+'"]');if(!el)return;
+    var l=V.filter(a[1]),p=el.querySelector(".ban");el.hidden=!l.length;if(p)p.textContent=l.length+" batteries · "+uniq(l.map(function(b){return X.many[b[1]];})).sort().join(", ");});
+  [].forEach.call(document.querySelectorAll(".btc[data-t]"),function(el){var n=V.filter(function(b){return b[1]===el.dataset.t;}).length,m=el.querySelector("em");el.hidden=!n;if(m)m.textContent=n+" batteries ›";});
+  var first=null;
+  X.r.forEach(function(r){var tab=document.querySelector('#ranges [data-tab="'+r[0]+'"]'),pn=document.querySelector('#ranges [data-panel="'+r[0]+'"]');if(!tab||!pn)return;
+    var l=V.filter(function(b){return inR(r,b);}).sort(function(a,b){return ORD[a[1]]-ORD[b[1]]||a[6]-b[6]||(a[0]<b[0]?-1:1);});
+    tab.hidden=pn.hidden=!l.length;if(!l.length)return;if(!first)first=tab;
+    var p=pn.querySelector(".brh p"),va=pn.querySelector(".brh a"),g=pn.querySelector(".brgrid"),mo=pn.querySelector(".brmore");
+    if(p)p.textContent=uniq(l.map(function(b){return b[5];})).join(" · ")+" · 12 volts · "+l.length+" batteries";
+    if(va)va.textContent="View all "+l.length;
+    if(g)g.innerHTML=l.slice(0,10).map(card).join("");
+    if(mo){mo.hidden=l.length<=10;var ma=mo.querySelector("a");if(ma)ma.textContent="View all "+l.length+" "+r[1]+" batteries in the catalogue";}});
+  var cur=document.querySelector('#ranges [data-tab][aria-selected="true"]');if(first&&(!cur||cur.hidden))first.click();}
+function go(){var D=window.StravikDealer;(D&&D.ready?D.ready():Promise.resolve()).then(apply,function(){});}
+if(document.readyState==="complete")go();else addEventListener("load",go);
+document.addEventListener("stravik-prices",apply);})();`;
 { const url = `${SITE}/batteries/`, title = "Stravik batteries | Car and commercial vehicle batteries", desc = `Stravik SMF, EFB, AGM and heavy duty starter batteries for cars, SUVs, bakkies, trucks, buses and tractors, in Platinum, Gold and Silver series. ${BT.length} batteries with SAB numbers and vehicle applications.`;
   const CAT = "/batteries/catalogue/";
   const car = BT.filter(i => i.t !== "HDB" && i.t !== "MAR"), cv = BT.filter(i => i.t === "HDB");
@@ -465,7 +498,7 @@ ${photo("battery_fitted", "Battery fitted, with the hold-down clamp", "The clamp
     ["silver", "Silver Series", i => i.ser === "Silver Series", "?series=" + encodeURIComponent("Silver Series")], ["efb", "EFB Start-Stop", i => i.t === "EFB", "?type=EFB"], ["agm", "AGM Start-Stop", i => i.t === "AGM", "?type=AGM"], ["marine", "Marine", i => i.t === "MAR", "?type=MAR"]]
     .map(([k, n, f, q]) => { const l = BT.filter(f).sort((a, b) => TORD[a.t] - TORD[b.t] || a.ah - b.ah || a.pn.localeCompare(b.pn)); return { k, n, l, q, techs: uniq(l.map(i => BT_TECH[i.t])) }; }).filter(r => r.l.length);
   const makes = uniq(BT.flatMap(i => i.apps.map(a => a.mk))).sort((a, b) => a.localeCompare(b));
-  const app = (ic, h, sub, list, q) => `<div class="bapp"><span class="bai">${btIco(ic)}</span><h2>${h}</h2><p>${sub}</p><p class="ban">${list.length} batteries · ${esc(uniq(list.map(i => (BTT[i.t] || {}).many || "")).join(", "))}</p><a class="btn gold" href="${CAT}${q}">Explore batteries</a></div>`;
+  const app = (ic, h, sub, list, q) => `<div class="bapp" data-app="${ic}"><span class="bai">${btIco(ic)}</span><h2>${h}</h2><p>${sub}</p><p class="ban">${list.length} batteries · ${esc(uniq(list.map(i => (BTT[i.t] || {}).many || "")).join(", "))}</p><a class="btn gold" href="${CAT}${q}">Explore batteries</a></div>`;
   const body = `<script>(function(){var s=location.search,h=location.hash;if(/[?&](type|q|tab|pn|series|box|make|dwg|app)=/.test(s)||/^#SV[A-Z0-9]{6}$/i.test(h))location.replace("/batteries/catalogue/"+s+h);})();</script>
 <section class="bhero"><div class="wrap bhero-in"><div class="bht">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["", "Batteries"]])}
 <h1>Starting power for every vehicle</h1><p class="bhl">SMF, EFB, AGM and heavy duty starter batteries for cars, SUVs, bakkies, trucks, buses and tractors, in the Platinum, Gold and Silver series.</p>
@@ -480,9 +513,9 @@ ${RANGES.map(r => `<div class="ppanel" id="${r.k}" data-panel="${r.k}"><div clas
 <div class="brgrid">${r.l.slice(0, 10).map(card).join("")}</div>${r.l.length > 10 ? `<p class="brmore"><a class="btn line" href="${CAT}${r.q}">View all ${r.l.length} ${esc(r.n)} batteries in the catalogue</a></p>` : ""}</div>`).join("")}
 </div></section>
 <section class="block paper"><div class="wrap"><h2 class="bsh">Battery technologies</h2><div class="btech">${[["SMF", "Sealed maintenance free", "Conventional cars, SUVs and light commercial vehicles without start-stop."], ["EFB", "Enhanced flooded battery", "Entry-level start-stop, heavy electrical loads and short trips."], ["AGM", "Absorbent glass mat", "Advanced start-stop with brake energy recovery, and vehicles fitted with AGM at the factory."], ["HDB", "Heavy duty", "Trucks, buses, tractors, construction and agricultural equipment."], ["MAR", "Marine", "Dual-purpose batteries for boats: engine starting and onboard power."]]
-    .map(([c, h, t]) => `<a class="btc ${c.toLowerCase()}" href="${CAT}?type=${c}"><span>${c === "HDB" ? "HD" : c}</span><b>${h}</b><p>${t}</p><em>${BT.filter(i => i.t === c).length} batteries ›</em></a>`).join("")}</div>
+    .map(([c, h, t]) => `<a class="btc ${c.toLowerCase()}" data-t="${c}" href="${CAT}?type=${c}"><span>${c === "HDB" ? "HD" : c}</span><b>${h}</b><p>${t}</p><em>${BT.filter(i => i.t === c).length} batteries ›</em></a>`).join("")}</div>
 <p style="margin-top:20px"><a class="btn line" href="${CAT}?tab=guide">Read the battery guide</a></p></div></section>
-`;
+${btPricedOnly(RANGES)}`;
   write("batteries", page({ url, title, desc, type: "website", jsonld: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Stravik batteries", url, description: desc }, body }));
   urls.push(url);
 }
