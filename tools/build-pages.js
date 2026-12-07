@@ -307,8 +307,8 @@ const BT_TYPEINFO = {
   HDB: "A heavy duty battery for trucks, buses, agricultural and construction equipment. Robust plates and case are designed for high cranking loads, constant vibration and long operating hours." };
 const BT_SERINFO = { "Platinum Series": "Platinum Series, the flagship Stravik range (blue label band).", "Gold Series": "Gold Series, the Stravik performance range (bronze label band).", "Silver Series": "Silver Series, the Stravik value range (grey label band).",
   "EFB-II Start-Stop": "EFB-II Start-Stop range of enhanced flooded batteries.", "EFB Start-Stop": "EFB Start-Stop range of enhanced flooded batteries.", "AGM Start-Stop": "AGM Start-Stop range of absorbent glass mat batteries." };
-const BT_SERCOL = { "Platinum Series": "#1d4f8f", "Gold Series": "#A97C42", "Silver Series": "#8f96a3", "EFB-II Start-Stop": "#2c6db5", "EFB Start-Stop": "#2c6db5", "AGM Start-Stop": "#1d6b3a" };
-const BT_TECH = { SMF: "SMF technology", EFB: "EFB technology", AGM: "AGM technology", HDB: "Heavy duty" };
+const BT_SERCOL = { "Platinum Series": "#1d4f8f", "Gold Series": "#A97C42", "Silver Series": "#8f96a3", "EFB-II Start-Stop": "#2c6db5", "EFB Start-Stop": "#2c6db5", "AGM Start-Stop": "#1d6b3a", "Marine": "#0e6e8c" };
+const BT_TECH = { SMF: "SMF technology", EFB: "EFB technology", AGM: "AGM technology", HDB: "Heavy duty", MAR: "Marine" };
 const BT_IC = { shield: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', cycle: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
   drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M4 4l16 16"/>', wave: '<path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/><path d="M2 18c2-4 4-4 6 0s4 4 6 0 4-4 6 0" opacity=".5"/>',
   plug: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>', truck: '<path d="M2 6h11v9H2zM13 9h4l4 4v2h-8z"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -327,7 +327,7 @@ const btLayout = l => { l = String(l); if (l.startsWith("0 /")) return "Supplied
   if (l.startsWith("1")) return "Layout 1: with the terminals on the side nearest to you, the positive (+) terminal is on the left.";
   return `Layout ${l}: heavy duty layout. Layouts 3 and 4 are mirror images, so compare the positive (+) terminal position with the old battery or the technical drawing.`; };
 const btHd = h => /^B0+$/.test(String(h)) ? `Hold-down ${h}: no ledge at the base of the case. The battery is secured by a top frame or clamp.` : `Hold-down ${h}: the ledge at the base of the case that the vehicle clamp grips (EN 50342-2). Match it to the original battery so the battery is held firmly.`;
-const btApp = i => i.t === "HDB" ? "Commercial vehicle battery" : "Car battery";
+const btApp = i => i.t === "HDB" ? "Commercial vehicle battery" : i.t === "MAR" ? "Marine battery" : "Car battery";
 const BT_DISCLAIMER = `<p>Specifications are declared values from the manufacturers' technical data and may change without notice.</p><p>Where the picture shows a representative battery of the series, the case size, shape and terminal position depend on the battery: check the technical specifications and the case drawing.</p><p>Vehicle applications are matched by SAB size from the South African battery application guide (SABAT 2019) and are a guide only. Always confirm the case, terminal layout and hold-down against the battery being replaced or the vehicle handbook before installation.</p>`;
 for (const i of BT) {
   const T = BTT[i.t] || { one: "Battery", many: "Batteries", icon: "battery", slug: "", code: "" };
@@ -457,12 +457,12 @@ ${photo("battery_fitted", "Battery fitted, with the hold-down clamp", "The clamp
 }
 { const url = `${SITE}/batteries/`, title = "Stravik batteries | Car and commercial vehicle batteries", desc = `Stravik SMF, EFB, AGM and heavy duty starter batteries for cars, SUVs, bakkies, trucks, buses and tractors, in Platinum, Gold and Silver series. ${BT.length} batteries with SAB numbers and vehicle applications.`;
   const CAT = "/batteries/catalogue/";
-  const car = BT.filter(i => i.t !== "HDB"), cv = BT.filter(i => i.t === "HDB");
-  const TORD = { SMF: 0, EFB: 1, AGM: 2, HDB: 3 };
+  const car = BT.filter(i => i.t !== "HDB" && i.t !== "MAR"), cv = BT.filter(i => i.t === "HDB");
+  const TORD = { SMF: 0, EFB: 1, AGM: 2, HDB: 3, MAR: 4 };
   const card = i => { const ph = btPhoto(i), T = BTT[i.t] || { one: "Battery" };
     return `<a class="brc" href="/part/${esc(i.pn)}/" style="--c:${BT_SERCOL[i.ser] || "#15264a"}"><span class="brk">${esc(btApp(i))}</span><span class="brp">${ph ? `<img src="${ph}" alt="" loading="lazy">` : `<span class="ic">${icon("battery")}</span>`}</span><b class="brn">${esc(i.pn)}</b><span class="brs">${esc(i.ser)}</span><span class="brt">${esc(BT_TECH[i.t] || T.one)} · 12 Volt</span><span class="brv">${esc(i.ah)} Ah · ${esc(i.cca)} A · ${esc(i.box)}</span><span class="brb">View battery</span></a>`; };
   const RANGES = [["platinum", "Platinum Series", i => i.ser === "Platinum Series", "?series=" + encodeURIComponent("Platinum Series")], ["gold", "Gold Series", i => i.ser === "Gold Series", "?series=" + encodeURIComponent("Gold Series")],
-    ["silver", "Silver Series", i => i.ser === "Silver Series", "?series=" + encodeURIComponent("Silver Series")], ["efb", "EFB Start-Stop", i => i.t === "EFB", "?type=EFB"], ["agm", "AGM Start-Stop", i => i.t === "AGM", "?type=AGM"]]
+    ["silver", "Silver Series", i => i.ser === "Silver Series", "?series=" + encodeURIComponent("Silver Series")], ["efb", "EFB Start-Stop", i => i.t === "EFB", "?type=EFB"], ["agm", "AGM Start-Stop", i => i.t === "AGM", "?type=AGM"], ["marine", "Marine", i => i.t === "MAR", "?type=MAR"]]
     .map(([k, n, f, q]) => { const l = BT.filter(f).sort((a, b) => TORD[a.t] - TORD[b.t] || a.ah - b.ah || a.pn.localeCompare(b.pn)); return { k, n, l, q, techs: uniq(l.map(i => BT_TECH[i.t])) }; }).filter(r => r.l.length);
   const makes = uniq(BT.flatMap(i => i.apps.map(a => a.mk))).sort((a, b) => a.localeCompare(b));
   const app = (ic, h, sub, list, q) => `<div class="bapp"><span class="bai">${btIco(ic)}</span><h2>${h}</h2><p>${sub}</p><p class="ban">${list.length} batteries · ${esc(uniq(list.map(i => (BTT[i.t] || {}).many || "")).join(", "))}</p><a class="btn gold" href="${CAT}${q}">Explore batteries</a></div>`;
@@ -479,7 +479,7 @@ ${photo("battery_fitted", "Battery fitted, with the hold-down clamp", "The clamp
 ${RANGES.map(r => `<div class="ppanel" id="${r.k}" data-panel="${r.k}"><div class="brh"><div><h2><span style="color:${BT_SERCOL[r.n] || BT_SERCOL[r.l[0].ser] || "#15264a"}">${esc(r.n)}</span> batteries</h2><p>${esc(r.techs.join(" · "))} · 12 volts · ${r.l.length} batteries</p></div><a class="btn line" href="${CAT}${r.q}">View all ${r.l.length}</a></div>
 <div class="brgrid">${r.l.slice(0, 10).map(card).join("")}</div>${r.l.length > 10 ? `<p class="brmore"><a class="btn line" href="${CAT}${r.q}">View all ${r.l.length} ${esc(r.n)} batteries in the catalogue</a></p>` : ""}</div>`).join("")}
 </div></section>
-<section class="block paper"><div class="wrap"><h2 class="bsh">Battery technologies</h2><div class="btech">${[["SMF", "Sealed maintenance free", "Conventional cars, SUVs and light commercial vehicles without start-stop."], ["EFB", "Enhanced flooded battery", "Entry-level start-stop, heavy electrical loads and short trips."], ["AGM", "Absorbent glass mat", "Advanced start-stop with brake energy recovery, and vehicles fitted with AGM at the factory."], ["HDB", "Heavy duty", "Trucks, buses, tractors, construction and agricultural equipment."]]
+<section class="block paper"><div class="wrap"><h2 class="bsh">Battery technologies</h2><div class="btech">${[["SMF", "Sealed maintenance free", "Conventional cars, SUVs and light commercial vehicles without start-stop."], ["EFB", "Enhanced flooded battery", "Entry-level start-stop, heavy electrical loads and short trips."], ["AGM", "Absorbent glass mat", "Advanced start-stop with brake energy recovery, and vehicles fitted with AGM at the factory."], ["HDB", "Heavy duty", "Trucks, buses, tractors, construction and agricultural equipment."], ["MAR", "Marine", "Dual-purpose batteries for boats: engine starting and onboard power."]]
     .map(([c, h, t]) => `<a class="btc ${c.toLowerCase()}" href="${CAT}?type=${c}"><span>${c === "HDB" ? "HD" : c}</span><b>${h}</b><p>${t}</p><em>${BT.filter(i => i.t === c).length} batteries ›</em></a>`).join("")}</div>
 <p style="margin-top:20px"><a class="btn line" href="${CAT}?tab=guide">Read the battery guide</a></p></div></section>
 `;

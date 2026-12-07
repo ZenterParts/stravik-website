@@ -26,7 +26,7 @@ const TPL=`<div class="ewrap"><header class="top">
   <div class="finder">
    <div class="fcol fveh"><h3>Find by vehicle <small>Quick finder</small></h3><div class="frow"><select id="qf-mk" aria-label="Vehicle make"></select><select id="qf-mo" aria-label="Vehicle model" disabled><option>Select model</option></select></div><div class="qfres" id="qf-res"></div></div>
    <div class="fcol"><h3>Find by part or size</h3><p>Type a Stravik part number, SAB number, case or capacity in the search bar, or try:</p><div class="qx-ex"><button type="button" data-q="SVADH001">SVADH001</button><button type="button" data-q="646">SAB 646</button><button type="button" data-q="L3">L3 case</button><button type="button" data-q="100ah">100 Ah</button></div></div>
-   <div class="fcol"><h3>Browse by technology</h3><div class="ftech"><button type="button" data-t="SMF">SMF <b></b></button><button type="button" data-t="EFB">EFB <b></b></button><button type="button" data-t="AGM">AGM <b></b></button><button type="button" data-t="HDB">Heavy duty <b></b></button></div></div>
+   <div class="fcol"><h3>Browse by technology</h3><div class="ftech"><button type="button" data-t="SMF">SMF <b></b></button><button type="button" data-t="EFB">EFB <b></b></button><button type="button" data-t="AGM">AGM <b></b></button><button type="button" data-t="HDB">Heavy duty <b></b></button><button type="button" data-t="MAR">Marine <b></b></button></div></div>
   </div>
   <div class="bar">
    <div class="chips" id="types" role="group" aria-label="Battery type"></div>
@@ -66,7 +66,7 @@ const TPL=`<div class="ewrap"><header class="top">
     <li><b data-n="SMF"></b><span>SMF batteries</span></li>
     <li><b data-n="EFB"></b><span>EFB batteries</span></li>
     <li><b data-n="AGM"></b><span>AGM batteries</span></li>
-    <li><b data-n="HDB"></b><span>Heavy duty batteries</span></li>
+    <li><b data-n="HDB"></b><span>Heavy duty batteries</span></li>     <li><b data-n="MAR"></b><span>Marine batteries</span></li>
    </ul>
   </div>
 
@@ -268,8 +268,8 @@ const CAT=D.cat,VEH=D.veh,DW=D.dwg;
 const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
 const esc=v=>String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const TYPES=[["SMF","SMF"],["EFB","EFB"],["AGM","AGM"],["HDB","Heavy duty"]];
-const TNAME={SMF:"SMF battery",EFB:"EFB battery",AGM:"AGM battery",HDB:"Heavy duty battery"};
+const TYPES=[["SMF","SMF"],["EFB","EFB"],["AGM","AGM"],["HDB","Heavy duty"],["MAR","Marine"]];
+const TNAME={SMF:"SMF battery",EFB:"EFB battery",AGM:"AGM battery",HDB:"Heavy duty battery",MAR:"Marine battery"};
 const ORG={"Made in EU":"EU","Made in TR":"Turkey","Made in TN":"Tunisia"};
 const LABEL={"Platinum Series":"art_front_plat","Gold Series":"art_front_gold","Silver Series":"art_front_silver"};
 const byPn={};CAT.forEach(r=>{byPn[r.pn]=r;r.sabs=String(r.sab||"").match(/\d{3}[A-Z]?/g)||[];
@@ -328,7 +328,7 @@ function run(reset){
     else if(tk.length){const own=tk.every(t=>r._t.includes(t));if(!own&&!(vset&&vset.has(r.pn)))return false;}
     return true;});
   const s=st.sort,dir=s[0]==="-"?-1:1,k=s.replace("-","");
-  const RO=r=>["SMF","EFB","AGM","HDB"].indexOf(r.type)*10+["Platinum Series","Gold Series","Silver Series","EFB-II Start-Stop","EFB Start-Stop","AGM Start-Stop"].indexOf(r.series);
+  const RO=r=>["SMF","EFB","AGM","HDB","MAR"].indexOf(r.type)*10+["Platinum Series","Gold Series","Silver Series","EFB-II Start-Stop","EFB Start-Stop","AGM Start-Stop","Marine"].indexOf(r.series);
   if(k==="range")list.sort((a,b)=>RO(a)-RO(b)||a.ah-b.ah||a.pn.localeCompare(b.pn));else
   list.sort((a,b)=>{let x=a[k],y=b[k];if(k==="cca"){x=parseFloat(x);y=parseFloat(y);}
     const c=typeof x==="number"?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});return dir*c||a.pn.localeCompare(b.pn);});
@@ -508,7 +508,7 @@ const TYPEINFO={
  SMF:"A sealed maintenance free (SMF) battery with calcium-alloy grids. Water loss is very low, so it never needs topping up, and it holds its charge well when the vehicle is parked. Designed for vehicles without start-stop.",
  EFB:"An enhanced flooded battery (EFB) built for start-stop vehicles. Reinforced plates and carbon additives give fast charge acceptance and a much higher cycle life than a standard battery, for reliable engine restarts in traffic.",
  AGM:"An absorbent glass mat (AGM) battery. The electrolyte is held in glass-fibre mats, making the battery spill-proof, vibration resistant and capable of the highest cycling performance. Designed for advanced start-stop systems with brake energy recovery.",
- HDB:"A heavy duty battery for trucks, buses, agricultural and construction equipment. Robust plates and case are designed for high cranking loads, constant vibration and long operating hours."};
+ HDB:"A heavy duty battery for trucks, buses, agricultural and construction equipment. Robust plates and case are designed for high cranking loads, constant vibration and long operating hours.",  MAR:"A dual-purpose marine battery for boats: it starts the engine and powers onboard equipment."};
 const SERINFO={"Platinum Series":"Platinum Series, the flagship Stravik range (blue label band).","Gold Series":"Gold Series, the Stravik performance range (bronze label band).","Silver Series":"Silver Series, the Stravik value range (grey label band).",
  "EFB-II Start-Stop":"EFB-II Start-Stop range of enhanced flooded batteries.","EFB Start-Stop":"EFB Start-Stop range of enhanced flooded batteries.","AGM Start-Stop":"AGM Start-Stop range of absorbent glass mat batteries."};
 function caseInfo(r){
@@ -538,8 +538,8 @@ function warrantyHtml(r){
    <a class="gbtn bronze hlink" href="${esc(wurl(r.pn))}">Register warranty ›</a></div>`;}
 
 /* ---------- presentation upgrade (added) ---------- */
-const SERCOL={"Platinum Series":"#1d4f8f","Gold Series":"#A97C42","Silver Series":"#8f96a3","EFB-II Start-Stop":"#2c6db5","EFB Start-Stop":"#2c6db5","AGM Start-Stop":"#1d6b3a"};
-const TECHN={SMF:"SMF technology",EFB:"EFB technology",AGM:"AGM technology",HDB:"Heavy duty"};
+const SERCOL={"Platinum Series":"#1d4f8f","Gold Series":"#A97C42","Silver Series":"#8f96a3","EFB-II Start-Stop":"#2c6db5","EFB Start-Stop":"#2c6db5","AGM Start-Stop":"#1d6b3a","Marine":"#0e6e8c"};
+const TECHN={SMF:"SMF technology",EFB:"EFB technology",AGM:"AGM technology",HDB:"Heavy duty",MAR:"Marine"};
 const rank=r=>r.type==="AGM"?3:(r.type==="EFB"||/EFB/.test(r.series))?2:1;
 const TIPS={
  "Capacity":"Energy stored, in ampere-hours over a 20-hour discharge (C20). Higher capacity supports more electrical equipment and longer standing time.",
@@ -566,7 +566,7 @@ const FEAT={
  SMF:[["shield","Maintenance free","Sealed design with calcium technology. Never needs topping up."],["bolt","Strong starting power","Reliable cranking in hot and cold climates."],["clock","Low self-discharge","Holds its charge well when the vehicle stands unused."],["cycle","Long service life","Corrosion-resistant calcium-alloy grids."]],
  EFB:[["cycle","Start-stop ready","Built for the frequent restarts of start-stop systems."],["plug","Fast charge acceptance","Recharges quickly on short trips and in traffic."],["bolt","High cycle life","Withstands far more charge and discharge cycles than a standard battery."],["shield","Maintenance free","Sealed construction, no topping up."]],
  AGM:[["cycle","Advanced start-stop","For start-stop with brake energy recovery and high electrical loads."],["drop","Spill-proof","Electrolyte held in glass-fibre mats; valve-regulated design."],["bolt","Highest cycle life","The best cycling performance in the Stravik range."],["wave","Vibration resistant","Tightly packed plates withstand rough roads."]],
- HDB:[["truck","Built for commercial duty","For trucks, buses, tractors and construction equipment."],["bolt","High cranking power","Starts large diesel engines in demanding conditions."],["wave","Vibration resistant","Robust plates and case for constant vibration."],["clock","Long operating hours","High capacity for heavy electrical loads."]]};
+ HDB:[["truck","Built for commercial duty","For trucks, buses, tractors and construction equipment."],["bolt","High cranking power","Starts large diesel engines in demanding conditions."],["wave","Vibration resistant","Robust plates and case for constant vibration."],["clock","Long operating hours","High capacity for heavy electrical loads."]],  MAR:[["wave","Built for the water","Dual-purpose: engine starting and onboard power."],["bolt","Strong starting","Cranking power for marine engines."],["clock","Onboard power","Capacity for lights, pumps and electronics."]]};
 function featHtml(r){const f=(r.type==="HDB"&&/EFB/.test(r.series))?[FEAT.EFB[0],FEAT.EFB[2],FEAT.HDB[0],FEAT.HDB[2]]:FEAT[r.type]||[];
   return `<div class="gsec feat"><h3>Features and benefits</h3><div class="fb">${f.map(x=>`<div><span class="fi">${ico(x[0])}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join("")}</div></div>`;}
 function chipsHtml(r){
@@ -611,7 +611,7 @@ document.addEventListener("stravik-prices",prices);
 /* ---------- start: links from the rest of the website ---------- */
 syncView();
 const P=new URLSearchParams(location.search);
-const TSLUG={"smf-batteries":"SMF","efb-batteries":"EFB","agm-batteries":"AGM","heavy-duty-batteries":"HDB"};
+const TSLUG={"smf-batteries":"SMF","efb-batteries":"EFB","agm-batteries":"AGM","heavy-duty-batteries":"HDB","marine-batteries":"MAR"};
 // type=SMF (or a list: type=SMF,EFB), app=car (SMF, EFB and AGM) or app=cv (heavy duty, commercial vehicles)
 const APP={car:"SMF,EFB,AGM",cv:"HDB"};
 const tys=String(APP[P.get("app")]||P.get("type")||"").split(",").map(x=>TSLUG[x]||x.trim().toUpperCase()).filter(x=>TYPES.some(t=>t[0]===x));
