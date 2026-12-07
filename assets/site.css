@@ -1284,3 +1284,16 @@ form.enq input.locked{cursor:not-allowed;opacity:.85;border-style:dashed}
   .acct-menu{position:static;width:auto;box-shadow:none;border:0;border-left:3px solid var(--gold);border-radius:0;margin:2px 0 8px 12px;padding:2px 0 2px 6px}
   .acct-menu .acct-who b{display:none}
 }
+
+/* home: the Stravik film as the hero (whole picture, sound button), headline and buttons below */
+.hfilm{position:relative;background:#06152a;line-height:0}
+.hfilm .hvideo{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:calc(100svh - var(--hh,72px));object-fit:contain;background:#06152a}
+.hfsound{position:absolute;right:20px;bottom:20px;display:inline-flex;align-items:center;gap:8px;line-height:1;padding:10px 16px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(6,21,42,.72);color:#fff;font:600 14px/1 var(--body,inherit);cursor:pointer;backdrop-filter:blur(4px)}
+.hfsound:hover{background:#a97c42;border-color:#a97c42;color:#0b203d}
+.hfsound svg{width:18px;height:18px}
+.hfsound[aria-pressed="false"] .on,.hfsound[aria-pressed="true"] .off{display:none}
+.hero.hcopy .wrap{grid-template-columns:minmax(0,760px);min-height:0;padding:44px 0 52px}
+.hero.hcopy h1{font-size:clamp(34px,4vw,56px)}
+.hero.hcopy h1 span{display:inline}
+.hero.hcopy h1 span+span::before{content:" "}
+@media (max-width:900px){.hfsound{right:12px;bottom:12px;padding:8px 12px;font-size:13px}.hero.hcopy .wrap{padding:28px 0 40px}.hero.hcopy h1 span{display:block}.hero.hcopy h1 span+span::before{content:none}}

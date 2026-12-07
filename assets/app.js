@@ -280,9 +280,11 @@ document.addEventListener("stravik-ranges",famPaint);
 function home(){
   const st=famsNow=famState();
   app.innerHTML=`
-  <section class="hero hvid">
-    <video class="hvideo" muted loop playsinline preload="auto" poster="/assets/hero-parts-hd-poster.webp" aria-hidden="true"><source src="/assets/hero-parts-hd.webm" type="video/webm"><source src="/assets/hero-parts-hd.mp4" type="video/mp4"></video>
-    <div class="vshade" aria-hidden="true"></div>
+  <section class="hfilm" aria-label="Stravik film">
+    <video class="hvideo" muted loop playsinline preload="metadata" poster="/assets/stravik-film-poster.webp"><source src="/assets/stravik-film-720.mp4" type="video/mp4" media="(max-width: 900px)"><source src="/assets/stravik-film.mp4" type="video/mp4"></video>
+    <button type="button" class="hfsound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="off" d="m22 9-6 6M16 9l6 6"/></svg><span>Sound on</span></button>
+  </section>
+  <section class="hero hcopy">
     <div class="wrap"><div class="copy">
       <h1><span>Stop sure.</span><span>Steer true.</span><span>Ride steady.</span></h1>
       <p class="lede">Precision-engineered brakes, steering, suspension and filters of OE equivalent quality, for workshops, distributors and retailers.</p>
@@ -306,7 +308,9 @@ function home(){
   </div></section>`;
   const hv=app.querySelector(".hvideo");
   if(hv){const still=matchMedia("(prefers-reduced-motion: reduce)").matches,save=navigator.connection&&navigator.connection.saveData;
-    if(!still&&!save){hv.play().catch(()=>{});}}
+    if(!still&&!save){hv.play().catch(()=>{});}
+    const sb=app.querySelector(".hfsound");
+    if(sb)sb.addEventListener("click",()=>{hv.muted=!hv.muted;if(!hv.muted&&hv.paused)hv.play().catch(()=>{});sb.setAttribute("aria-pressed",String(!hv.muted));sb.querySelector("span").textContent=hv.muted?"Sound on":"Sound off";});}
 }
 
 // ---------- Find a part ----------
