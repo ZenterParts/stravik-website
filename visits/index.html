@@ -228,7 +228,7 @@ legend{padding:0; font-weight:600; font-size:.92rem;}
       </div>
       <div class="step" id="stPhoto">
         <span class="n">2</span>
-        <div class="b"><b>Arrival photo</b><div class="d" id="photoText">A photo of the site, for example the entrance or signboard.</div>
+        <div class="b"><b>Arrival photo</b><div class="d" id="photoText">A photo of the site, for example the entrance or signboard. Keep people and number plates out of the photo.</div>
           <img id="ciPhoto" alt="Arrival photo" hidden>
           <button type="button" class="btn ghost" id="ciCam">Open camera</button>
         </div>
@@ -264,7 +264,7 @@ legend{padding:0; font-weight:600; font-size:.92rem;}
         <label for="rpNotes">Summary and comments</label>
         <textarea id="rpNotes" maxlength="2000" rows="4" placeholder="Who you met, what was discussed, next steps"></textarea>
         <label>Photos <span class="muted">(optional)</span></label>
-        <p class="muted small" style="margin:4px 0 0">For example the team you met or the products on display.</p>
+        <p class="muted small" style="margin:4px 0 0">For example the products on display or the shop front. Don't photograph people unless they agree.</p>
         <div class="thumbs" id="rpThumbs"></div>
         <button type="button" class="btn ghost" id="rpPhoto">Add a photo</button>
         <p id="rpMsg" class="msg err" role="status"></p>
@@ -314,10 +314,16 @@ legend{padding:0; font-weight:600; font-size:.92rem;}
     <button type="button" class="btn ghost" id="mSync">Send waiting visits now</button>
     <button type="button" class="btn ghost" id="mInstall" hidden>Install app on this phone</button>
     <p class="muted small" id="mIos" hidden style="margin:0">To install on iPhone: tap Share, then “Add to Home Screen”.</p>
+    <button type="button" class="btn ghost" id="mPrivacy">Privacy notice</button>
     <button type="button" class="btn ghost" id="mOut">Sign out</button>
     <button type="button" class="btn quiet" id="mClose">Close</button>
   </div>
 </div>
+<!-- privacy notice -->
+<div id="notice" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="ntTitle">
+  <div class="notice" id="noticeBody"></div>
+</div>
+<style>#notice .notice{max-height:86vh;overflow:auto}#notice h2{margin:0 0 8px;font-size:20px}#notice ul{margin:8px 0;padding-left:18px}#notice li{margin:7px 0;line-height:1.45}#notice .btn{width:100%;margin-top:10px}</style>
 <div id="toast" class="toast" role="status"></div>
 
 <script src="/admin/vendor/supabase-2.57.4.min.js"></script>

@@ -303,7 +303,7 @@
     show('sCheckin');
     $('ciSite').textContent = site.name; $('ciPlace').textContent = place(site);
     $('ciPhoto').hidden = true; $('ciPhoto').removeAttribute('src');
-    $('photoText').textContent = 'A photo of the site, for example the entrance or signboard.'; $('ciCam').textContent = 'Open camera';
+    $('photoText').textContent = 'A photo of the site, for example the entrance or signboard. Keep people and number plates out of the photo.'; $('ciCam').textContent = 'Open camera';
     $('stPhoto').classList.remove('done');
     ciRender(); Loc.start(ciRender);
   }
@@ -547,7 +547,7 @@
     if (OS && !$('sOnSite').hidden) { var mineNow = await openVisit(); if (!mineNow) { OS = null; home(); } }
   }
   $('syncChip').addEventListener('click', function () { sync(true); });
-  window.addEventListener('online', function () { sync(); });
+  window.addEventListener('online', function () { sync(); ackSend(); });
   window.addEventListener('offline', setChip);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
   setInterval(function () { if (user && !document.hidden) pending().then(function (n) { if (n) sync(); }); }, 60000);
@@ -571,8 +571,60 @@
     if (n && !confirm(n + ' item' + (n === 1 ? ' has' : 's have') + ' not been sent yet. They stay on this phone and will be sent the next time you sign in here. Sign out anyway?')) return;
     $('menu').hidden = true;
     try { await sb.auth.signOut(); } catch (e) {}
+    try { await clearSent(); } catch (e) {}
     LS.del('sv_visits_user'); user = null; showLogin();
   });
+  $('mPrivacy').addEventListener('click', function () { $('menu').hidden = true; if (user) notice(true); });
+
+  // ---------------------------------------------------------------- privacy
+  // remove from the phone everything that has reached the company (visits, photo thumbnails, the shared site list); unsent work and a visit still in progress stay
+  async function clearSent() {
+    var photos = await idb.all('photos'), visits = await idb.all('visits'), sites = await idb.all('sites'), waitP = {}, i;
+    photos.forEach(function (p) { if (!p.synced) waitP[p.visit_id] = true; });
+    for (i = 0; i < visits.length; i++) { var v = visits[i];
+      var done = v.check_out_at && v.s_in && v.s_out && v.s_rep !== false && v.reported_at && !waitP[v.id];
+      if (done) await idb.del('visits', v.id); }
+    var left = {}; (await idb.all('visits')).forEach(function (v) { left[v.id] = true; });
+    for (i = 0; i < photos.length; i++) if (photos[i].synced && !left[photos[i].visit_id]) await idb.del('photos', photos[i].id);
+    for (i = 0; i < sites.length; i++) if (sites[i].synced !== false) await idb.del('sites', sites[i].id);
+  }
+  // the privacy notice: shown before first use and whenever its version changes; the acknowledgement is recorded (sent later if offline)
+  function noticeHtml(months, readOnly) {
+    return '<h2 id="ntTitle">How this app uses your information</h2>' +
+      '<p class="muted small" style="margin:0 0 6px">Please read this before you use Site Visits.</p><ul>' +
+      '<li><b>What is recorded:</b> the time you start and end each visit, your location when you start it, end it and take a photo (with how accurate the GPS was), the photos you take, and your visit report.</li>' +
+      '<li><b>When:</b> only when you start a visit, end it or take a photo. The app does not track you in the background, between visits or outside work.</li>' +
+      '<li><b>Why:</b> to confirm customer visits, plan follow-ups and keep our sales records.</li>' +
+      '<li><b>Checks:</b> the system marks visits that look unusual, for example far from the site, outside the country or with a weak GPS signal. A manager looks at every marked visit; nothing is decided automatically.</li>' +
+      '<li><b>Who sees it:</b> you, and the managers Zenter Parts has given access to site visits.</li>' +
+      '<li><b>How long:</b> visits, locations and photos are deleted automatically ' + months + ' months after the visit.</li>' +
+      '<li><b>Photos:</b> photograph the site, signboard or products. Keep people, number plates and security areas out of the photo unless the person agrees.</li>' +
+      '<li><b>Questions:</b> ask your manager or the data team.</li></ul>' +
+      '<button type="button" class="btn gold" id="ntOk">' + (readOnly ? 'Close' : 'I have read this') + '</button>';
+  }
+  async function notice(force) {
+    var key = 'sv_ack_' + user.id, info = null, cached = LS.get(key);
+    try { var r = await sb.rpc('visit_notice'); if (!r.error) info = r.data; } catch (e) {}
+    if (!force) {
+      if (info && info.acked) { LS.set(key, { v: info.version, m: info.months, sent: true }); return; }
+      if (!info && cached) return;
+      if (info && cached && cached.v === info.version) { ackSend(); return; }
+    }
+    var months = (info && info.months) || (cached && cached.m) || 24, v = (info && info.version) || (cached && cached.v) || 'offline';
+    return new Promise(function (res) {
+      $('noticeBody').innerHTML = noticeHtml(months, force); $('notice').hidden = false;
+      $('ntOk').addEventListener('click', function () {
+        $('notice').hidden = true;
+        if (!force) { LS.set(key, { v: v, m: months, sent: false }); ackSend(); }
+        res();
+      });
+    });
+  }
+  async function ackSend() {
+    if (!user) return; var key = 'sv_ack_' + user.id, c = LS.get(key);
+    if (!c || c.sent || c.v === 'offline') return;
+    try { var r = await sb.rpc('visit_ack', { p_version: c.v }); if (!r.error) { c.sent = true; LS.set(key, c); } } catch (e) {}
+  }
 
   // ---------------------------------------------------------------- sign in
   function showLogin(msg) { show('sLogin'); $('lMsg').className = 'msg' + (msg ? ' err' : ''); $('lMsg').textContent = msg || ''; }
@@ -606,13 +658,14 @@
         try { await sb.auth.signOut(); } catch (e) {}
         LS.del('sv_visits_user');
         return showLogin(s.user.email + ' is not on the staff list. Ask the data team to add you.');
-      } else { user = { id: s.user.id, email: s.user.email }; LS.set('sv_visits_user', user); }
+      } else { if (cached && cached.id !== s.user.id) { try { await clearSent(); } catch (e) {} } user = { id: s.user.id, email: s.user.email }; LS.set('sv_visits_user', user); }
       // "See all my visits" opens the admin's My visits, which is shown only to staff who see all visits for now
       $('seeAll').hidden = !(access === 'manager' || access === 'viewer');
     } else if (cached && (!navigator.onLine || (gs && gs.error && /fetch|network|retry/i.test((gs.error.name || '') + (gs.error.message || ''))))) {
       user = cached;   // offline with an expired sign-in: keep working, send after the next sign-in
     } else return showLogin();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    await notice(false);
     await home(); setChip(); sync();
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/visits/sw.js').catch(function () {});

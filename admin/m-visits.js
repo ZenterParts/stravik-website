@@ -111,12 +111,22 @@
         : L.empty('No visits found', S.text || Object.keys(S.active).length ? 'Try a different search or remove a filter.' : 'Visits appear here as soon as a salesperson starts one with the phone app at <b>' + esc(location.host) + '/visits/</b>.'));
     } catch (e) { L.fail(e); }
   }
+  // client contact details are not in the sites table for everyone: they come from visit_site_contacts (visit managers and the person who added the site)
+  var SITECOLS = 'id,name,country,city,notes,lat,lng,location_set_at,created_by,created_by_email,created_at';
+  async function addContacts(rows) {
+    rows = (rows || []).filter(Boolean); if (!rows.length) return rows;
+    var r = await sb.rpc('visit_site_contacts', { p_ids: rows.map(function (x) { return x.id; }) }), m = {};
+    (r.data || []).forEach(function (c) { m[c.id] = c; });
+    rows.forEach(function (x) { var c = m[x.id]; x.contact_name = c ? c.contact_name : null; x.contact_phone = c ? c.contact_phone : null; });
+    return rows;
+  }
   async function download() {
     try {
       L.toast('Preparing the download…');
       await staff();
       var or = await match(S.text), rows = await L.fetchAll(function () { return query(or); });
       var n = rows.length ? await photoCounts(rows.map(function (r) { return r.id; })) : {};
+      await sb.rpc('log_visit_export', { p_kind: 'all_visits', p_rows: rows.length, p_filters: { text: S.text || '', active: S.active || {} } });
       await L.saveXlsx([{ name: 'Site visits',
         widths: [18, 22, 30, 30, 16, 16, 18, 12, 20, 12, 14, 14, 40, 12, 12, 12, 14, 12, 12, 12, 14, 8, 36, 18],
         head: ['Checked in', 'Salesperson', 'Email', 'Site', 'Country', 'Town', 'Checked out', 'Minutes on site', 'Outcome', 'Follow-up needed', 'Follow-up date', 'Follow-up done', 'Summary and comments',
@@ -137,7 +147,8 @@
   async function visit(id) {
     try {
       await staff();
-      var v = L.must(await sb.from('stravik_visits').select('*, site:stravik_visit_sites(*)').eq('id', id).maybeSingle());
+      var v = L.must(await sb.from('stravik_visits').select('*, site:stravik_visit_sites(' + SITECOLS + ')').eq('id', id).maybeSingle());
+      if (v && v.site) await addContacts([v.site]);
       if (!v) { L.cp({ crumbs: [['Site visits', BASE], ['Not found']] }); return L.content(L.empty('Visit not found', 'It may have been deleted.')); }
       var photos = L.must(await sb.from('stravik_visit_photos').select('*').eq('visit_id', id).order('taken_at'));
       var site = v.site || {}, m = mins(v), late = (new Date(v.received_at) - new Date(v.check_in_at)) / 60000;
@@ -189,8 +200,9 @@
     var run = ++sRun;
     try {
       await staff();
-      var q = sb.from('stravik_visit_sites').select('*', { count: 'exact' }).order('name'), or = L.orSearch(['name', 'city', 'country'], S.stext); if (or) q = q.or(or);
+      var q = sb.from('stravik_visit_sites').select(SITECOLS, { count: 'exact' }).order('name'), or = L.orSearch(['name', 'city', 'country'], S.stext); if (or) q = q.or(or);
       var res = await q.range(S.soffset, S.soffset + L.PAGE - 1), rows = L.must(res); if (run !== sRun) return;
+      await addContacts(rows); if (run !== sRun) return;
       L.pager(S.soffset, res.count || 0, function (o) { S.soffset = o; sLoad(); });
       L.content(rows.length ? L.listView(SCOLS, rows, function (s) { return L.href('visits', ['sites', s.id]); }) : L.empty('No sites found', 'Salespeople add sites from the phone app before they start a visit.'));
     } catch (e) { L.fail(e); }
@@ -198,7 +210,8 @@
   async function site(id) {
     try {
       await staff();
-      var s = L.must(await sb.from('stravik_visit_sites').select('*').eq('id', id).maybeSingle());
+      var s = L.must(await sb.from('stravik_visit_sites').select(SITECOLS).eq('id', id).maybeSingle());
+      if (s) await addContacts([s]);
       if (!s) { L.cp({ crumbs: [['Site visits', BASE], ['Sites', SBASE], ['Not found']] }); return L.content(L.empty('Site not found', 'It may have been merged into another site.')); }
       var visits = L.must(await sb.from('stravik_visits').select('*').eq('site_id', id).order('check_in_at', { ascending: false }).limit(100));
       var cols = COLS.filter(function (c) { return c.label !== 'Site' && c.label !== 'Country' && c.label !== 'Photos'; });

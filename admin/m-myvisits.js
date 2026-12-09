@@ -184,6 +184,7 @@
     try {
       L.toast('Preparing the download…');
       var uid = await me(), or = await match(S.text), rows = await L.fetchAll(function () { return query(uid, or); });
+      await sb.rpc('log_visit_export', { p_kind: 'my_visits', p_rows: rows.length, p_filters: { text: S.text || '' } });
       await L.saveXlsx([{ name: 'My visits', widths: [18, 30, 16, 16, 18, 12, 18, 14, 14, 16, 60],
         head: ['Started', 'Site', 'Country', 'Town', 'Ended', 'Minutes on site', 'Outcome', 'Follow-up needed', 'Follow-up date', 'Follow-up done', 'Summary and comments'],
         rows: rows.map(function (v) {
