@@ -11,7 +11,43 @@
   var S = L.state.myvisits = { text: '', active: {}, offset: 0, preset: 'd30', since: '' };
   var BASE = L.href('myvisits'), LIST = L.href('myvisits', ['list']), BUCKET = 'stravik-visit-photos';
   var NEWBTN = '<a class="btn" href="/visits/" target="_blank" rel="noopener">New visit</a>';
-  var FIELDS = 'id,site_id,check_in_at,check_out_at,notes,outcome,follow_up,follow_up_on,follow_up_done_at,reported_at,site:stravik_visit_sites(name,country,city)';
+  var FIELDS = 'id,site_id,check_in_at,check_out_at,notes,outcome,follow_up,follow_up_on,follow_up_done_at,reported_at,report,site:stravik_visit_sites(name,country,city)';
+
+  // structured visit report (labels shared with the phone app)
+  var RPL = {
+    biz: { parts_shop: 'Motor spares shop', wholesaler: 'Wholesaler / distributor', workshop: 'Workshop / fitment centre', battery: 'Battery specialist', tyre: 'Tyre & fitment', dealership: 'Franchise dealership', fleet: 'Fleet operator', other: 'Other' },
+    group: { autobarn: 'Autobarn', batteryhq: 'BatteryHQ', independent: 'Independent', other: 'Other group' },
+    rel: { existing: 'Existing customer', prospect: 'Prospect', ex: 'Ex-customer' },
+    met: { owner: 'Owner', buyer: 'Buyer / purchasing', manager: 'Store manager', counter: 'Counter staff', workshop: 'Workshop manager' },
+    ranges: { batteries: 'Batteries', filters: 'Filters', brakes: 'Brakes', steering: 'Steering & suspension', shocks: 'Shock absorbers', gas_springs: 'Gas springs', bulbs: 'Bulbs', wipers: 'Wiper blades', ignition: 'Ignition coils & spark plugs', water_pumps: 'Water pumps', alternators: 'Alternators & starters', clutch: 'Clutch kits' },
+    price: { cheaper: 'We are cheaper', similar: 'Similar', dearer: 'We are more expensive', nd: 'Not discussed' },
+    shelf: { yes: 'Yes', no: 'No', na: 'Not a customer yet' }, yn: { yes: 'Yes', no: 'No' },
+    issues: { price: 'Price', stock: 'Stock availability', delivery: 'Delivery', quality: 'Quality / returns', warranty: 'Warranty', lookup: 'Finding the right part', credit: 'Credit terms', other: 'Other' },
+    next: { price_list: 'Send price list', catalogue: 'Send catalogue', portal: 'Register on the portal', quote: 'Send a quote', samples: 'Samples', training: 'Training', visit: 'Follow-up visit' }
+  };
+  function rpT(map, v) { return (Array.isArray(v) ? v : [v]).filter(function (x) { return x != null && x !== ''; }).map(function (x) { return map[x] || x; }).join(', '); }
+  function rpCells(r) {
+    r = r || {}; var s = r.store || {}, iss = rpT(RPL.issues, (r.issues || []).filter(function (x) { return x !== 'other'; }));
+    if (r.issue_other) iss = (iss ? iss + ', ' : '') + 'Other: ' + r.issue_other; else if ((r.issues || []).indexOf('other') >= 0) iss = (iss ? iss + ', ' : '') + 'Other';
+    return {
+      biz: rpT(RPL.biz, s.type), group: s.group === 'other' ? (s.group_other || 'Other group') : rpT(RPL.group, s.group), rel: rpT(RPL.rel, s.rel),
+      branches: s.branches == null ? '' : s.branches, staff: s.staff == null ? '' : s.staff,
+      met: rpT(RPL.met, r.met), sells: rpT(RPL.ranges, r.sells), want: rpT(RPL.ranges, r.want), brands: r.brands || '',
+      price: rpT(RPL.price, r.price), shelf: rpT(RPL.shelf, r.shelf), display: rpT(RPL.yn, r.display), issues: iss,
+      pot: r.potential && r.potential.amount != null ? r.potential.amount : '', cur: r.potential ? r.potential.cur || '' : '', next: rpT(RPL.next, r.next)
+    };
+  }
+  function rpGroups(r) {
+    if (!r) return '';
+    var c = rpCells(r), row = function (a, b) { return [a, esc(String(b))]; };
+    return L.group('About the store', [row('Type of business', c.biz), row('Group', c.group), row('Relationship', c.rel), row('Branches', c.branches), row('Counter staff', c.staff)]) +
+      L.group('This visit', [row('Met', c.met), row('Ranges they sell now', c.sells), row('Ranges they are interested in', c.want), row('Main brands they stock', c.brands),
+        row('Our price vs the market', c.price), row('Stravik on the shelf', c.shelf), row('Display material up', c.display), row('Issues raised', c.issues),
+        row('Monthly potential', c.pot === '' ? '' : c.cur + ' ' + Number(c.pot).toLocaleString('en-GB')), row('Next steps', c.next)]);
+  }
+  var RP_HEAD = ['Type of business', 'Group', 'Relationship', 'Branches', 'Counter staff', 'Met', 'Ranges they sell now', 'Ranges they are interested in', 'Main brands they stock', 'Our price vs the market', 'Stravik on the shelf', 'Display material up', 'Issues raised', 'Monthly potential', 'Currency', 'Next steps'];
+  var RP_W = [22, 18, 16, 9, 9, 28, 40, 40, 30, 20, 16, 12, 32, 12, 8, 36];
+  function rpRow(r) { var c = rpCells(r); return [c.biz, c.group, c.rel, c.branches, c.staff, c.met, c.sells, c.want, c.brands, c.price, c.shelf, c.display, c.issues, c.pot, c.cur, c.next]; }
   var OUT = { proceed: ['Moving forward', 'Won'], in_progress: ['In discussion', 'Quoted'], no_business: ['Not at this time', 'Lost'] };   // label, pill colour
   var FILTERS = [
     { key: 'o_proceed', label: 'Moving forward', group: 'Outcome' }, { key: 'o_in_progress', label: 'In discussion', group: 'Outcome' }, { key: 'o_no_business', label: 'Not at this time', group: 'Outcome' },
@@ -185,11 +221,11 @@
       L.toast('Preparing the download…');
       var uid = await me(), or = await match(S.text), rows = await L.fetchAll(function () { return query(uid, or); });
       await sb.rpc('log_visit_export', { p_kind: 'my_visits', p_rows: rows.length, p_filters: { text: S.text || '' } });
-      await L.saveXlsx([{ name: 'My visits', widths: [18, 30, 16, 16, 18, 12, 18, 14, 14, 16, 60],
-        head: ['Started', 'Site', 'Country', 'Town', 'Ended', 'Minutes on site', 'Outcome', 'Follow-up needed', 'Follow-up date', 'Follow-up done', 'Summary and comments'],
+      await L.saveXlsx([{ name: 'My visits', widths: [18, 30, 16, 16, 18, 12, 18, 14, 14, 16, 60].concat(RP_W),
+        head: ['Started', 'Site', 'Country', 'Town', 'Ended', 'Minutes on site', 'Outcome', 'Follow-up needed', 'Follow-up date', 'Follow-up done', 'Comments'].concat(RP_HEAD),
         rows: rows.map(function (v) {
           return [L.dt(v.check_in_at), v.site ? v.site.name : '', v.site ? v.site.country || '' : '', v.site ? v.site.city || '' : '', v.check_out_at ? L.dt(v.check_out_at) : '', mins(v) == null ? '' : mins(v),
-            v.outcome && OUT[v.outcome] ? OUT[v.outcome][0] : '', !v.reported_at || v.outcome === 'no_business' ? '' : v.follow_up ? 'Yes' : 'No', fuDate(v.follow_up_on), v.follow_up_done_at ? L.dt(v.follow_up_done_at) : '', v.notes || ''];
+            v.outcome && OUT[v.outcome] ? OUT[v.outcome][0] : '', !v.reported_at || v.outcome === 'no_business' ? '' : v.follow_up ? 'Yes' : 'No', fuDate(v.follow_up_on), v.follow_up_done_at ? L.dt(v.follow_up_done_at) : '', v.notes || ''].concat(rpRow(v.report));
         }) }], 'My_site_visits_' + L.today() + '.xlsx');
     } catch (e) { L.fail(e); }
   }
@@ -207,7 +243,7 @@
         L.group('Visit report', v.reported_at ? [['Outcome', outcome(v)], ['Follow-up needed', v.outcome === 'no_business' ? '' : v.follow_up ? 'Yes' : 'No'], ['Follow-up date', esc(fuDate(v.follow_up_on))],
           ['Follow-up done', v.follow_up_done_at ? esc(L.dt(v.follow_up_done_at)) : ''], ['Report written', esc(L.dt(v.reported_at))]]
           : [['Outcome', outcome(v)], ['Report', '<a href="/visits/" target="_blank" rel="noopener">Write the report</a> <span class="muted">(it is listed under "Reports to complete")</span>']]) +
-        '</div><div class="o-group-title">Summary and comments</div><p style="white-space:pre-wrap;max-width:70ch">' + (v.notes ? esc(v.notes) : '<span class="muted">Nothing written yet.</span>') + '</p>' +
+        rpGroups(v.report) + '</div><div class="o-group-title">Comments</div><p style="white-space:pre-wrap;max-width:70ch">' + (v.notes ? esc(v.notes) : '<span class="muted">Nothing written yet.</span>') + '</p>' +
         '<div class="o-group-title">Photos (' + photos.length + ')</div><div id="mvPhotos" class="mv-photos">' + (photos.length ? '<p class="muted">Loading photos…</p>' : '<p class="muted">No photos were added to this report.</p>') + '</div>';
       L.form({ crumbs: [['My visits', BASE], ['Visits', LIST], [name]], sheet: sheet });
       if (photos.length) {

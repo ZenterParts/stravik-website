@@ -18,10 +18,48 @@
   var FILTERS = [
     { key: 'flag', label: 'Needs a check', group: 'Status' }, { key: 'open', label: 'Still on site', group: 'Status' },
     { key: 'o_proceed', label: 'Moving forward', group: 'Outcome' }, { key: 'o_in_progress', label: 'In discussion', group: 'Outcome' }, { key: 'o_no_business', label: 'No business for now', group: 'Outcome' },
+    { key: 'r_existing', label: 'Existing customer', group: 'Customer' }, { key: 'r_prospect', label: 'Prospect', group: 'Customer' }, { key: 'r_ex', label: 'Ex-customer', group: 'Customer' },
     { key: 'norep', label: 'No report yet', group: 'Report' }, { key: 'fu', label: 'Follow-up open', group: 'Report' },
     { key: 'd1', label: 'Today', group: 'Date', single: true }, { key: 'd7', label: 'Last 7 days', group: 'Date', single: true }, { key: 'd30', label: 'Last 30 days', group: 'Date', single: true }
   ];
   var isManager = function () { return ACCESS === 'manager'; };
+
+  // structured visit report (labels shared with the phone app)
+  var RPL = {
+    biz: { parts_shop: 'Motor spares shop', wholesaler: 'Wholesaler / distributor', workshop: 'Workshop / fitment centre', battery: 'Battery specialist', tyre: 'Tyre & fitment', dealership: 'Franchise dealership', fleet: 'Fleet operator', other: 'Other' },
+    group: { autobarn: 'Autobarn', batteryhq: 'BatteryHQ', independent: 'Independent', other: 'Other group' },
+    rel: { existing: 'Existing customer', prospect: 'Prospect', ex: 'Ex-customer' },
+    met: { owner: 'Owner', buyer: 'Buyer / purchasing', manager: 'Store manager', counter: 'Counter staff', workshop: 'Workshop manager' },
+    ranges: { batteries: 'Batteries', filters: 'Filters', brakes: 'Brakes', steering: 'Steering & suspension', shocks: 'Shock absorbers', gas_springs: 'Gas springs', bulbs: 'Bulbs', wipers: 'Wiper blades', ignition: 'Ignition coils & spark plugs', water_pumps: 'Water pumps', alternators: 'Alternators & starters', clutch: 'Clutch kits' },
+    price: { cheaper: 'We are cheaper', similar: 'Similar', dearer: 'We are more expensive', nd: 'Not discussed' },
+    shelf: { yes: 'Yes', no: 'No', na: 'Not a customer yet' }, yn: { yes: 'Yes', no: 'No' },
+    issues: { price: 'Price', stock: 'Stock availability', delivery: 'Delivery', quality: 'Quality / returns', warranty: 'Warranty', lookup: 'Finding the right part', credit: 'Credit terms', other: 'Other' },
+    next: { price_list: 'Send price list', catalogue: 'Send catalogue', portal: 'Register on the portal', quote: 'Send a quote', samples: 'Samples', training: 'Training', visit: 'Follow-up visit' }
+  };
+  function rpT(map, v) { return (Array.isArray(v) ? v : [v]).filter(function (x) { return x != null && x !== ''; }).map(function (x) { return map[x] || x; }).join(', '); }
+  function rpCells(r) {
+    r = r || {}; var s = r.store || {}, iss = rpT(RPL.issues, (r.issues || []).filter(function (x) { return x !== 'other'; }));
+    if (r.issue_other) iss = (iss ? iss + ', ' : '') + 'Other: ' + r.issue_other; else if ((r.issues || []).indexOf('other') >= 0) iss = (iss ? iss + ', ' : '') + 'Other';
+    return {
+      biz: rpT(RPL.biz, s.type), group: s.group === 'other' ? (s.group_other || 'Other group') : rpT(RPL.group, s.group), rel: rpT(RPL.rel, s.rel),
+      branches: s.branches == null ? '' : s.branches, staff: s.staff == null ? '' : s.staff,
+      met: rpT(RPL.met, r.met), sells: rpT(RPL.ranges, r.sells), want: rpT(RPL.ranges, r.want), brands: r.brands || '',
+      price: rpT(RPL.price, r.price), shelf: rpT(RPL.shelf, r.shelf), display: rpT(RPL.yn, r.display), issues: iss,
+      pot: r.potential && r.potential.amount != null ? r.potential.amount : '', cur: r.potential ? r.potential.cur || '' : '', next: rpT(RPL.next, r.next)
+    };
+  }
+  function rpGroups(r) {
+    if (!r) return '';
+    var c = rpCells(r), row = function (a, b) { return [a, esc(String(b))]; };
+    return L.group('About the store', [row('Type of business', c.biz), row('Group', c.group), row('Relationship', c.rel), row('Branches', c.branches), row('Counter staff', c.staff)]) +
+      L.group('This visit', [row('Met', c.met), row('Ranges they sell now', c.sells), row('Ranges they are interested in', c.want), row('Main brands they stock', c.brands),
+        row('Our price vs the market', c.price), row('Stravik on the shelf', c.shelf), row('Display material up', c.display), row('Issues raised', c.issues),
+        row('Monthly potential', c.pot === '' ? '' : c.cur + ' ' + Number(c.pot).toLocaleString('en-GB')), row('Next steps', c.next)]);
+  }
+  var RP_HEAD = ['Type of business', 'Group', 'Relationship', 'Branches', 'Counter staff', 'Met', 'Ranges they sell now', 'Ranges they are interested in', 'Main brands they stock', 'Our price vs the market', 'Stravik on the shelf', 'Display material up', 'Issues raised', 'Monthly potential', 'Currency', 'Next steps'];
+  var RP_W = [22, 18, 16, 9, 9, 28, 40, 40, 30, 20, 16, 12, 32, 12, 8, 36];
+  function rpRow(r) { var c = rpCells(r); return [c.biz, c.group, c.rel, c.branches, c.staff, c.met, c.sells, c.want, c.brands, c.price, c.shelf, c.display, c.issues, c.pot, c.cur, c.next]; }
+
 
   if (!document.getElementById('svVisitsCss')) {
     var st = document.createElement('style'); st.id = 'svVisitsCss';
@@ -66,6 +104,7 @@
     if (S.active.flag) q = q.eq('flagged', true);
     if (S.active.open) q = q.is('check_out_at', null);
     var outs = ['proceed', 'in_progress', 'no_business'].filter(function (o) { return S.active['o_' + o]; }); if (outs.length) q = q.in('outcome', outs);
+    var rels = ['existing', 'prospect', 'ex'].filter(function (x) { return S.active['r_' + x]; }); if (rels.length) q = q.in('report->store->>rel', rels);
     if (S.active.norep) q = q.is('reported_at', null).not('check_out_at', 'is', null);
     if (S.active.fu) q = q.eq('follow_up', true).is('follow_up_done_at', null);
     var d = S.active.d1 ? 1 : S.active.d7 ? 7 : S.active.d30 ? 30 : 0; if (d) q = q.gte('check_in_at', since(d));
@@ -112,7 +151,7 @@
     } catch (e) { L.fail(e); }
   }
   // client contact details are not in the sites table for everyone: they come from visit_site_contacts (visit managers and the person who added the site)
-  var SITECOLS = 'id,name,country,city,notes,lat,lng,location_set_at,created_by,created_by_email,created_at';
+  var SITECOLS = 'id,name,country,city,notes,lat,lng,location_set_at,created_by,created_by_email,created_at,profile';
   async function addContacts(rows) {
     rows = (rows || []).filter(Boolean); if (!rows.length) return rows;
     var r = await sb.rpc('visit_site_contacts', { p_ids: rows.map(function (x) { return x.id; }) }), m = {};
@@ -128,16 +167,16 @@
       var n = rows.length ? await photoCounts(rows.map(function (r) { return r.id; })) : {};
       await sb.rpc('log_visit_export', { p_kind: 'all_visits', p_rows: rows.length, p_filters: { text: S.text || '', active: S.active || {} } });
       await L.saveXlsx([{ name: 'Site visits',
-        widths: [18, 22, 30, 30, 16, 16, 18, 12, 20, 12, 14, 14, 40, 12, 12, 12, 14, 12, 12, 12, 14, 8, 36, 18],
+        widths: [18, 22, 30, 30, 16, 16, 18, 12, 20, 12, 14, 14, 40, 12, 12, 12, 14, 12, 12, 12, 14, 8, 36, 18].concat(RP_W),
         head: ['Checked in', 'Salesperson', 'Email', 'Site', 'Country', 'Town', 'Checked out', 'Minutes on site', 'Outcome', 'Follow-up needed', 'Follow-up date', 'Follow-up done', 'Summary and comments',
           'Check-in latitude', 'Check-in longitude', 'Check-in GPS accuracy (m)', 'Check-in distance from site (m)', 'Check-out latitude', 'Check-out longitude', 'Check-out GPS accuracy (m)', 'Check-out distance from site (m)',
-          'Photos', 'Needs a check', 'Received'],
+          'Photos', 'Needs a check', 'Received'].concat(RP_HEAD),
         rows: rows.map(function (v) {
           var r = function (x) { return x == null ? '' : Math.round(x); };
           return [L.dt(v.check_in_at), who(v.staff_email), v.staff_email || '', v.site ? v.site.name : '', v.site ? v.site.country || '' : '', v.site ? v.site.city || '' : '', v.check_out_at ? L.dt(v.check_out_at) : '', mins(v) == null ? '' : mins(v),
             v.outcome && OUT[v.outcome] ? OUT[v.outcome][0] : '', !v.reported_at || v.outcome === 'no_business' ? '' : v.follow_up ? 'Yes' : 'No', fuDate(v.follow_up_on), v.follow_up_done_at ? L.dt(v.follow_up_done_at) : '', v.notes || '',
             v.check_in_lat, v.check_in_lng, r(v.check_in_accuracy_m), r(v.check_in_distance_m), v.check_out_lat == null ? '' : v.check_out_lat, v.check_out_lng == null ? '' : v.check_out_lng, r(v.check_out_accuracy_m), r(v.check_out_distance_m),
-            n[v.id] || 0, (v.flag_reasons || []).map(function (f) { return FLAGS[f] || f; }).join('; '), L.dt(v.received_at)];
+            n[v.id] || 0, (v.flag_reasons || []).map(function (f) { return FLAGS[f] || f; }).join('; '), L.dt(v.received_at)].concat(rpRow(v.report));
         }) }], 'Stravik_site_visits_' + L.today() + '.xlsx');
     } catch (e) { L.fail(e); }
   }
@@ -160,8 +199,9 @@
         L.group('Visit', [['Salesperson', esc(who(v.staff_email))], ['Email', esc(v.staff_email || '')], ['Site', '<a href="' + L.href('visits', ['sites', v.site_id]) + '">' + esc(site.name || '') + '</a>'],
           ['Town, country', esc([site.city, site.country].filter(Boolean).join(', '))], ['Time on site', v.check_out_at ? esc(durText(m)) : L.pill('Still on site', 'New')]]) +
         L.group('Visit report', v.reported_at ? [['Outcome', outcome(v)], ['Follow-up needed', v.outcome === 'no_business' ? '' : v.follow_up ? 'Yes' : 'No'], ['Follow-up date', esc(fuDate(v.follow_up_on))],
-          ['Follow-up done', v.follow_up_done_at ? esc(L.dt(v.follow_up_done_at)) : ''], ['Report written', esc(L.dt(v.reported_at))], ['Summary and comments', esc(v.notes || '')]]
+          ['Follow-up done', v.follow_up_done_at ? esc(L.dt(v.follow_up_done_at)) : ''], ['Report written', esc(L.dt(v.reported_at))], ['Comments', esc(v.notes || '')]]
           : [['Outcome', '<span class="muted">No report yet</span>'], ['Notes', esc(v.notes || '')]]) +
+        rpGroups(v.report) +
         L.group('Check-in', [['Time', esc(L.dt(v.check_in_at))], ['Position', mapLink(v.check_in_lat, v.check_in_lng)], ['GPS accuracy', esc(metres(v.check_in_accuracy_m))],
           ['Distance from site', v.check_in_distance_m == null ? '<span class="muted">First visit: this check-in set the site\'s position</span>' : esc(metres(v.check_in_distance_m))],
           ['Received', esc(L.dt(v.received_at)) + (late > 30 ? ' <span class="muted">(sent ' + esc(durText(Math.round(late))) + ' after check-in: the phone was offline)</span>' : '')]]) +
@@ -219,6 +259,7 @@
         buttons: isManager() ? '<button type="button" class="btn" id="sEdit">Edit</button> <button type="button" class="btn ghost" id="sMerge">Merge into another site</button>' + (s.lat != null ? ' <button type="button" class="btn ghost" id="sReset">Reset position</button>' : '') : '',
         sheet: '<h1>' + esc(s.name) + '</h1><div class="o-groups">' +
           L.group('Site', [['Country', esc(s.country || '')], ['Town', esc(s.city || '')], ['Contact person', esc(s.contact_name || '')], ['Contact phone', esc(s.contact_phone || '')], ['Notes', esc(s.notes || '')]]) +
+          (s.profile ? L.group('Store profile', (function (c) { return [['Type of business', esc(c.biz)], ['Group', esc(c.group)], ['Relationship', esc(c.rel)], ['Branches', esc(String(c.branches))], ['Counter staff', esc(String(c.staff))]]; })(rpCells({ store: s.profile }))) : '') +
           L.group('Record', [['Position', s.lat == null ? '<span class="muted">Not set yet: the next check-in with a good GPS signal sets it</span>' : mapLink(s.lat, s.lng)], ['Position set', esc(L.dt(s.location_set_at))], ['Added by', esc(who(s.created_by_email))], ['Added', esc(L.dt(s.created_at))]]) +
           '</div><div class="o-group-title">Visits (' + visits.length + (visits.length === 100 ? '+' : '') + ')</div>' +
           (visits.length ? L.listView(cols, visits, function (v) { return L.href('visits', ['v', v.id]); }) : '<p class="muted">No visits to this site yet.</p>') });

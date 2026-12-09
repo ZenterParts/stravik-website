@@ -384,9 +384,74 @@
   var RP = null;
   function radio(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
   function setRadio(name, val) { Array.prototype.forEach.call(document.querySelectorAll('input[name="' + name + '"]'), function (i) { i.checked = i.value === val; }); }
+  // ----- structured report: store profile and visit fields (motor trade)
+  var RF = {
+    biz: [['parts_shop', 'Motor spares shop'], ['wholesaler', 'Wholesaler / distributor'], ['workshop', 'Workshop / fitment centre'], ['battery', 'Battery specialist'], ['tyre', 'Tyre & fitment'], ['dealership', 'Franchise dealership'], ['fleet', 'Fleet operator'], ['other', 'Other']],
+    group: [['autobarn', 'Autobarn'], ['batteryhq', 'BatteryHQ'], ['independent', 'Independent'], ['other', 'Other group']],
+    rel: [['existing', 'Existing customer'], ['prospect', 'Prospect'], ['ex', 'Ex-customer']],
+    met: [['owner', 'Owner'], ['buyer', 'Buyer / purchasing'], ['manager', 'Store manager'], ['counter', 'Counter staff'], ['workshop', 'Workshop manager']],
+    ranges: [['batteries', 'Batteries'], ['filters', 'Filters'], ['brakes', 'Brakes'], ['steering', 'Steering & suspension'], ['shocks', 'Shock absorbers'], ['gas_springs', 'Gas springs'], ['bulbs', 'Bulbs'], ['wipers', 'Wiper blades'], ['ignition', 'Ignition coils & spark plugs'], ['water_pumps', 'Water pumps'], ['alternators', 'Alternators & starters'], ['clutch', 'Clutch kits']],
+    price: [['cheaper', 'We are cheaper'], ['similar', 'Similar'], ['dearer', 'We are more expensive'], ['nd', 'Not discussed']],
+    shelf: [['yes', 'Yes'], ['no', 'No'], ['na', 'Not a customer yet']],
+    yn: [['yes', 'Yes'], ['no', 'No']],
+    issues: [['price', 'Price'], ['stock', 'Stock availability'], ['delivery', 'Delivery'], ['quality', 'Quality / returns'], ['warranty', 'Warranty'], ['lookup', 'Finding the right part'], ['credit', 'Credit terms'], ['other', 'Other']],
+    next: [['price_list', 'Send price list'], ['catalogue', 'Send catalogue'], ['portal', 'Register on the portal'], ['quote', 'Send a quote'], ['samples', 'Samples'], ['training', 'Training'], ['visit', 'Follow-up visit']]
+  };
+  function chips(name, list, type) {
+    return '<div class="chipset">' + list.map(function (o) { return '<label><input type="' + (type || 'checkbox') + '" name="' + name + '" value="' + o[0] + '"><span>' + esc(o[1]) + '</span></label>'; }).join('') + '</div>';
+  }
+  function fs(legend, inner, id) { return '<fieldset' + (id ? ' id="' + id + '" hidden' : '') + '><legend>' + legend + '</legend>' + inner + '</fieldset>'; }
+  $('rpStruct').innerHTML =
+    '<h2 class="rp-h">About the store</h2>' +
+    '<label for="rpBiz">Type of business</label><select id="rpBiz"><option value="">Choose…</option>' + RF.biz.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+    fs('Group', chips('rpGroup', RF.group, 'radio')) + '<input type="text" id="rpGroupOther" maxlength="120" placeholder="Name of the group" hidden>' +
+    fs('Relationship with us', chips('rpRel', RF.rel, 'radio')) +
+    '<div class="row2"><div><label for="rpBranches">Branches</label><input type="number" id="rpBranches" min="0" max="9999" inputmode="numeric"></div>' +
+    '<div><label for="rpStaff">Counter staff</label><input type="number" id="rpStaff" min="0" max="9999" inputmode="numeric"></div></div>' +
+    '<h2 class="rp-h">This visit</h2>' +
+    fs('Who did you meet?', chips('rpMet', RF.met)) +
+    fs('Ranges they sell now', chips('rpSells', RF.ranges)) +
+    fs('Ranges they are interested in', chips('rpWant', RF.ranges)) +
+    '<label for="rpBrands">Main brands they stock <span class="muted">(optional)</span></label><input type="text" id="rpBrands" maxlength="200" placeholder="For example the brands on their shelves">' +
+    fs('Our price compared with the market', chips('rpPrice', RF.price, 'radio')) +
+    fs('Stravik products on the shelf?', chips('rpShelf', RF.shelf, 'radio')) +
+    fs('Stravik display material up?', chips('rpDisp', RF.yn, 'radio'), 'rpDispBox') +
+    fs('Issues they raised', chips('rpIssues', RF.issues)) + '<input type="text" id="rpIssueOther" maxlength="120" placeholder="Which issue?" hidden>' +
+    '<label for="rpPot">Monthly potential <span class="muted">(optional estimate)</span></label>' +
+    '<div class="row2"><input type="number" id="rpPot" min="0" step="any" inputmode="decimal"><select id="rpCur"><option>USD</option><option>ZAR</option><option>KES</option><option>AOA</option><option>EUR</option></select></div>' +
+    '<h2 class="rp-h">Outcome</h2>';
+  $('rpNextBox').innerHTML = fs('Next steps', chips('rpNext', RF.next));
+  function checks(name) { return Array.prototype.map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; }); }
+  function setChecks(name, vals) { vals = vals || []; Array.prototype.forEach.call(document.querySelectorAll('input[name="' + name + '"]'), function (i) { i.checked = vals.indexOf(i.value) >= 0; }); }
+  function curFor(country) { return ({ 'South Africa': 'ZAR', Kenya: 'KES', Angola: 'AOA' })[country] || 'USD'; }
+  function rpFill(r, site) {
+    r = r || {}; var s = r.store || (site && site.profile) || {};
+    $('rpBiz').value = s.type || ''; setRadio('rpGroup', s.group || ''); $('rpGroupOther').value = s.group_other || ''; setRadio('rpRel', s.rel || '');
+    $('rpBranches').value = s.branches == null ? '' : s.branches; $('rpStaff').value = s.staff == null ? '' : s.staff;
+    setChecks('rpMet', r.met); setChecks('rpSells', r.sells); setChecks('rpWant', r.want); $('rpBrands').value = r.brands || '';
+    setRadio('rpPrice', r.price || ''); setRadio('rpShelf', r.shelf || ''); setRadio('rpDisp', r.display || '');
+    setChecks('rpIssues', r.issues); $('rpIssueOther').value = r.issue_other || '';
+    $('rpPot').value = r.potential && r.potential.amount != null ? r.potential.amount : ''; $('rpCur').value = (r.potential && r.potential.cur) || curFor(site && site.country);
+    setChecks('rpNext', r.next);
+  }
+  function rpRead() {
+    var n = function (id) { var x = $(id).value.trim(); return x === '' ? null : Math.max(0, Math.round(Number(x))); };
+    var g = radio('rpGroup'), sh = radio('rpShelf'), iss = checks('rpIssues'), pot = $('rpPot').value.trim();
+    return {
+      v: 1,
+      store: { type: $('rpBiz').value || null, group: g || null, group_other: g === 'other' ? ($('rpGroupOther').value.trim() || null) : null, rel: radio('rpRel') || null, branches: n('rpBranches'), staff: n('rpStaff') },
+      met: checks('rpMet'), sells: checks('rpSells'), want: checks('rpWant'), brands: $('rpBrands').value.trim() || null,
+      price: radio('rpPrice') || null, shelf: sh || null, display: sh === 'yes' ? (radio('rpDisp') || null) : null,
+      issues: iss, issue_other: iss.indexOf('other') >= 0 ? ($('rpIssueOther').value.trim() || null) : null,
+      potential: pot === '' ? null : { amount: Math.max(0, Number(pot)), cur: $('rpCur').value },
+      next: checks('rpNext')
+    };
+  }
+
   function rpRender() {
     var o = radio('rpO'), fu = o === 'proceed' || o === 'in_progress';
-    Array.prototype.forEach.call(document.querySelectorAll('#sReport .opts label'), function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
+    Array.prototype.forEach.call(document.querySelectorAll('#sReport .opts label, #sReport .chipset label'), function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
+    $('rpGroupOther').hidden = radio('rpGroup') !== 'other'; $('rpDispBox').hidden = radio('rpShelf') !== 'yes'; $('rpIssueOther').hidden = checks('rpIssues').indexOf('other') < 0;
     $('rpFollow').hidden = !fu; $('rpWhen').hidden = !(fu && radio('rpF') === 'yes');
   }
   async function rpThumbs() { if (RP) $('rpThumbs').innerHTML = await thumbsOf(RP.id); }
@@ -398,6 +463,8 @@
     setRadio('rpO', v.outcome || ''); setRadio('rpF', v.reported_at && v.outcome !== 'no_business' ? (v.follow_up ? 'yes' : 'no') : '');
     $('rpDate').value = v.follow_up_on || ''; $('rpDate').min = ymd(new Date());
     $('rpNotes').value = v.notes || ''; $('rpMsg').textContent = '';
+    var site = null; try { site = await idb.get('sites', v.site_id); } catch (e) {}
+    rpFill(v.report, site);
     rpRender(); rpThumbs();
   }
   $('reportForm').addEventListener('change', rpRender);
@@ -405,17 +472,20 @@
   $('reportForm').addEventListener('submit', async function (e) {
     e.preventDefault(); if (!RP) return;
     var o = radio('rpO'), fu = o === 'proceed' || o === 'in_progress', f = radio('rpF'), m = $('rpMsg');
+    var rep = rpRead();
+    if (!rep.store.rel) { m.textContent = 'Choose the relationship with us (existing customer, prospect or ex-customer).'; return; }
     if (!o) { m.textContent = 'Choose how the visit went.'; return; }
     if (fu && !f) { m.textContent = 'Choose whether a follow-up is needed.'; return; }
     var follow = fu && f === 'yes', when = follow && $('rpDate').value ? $('rpDate').value : null, notes = $('rpNotes').value.trim();
     try {
       await idb.patch('visits', RP.id, function (x) {
-        x.outcome = o; x.follow_up = follow; x.follow_up_on = when; x.notes = notes;
+        x.outcome = o; x.follow_up = follow; x.follow_up_on = when; x.notes = notes; x.report = rep;
         if (!follow) x.follow_up_done_at = null;
         x.reported_at = x.reported_at || new Date().toISOString();
         x.rev = (x.rev || 0) + 1; x.s_rep = false;
       });
     } catch (err) { m.textContent = 'The report could not be saved on this phone. Try again.'; return; }
+    try { if (await idb.get('sites', RP.site_id)) await idb.patch('sites', RP.site_id, function (x) { x.profile = rep.store; x.p_sync = false; }); } catch (err) {}
     toast(follow ? 'Report saved. Your follow-up is on the home screen.' : 'Report saved.');
     home(); sync();
   });
@@ -439,7 +509,7 @@
   async function pending() {
     if (!user) return 0;
     var n = 0;
-    (await idb.all('sites')).forEach(function (s) { if (s.synced === false && mine(s)) n++; });
+    (await idb.all('sites')).forEach(function (s) { if ((s.synced === false && mine(s)) || s.p_sync === false) n++; });
     (await idb.all('visits')).forEach(function (v) { if (mine(v) && (!v.s_in || (v.check_out_at && !v.s_out) || (v.reported_at && v.s_rep === false))) n++; });
     (await idb.all('photos')).forEach(function (p) { if (mine(p) && !p.synced) n++; });
     return n;
@@ -474,6 +544,12 @@
         if (r.error && !dup(r)) throw r.error;
         await idb.patch('sites', st.id, function (x) { x.synced = true; });
       }
+      var profs = (await idb.all('sites')).filter(function (x) { return x.p_sync === false && x.synced !== false; });
+      for (i = 0; i < profs.length; i++) {
+        r = await sb.rpc('set_site_profile', { p_site: profs[i].id, p_profile: profs[i].profile || {} });
+        if (r.error) throw r.error;
+        await idb.patch('sites', profs[i].id, function (x) { x.p_sync = true; });
+      }
 
       var visits = (await idb.all('visits')).filter(mine), sent = {};
       for (i = 0; i < visits.length; i++) {
@@ -489,7 +565,7 @@
           await idb.patch('visits', v.id, function (x) { x.s_out = true; });
         }
         if (v.reported_at && v.s_rep === false) {
-          r = await sb.from('stravik_visits').update({ outcome: v.outcome || null, follow_up: !!v.follow_up, follow_up_on: v.follow_up_on || null, follow_up_done_at: v.follow_up_done_at || null, reported_at: v.reported_at, notes: v.notes || null }).eq('id', v.id);
+          r = await sb.from('stravik_visits').update({ outcome: v.outcome || null, follow_up: !!v.follow_up, follow_up_on: v.follow_up_on || null, follow_up_done_at: v.follow_up_done_at || null, reported_at: v.reported_at, notes: v.notes || null, report: v.report || null }).eq('id', v.id);
           if (r.error) throw r.error;
           await idb.patch('visits', v.id, (function (rev) { return function (x) { if ((x.rev || 0) === rev) x.s_rep = true; }; })(v.rev || 0));   // only if the report was not changed meanwhile
         }
@@ -520,17 +596,17 @@
   }
   // the shared site list, and this person's recent visits (so a visit or report started on another phone can be finished here)
   async function pull() {
-    var r = await sb.from('stravik_visit_sites').select('id,name,country,city').order('name').limit(5000);
+    var r = await sb.from('stravik_visit_sites').select('id,name,country,city,profile').order('name').limit(5000);
     if (!r.error) {
       var keep = {}, local = await idb.all('sites'), i;
-      for (i = 0; i < r.data.length; i++) { keep[r.data[i].id] = true; r.data[i].synced = true; await idb.put('sites', r.data[i]); }
+      for (i = 0; i < r.data.length; i++) { keep[r.data[i].id] = true; r.data[i].synced = true; var old = await idb.get('sites', r.data[i].id); if (old && old.p_sync === false) { r.data[i].profile = old.profile; r.data[i].p_sync = false; } await idb.put('sites', r.data[i]); }
       for (i = 0; i < local.length; i++) if (local[i].synced !== false && !keep[local[i].id]) await idb.del('sites', local[i].id);
     }
     var names = {}; (await idb.all('sites')).forEach(function (s) { names[s.id] = s.name; });
-    var v = await sb.from('stravik_visits').select('id,site_id,check_in_at,check_in_lat,check_in_lng,check_in_accuracy_m,check_out_at,notes,outcome,follow_up,follow_up_on,follow_up_done_at,reported_at').eq('user_id', user.id).order('check_in_at', { ascending: false }).limit(30);
+    var v = await sb.from('stravik_visits').select('id,site_id,check_in_at,check_in_lat,check_in_lng,check_in_accuracy_m,check_out_at,notes,outcome,follow_up,follow_up_on,follow_up_done_at,reported_at,report').eq('user_id', user.id).order('check_in_at', { ascending: false }).limit(30);
     if (v.error) return;
     var have = {}; (await idb.all('visits')).forEach(function (x) { have[x.id] = x; });
-    var rep = function (x, row) { x.outcome = row.outcome; x.follow_up = row.follow_up; x.follow_up_on = row.follow_up_on; x.follow_up_done_at = row.follow_up_done_at; x.reported_at = row.reported_at; x.notes = row.notes || ''; x.s_rep = true; };
+    var rep = function (x, row) { x.outcome = row.outcome; x.follow_up = row.follow_up; x.follow_up_on = row.follow_up_on; x.follow_up_done_at = row.follow_up_done_at; x.reported_at = row.reported_at; x.notes = row.notes || ''; x.report = row.report || null; x.s_rep = true; };
     for (var j = 0; j < v.data.length; j++) {
       var row = v.data[j], loc = have[row.id];
       if (!loc) {
@@ -586,7 +662,7 @@
       if (done) await idb.del('visits', v.id); }
     var left = {}; (await idb.all('visits')).forEach(function (v) { left[v.id] = true; });
     for (i = 0; i < photos.length; i++) if (photos[i].synced && !left[photos[i].visit_id]) await idb.del('photos', photos[i].id);
-    for (i = 0; i < sites.length; i++) if (sites[i].synced !== false) await idb.del('sites', sites[i].id);
+    for (i = 0; i < sites.length; i++) if (sites[i].synced !== false && sites[i].p_sync !== false) await idb.del('sites', sites[i].id);
   }
   // the privacy notice: shown before first use and whenever its version changes; the acknowledgement is recorded (sent later if offline)
   function noticeHtml(months, readOnly) {

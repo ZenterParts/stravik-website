@@ -243,12 +243,14 @@ legend{padding:0; font-weight:600; font-size:.92rem;}
       <h1>Visit report</h1>
       <p class="site-line"><b id="rpSite"></b><br><span id="rpTime"></span></p>
       <form id="reportForm" novalidate>
+        <div id="rpStruct"></div>
         <fieldset class="opts">
           <legend>How did the visit go?</legend>
           <label><input type="radio" name="rpO" value="proceed"><span><b>Moving forward</b><small>They are ready to do business with us</small></span></label>
           <label><input type="radio" name="rpO" value="in_progress"><span><b>In discussion</b><small>Talks are ongoing, nothing decided yet</small></span></label>
           <label><input type="radio" name="rpO" value="no_business"><span><b>Not at this time</b><small>No business for now</small></span></label>
         </fieldset>
+        <div id="rpNextBox"></div>
         <fieldset class="opts" id="rpFollow" hidden>
           <legend>Is a follow-up needed?</legend>
           <div class="pair">
@@ -261,8 +263,8 @@ legend{padding:0; font-weight:600; font-size:.92rem;}
           <input type="date" id="rpDate">
           <p class="muted small" style="margin-top:6px">It will be listed on your home screen, where you can also add it to your phone calendar.</p>
         </div>
-        <label for="rpNotes">Summary and comments</label>
-        <textarea id="rpNotes" maxlength="2000" rows="4" placeholder="Who you met, what was discussed, next steps"></textarea>
+        <label for="rpNotes">Comments <span class="muted">(optional)</span></label>
+        <textarea id="rpNotes" maxlength="2000" rows="3" placeholder="Anything else worth noting"></textarea>
         <label>Photos <span class="muted">(optional)</span></label>
         <p class="muted small" style="margin:4px 0 0">For example the products on display or the shop front. Don't photograph people unless they agree.</p>
         <div class="thumbs" id="rpThumbs"></div>
@@ -324,6 +326,7 @@ legend{padding:0; font-weight:600; font-size:.92rem;}
   <div class="notice" id="noticeBody"></div>
 </div>
 <style>#notice .notice{max-height:86vh;overflow:auto}#notice h2{margin:0 0 8px;font-size:20px}#notice ul{margin:8px 0;padding-left:18px}#notice li{margin:7px 0;line-height:1.45}#notice .btn{width:100%;margin-top:10px}</style>
+<style>.rp-h{margin:28px 0 0;padding-top:16px;border-top:1px solid #e1e4e1;font-size:1.05rem}#sReport select,#sReport input[type=text],#sReport input[type=number]{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1.5px solid #c4c9c4;border-radius:8px;background:#fff;font:inherit;font-size:1rem}#sReport input[type=text]{margin-top:8px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.row2 label{margin-top:12px}.chipset{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chipset label{position:relative;display:inline-flex;align-items:center;margin:0;padding:9px 13px;border:1.5px solid #c4c9c4;border-radius:999px;background:#fff;font-weight:400;font-size:.95rem;cursor:pointer}.chipset input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.chipset label.on{border-color:var(--navy);background:var(--navy);color:#fff}.chipset label:focus-within{outline:2px solid var(--navy);outline-offset:2px}</style>
 <div id="toast" class="toast" role="status"></div>
 
 <script src="/admin/vendor/supabase-2.57.4.min.js"></script>
