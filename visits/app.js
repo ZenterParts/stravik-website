@@ -214,7 +214,9 @@
 
   // ----- home: reports to complete, follow-ups, pick a site, recent visits
   var sitesCache = [];
+  var updReady = false;
   async function home() {
+    if (updReady) { updReady = false; location.reload(); return; }
     var v = await openVisit(); if (v) return onSite(v);
     show('sHome');
     sitesCache = await idb.all('sites');
@@ -768,6 +770,15 @@
     await notice(false);
     await home(); setChip(); sync();
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/visits/sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) {
+    var hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadSW) return;   // first install: this page is already the new version
+      var a = document.activeElement, busy = (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !$('cam').hidden || !$('sCheckin').hidden || !$('sAddSite').hidden || !$('sReport').hidden;
+      if (busy) updReady = true; else location.reload();
+    });
+    navigator.serviceWorker.register('/visits/sw.js', { updateViaCache: 'none' }).then(function (r) { r.update().catch(function () {}); }).catch(function () {});
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) navigator.serviceWorker.getRegistration('/visits/').then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {}); });
+  }
   boot().catch(function (e) { console.error(e); showLogin('The app could not start: ' + ((e && e.message) || e)); });
 })();
