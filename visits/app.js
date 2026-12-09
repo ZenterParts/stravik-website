@@ -233,7 +233,12 @@
       : '<div class="empty">' + (q ? 'No site matches “' + esc($('siteSearch').value.trim()) + '”. Add it as a new site below.' : 'No sites yet. Add the site you are visiting below.') + '</div>';
   }
   $('siteSearch').addEventListener('input', renderSites);
-  $('siteList').addEventListener('click', function (e) { var b = e.target.closest('[data-site]'); if (!b) return; var s = sitesCache.find(function (x) { return x.id === b.dataset.site; }); if (s) checkin(s); });
+  // the list stays open briefly after the box loses focus (iPhone takes the focus away before a tap on a site counts)
+  var combo = document.querySelector('.combo'), comboT;
+  $('siteSearch').addEventListener('focus', function () { clearTimeout(comboT); combo.classList.add('open'); });
+  $('siteSearch').addEventListener('blur', function () { clearTimeout(comboT); comboT = setTimeout(function () { combo.classList.remove('open'); }, 450); });
+  $('siteList').addEventListener('mousedown', function (e) { if (e.target.closest('[data-site]')) e.preventDefault(); });
+  $('siteList').addEventListener('click', function (e) { var b = e.target.closest('[data-site]'); if (!b) return; var s = sitesCache.find(function (x) { return x.id === b.dataset.site; }); if (s) { clearTimeout(comboT); combo.classList.remove('open'); $('siteSearch').blur(); checkin(s); } });
   function fuDate(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
   async function renderTodo() {
     var visits = await myVisits(), today = ymd(new Date()), html = '';
