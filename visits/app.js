@@ -646,6 +646,17 @@
         }; })(row));
       }
     }
+    // visits deleted in the office: remove them here too (only ones already sent, within the range the office returned)
+    var onServer = {}; v.data.forEach(function (r) { onServer[r.id] = true; });
+    var oldest = v.data.length >= 30 ? v.data[v.data.length - 1].check_in_at : null, gone = 0;
+    var locals = (await idb.all('visits')).filter(mine);
+    for (var g = 0; g < locals.length; g++) { var lx = locals[g];
+      if (!lx.s_in || onServer[lx.id] || (oldest && lx.check_in_at < oldest)) continue;
+      var lp = await idb.photosOf(lx.id); for (var q = 0; q < lp.length; q++) await idb.del('photos', lp[q].id);
+      await idb.del('visits', lx.id); gone++;
+      if (RP && RP.id === lx.id && !$('sReport').hidden) { RP = null; home(); }
+    }
+    if (gone && !$('sHome').hidden) { renderTodo(); renderHistory(); renderSites(); }
     if (OS && !$('sOnSite').hidden) { var mineNow = await openVisit(); if (!mineNow) { OS = null; home(); } }
   }
   $('syncChip').addEventListener('click', function () { sync(true); });
