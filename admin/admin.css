@@ -2,6 +2,7 @@
 :root{--sv-ink:#1b2430; --sv-font:"Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif; --sv-display:"Saira Semi Condensed", "Arial Narrow", sans-serif;
   --sv-navy:#0b203d; --sv-navy-dark:#06142a; --sv-gold:#a97c42; --sv-gold-dark:#8a6232; --sv-focus:rgba(169,124,66,.28); --sv-grey:#5b6472;}
 *{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 html,body{margin:0; background:#f2f3f2; color:var(--sv-ink); font-family:var(--sv-font); font-size:14.5px;}
 [hidden]{display:none !important;}
 a{color:var(--sv-gold-dark);}
@@ -166,13 +167,15 @@ svg.ean{height:34px; width:auto; display:block;}
 
 /* ---------- launcher ---------- */
 .o-launcher{max-width:900px; margin:30px auto; text-align:center;}
-.o-launcher-head img{height:46px; width:auto;}
+.o-launcher-head img{display:block; margin:0 auto; width:auto; height:auto; max-height:46px; max-width:100%;}
 .o-launcher-head p{color:var(--sv-grey); margin:12px 0 34px;}
 .o-apps{display:grid; grid-template-columns:repeat(auto-fill, minmax(130px,1fr)); gap:28px 18px;}
 .o-app{display:flex; flex-direction:column; align-items:center; gap:10px; text-decoration:none; color:var(--sv-ink); padding:8px; border-radius:10px;}
 .o-app:hover .o-app-icon{transform:translateY(-2px); box-shadow:0 10px 22px rgba(0,0,0,.16);}
 .o-app-icon{width:84px; height:84px; border-radius:18px; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 4px 12px rgba(0,0,0,.12); transition:transform .15s, box-shadow .15s;}
 .o-app-name{font-weight:600; font-size:.95rem;}
+@media (max-width:600px){ .o-launcher{margin:16px auto 24px;} .o-launcher-head{padding:0 6px;} .o-launcher-head img{max-height:34px;} .o-launcher-head p{margin:10px 0 26px; font-size:.95rem;} .o-apps{grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px 6px;} .o-app{padding:4px 2px; gap:8px;} .o-app-icon{width:66px; height:66px; border-radius:16px;} .o-app-icon svg{width:32px; height:32px;} .o-app-name{font-size:.84rem; line-height:1.25;} }
+@media (min-width:601px) and (max-width:1024px){ .o-launcher{padding:0 16px;} .o-apps{grid-template-columns:repeat(auto-fill, minmax(140px,1fr));} }
 
 /* ---------- modal wizards ---------- */
 .o-modal{position:fixed; inset:0; background:rgba(20,24,20,.45); z-index:70; display:flex; align-items:flex-start; justify-content:center; padding:5vh 12px; overflow:auto;}
