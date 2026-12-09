@@ -349,6 +349,10 @@
     $('osSite').textContent = v.site_name || 'Site';
     $('osSince').textContent = 'Started ' + day(v.check_in_at) + ' at ' + hm(v.check_in_at);
     $('osNotes').value = v.notes || '';
+    $('osForm').appendChild($('rpStruct'));
+    var site = null; try { site = await idb.get('sites', v.site_id); } catch (e) {}
+    if (OS !== v) return;
+    rpFill(v.report, site); rpRender();
     $('osLeave').disabled = false; $('osLeave').textContent = 'End visit';
     var tick = function () {
       var s = Math.max(0, Math.floor((Date.now() - new Date(v.check_in_at)) / 1000));
@@ -369,12 +373,12 @@
     btn.disabled = true; btn.textContent = 'Getting your location…';
     var r = await locateOnce(25000, function (f) { if (f) btn.textContent = 'Getting your location… ±' + f.acc + ' m'; });
     if (!r.fix && !confirm(locHelp(r.err) + '\n\nEnd the visit without a location? The report will show the location as missing.')) { btn.disabled = false; btn.textContent = 'End visit'; return; }
-    clearTimeout(saveNotes);
-    var out = new Date().toISOString(), notes = $('osNotes').value.trim(), v;
+    clearTimeout(saveNotes); clearTimeout(saveRep);
+    var out = new Date().toISOString(), notes = $('osNotes').value.trim(), draft = rpRead(), v;
     try {
       v = await idb.patch('visits', id, function (x) {
         if (x.check_out_at) return;
-        x.check_out_at = out; x.notes = notes; x.s_out = false;
+        x.check_out_at = out; x.notes = notes; x.s_out = false; if (!x.reported_at) x.report = draft;
         x.check_out_lat = r.fix ? r.fix.lat : null; x.check_out_lng = r.fix ? r.fix.lng : null; x.check_out_acc = r.fix ? r.fix.acc : null;
       });
     } catch (e) { toast('The visit could not be saved. Try again.'); btn.disabled = false; btn.textContent = 'End visit'; return; }
@@ -424,7 +428,7 @@
     fs('Issues they raised', chips('rpIssues', RF.issues)) + '<input type="text" id="rpIssueOther" maxlength="120" placeholder="Which issue?" hidden>' +
     '<label for="rpPot">Monthly potential <span class="muted">(optional estimate)</span></label>' +
     '<div class="row2"><input type="number" id="rpPot" min="0" step="any" inputmode="decimal"><select id="rpCur"><option>USD</option><option>ZAR</option><option>KES</option><option>AOA</option><option>EUR</option></select></div>' +
-    '<h2 class="rp-h">Outcome</h2>';
+    '';
   $('rpNextBox').innerHTML = fs('Next steps', chips('rpNext', RF.next));
   function checks(name) { return Array.prototype.map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; }); }
   function setChecks(name, vals) { vals = vals || []; Array.prototype.forEach.call(document.querySelectorAll('input[name="' + name + '"]'), function (i) { i.checked = vals.indexOf(i.value) >= 0; }); }
@@ -455,7 +459,7 @@
 
   function rpRender() {
     var o = radio('rpO'), fu = o === 'proceed' || o === 'in_progress';
-    Array.prototype.forEach.call(document.querySelectorAll('#sReport .opts label, #sReport .chipset label'), function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
+    Array.prototype.forEach.call(document.querySelectorAll('#sReport .opts label, .chipset label'), function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
     $('rpGroupOther').hidden = radio('rpGroup') !== 'other'; $('rpDispBox').hidden = radio('rpShelf') !== 'yes'; $('rpIssueOther').hidden = checks('rpIssues').indexOf('other') < 0;
     $('rpFollow').hidden = !fu; $('rpWhen').hidden = !(fu && radio('rpF') === 'yes');
   }
@@ -463,6 +467,7 @@
   async function report(id) {
     var v = await idb.get('visits', id); if (!v || !v.check_out_at) return home();
     show('sReport'); RP = v;
+    $('reportForm').insertBefore($('rpStruct'), $('reportForm').firstChild);
     $('rpSite').textContent = v.site_name || 'Site';
     $('rpTime').textContent = day(v.check_in_at) + ', ' + hm(v.check_in_at) + ' to ' + hm(v.check_out_at) + ' (' + dur(v.check_in_at, v.check_out_at) + ')';
     setRadio('rpO', v.outcome || ''); setRadio('rpF', v.reported_at && v.outcome !== 'no_business' ? (v.follow_up ? 'yes' : 'no') : '');
@@ -473,6 +478,19 @@
     rpRender(); rpThumbs();
   }
   $('reportForm').addEventListener('change', rpRender);
+  var saveRep;
+  function draftId() { return OS && !$('sOnSite').hidden ? OS.id : (RP && !RP.reported_at && !$('sReport').hidden ? RP.id : null); }
+  function draftSave() {
+    var id = draftId(); if (!id) return; var rep = rpRead();
+    clearTimeout(saveRep); saveRep = setTimeout(function () { idb.patch('visits', id, function (x) { if (!x.reported_at) x.report = rep; }).catch(function () {}); }, 400);
+  }
+  $('rpStruct').addEventListener('change', function () { if (!$('sOnSite').hidden) rpRender(); draftSave(); });
+  $('rpStruct').addEventListener('input', draftSave);
+  var saveRpNotes;
+  $('rpNotes').addEventListener('input', function () {
+    var id = draftId(), val = this.value; if (!id || OS) return;
+    clearTimeout(saveRpNotes); saveRpNotes = setTimeout(function () { idb.patch('visits', id, function (x) { if (!x.reported_at) x.notes = val; }).catch(function () {}); }, 400);
+  });
   $('rpPhoto').addEventListener('click', function () { if (RP) addPhoto(RP, rpThumbs); });
   $('reportForm').addEventListener('submit', async function (e) {
     e.preventDefault(); if (!RP) return;
@@ -481,6 +499,7 @@
     if (!rep.store.rel) { m.textContent = 'Choose the relationship with us (existing customer, prospect or ex-customer).'; return; }
     if (!o) { m.textContent = 'Choose how the visit went.'; return; }
     if (fu && !f) { m.textContent = 'Choose whether a follow-up is needed.'; return; }
+    clearTimeout(saveRep); clearTimeout(saveRpNotes);
     var follow = fu && f === 'yes', when = follow && $('rpDate').value ? $('rpDate').value : null, notes = $('rpNotes').value.trim();
     try {
       await idb.patch('visits', RP.id, function (x) {
@@ -565,7 +584,7 @@
           await idb.patch('visits', v.id, function (x) { x.s_in = true; });
         }
         if (v.check_out_at && !v.s_out) {
-          r = await sb.from('stravik_visits').update({ check_out_at: v.check_out_at, check_out_lat: v.check_out_lat, check_out_lng: v.check_out_lng, check_out_accuracy_m: v.check_out_acc, notes: v.notes || null }).eq('id', v.id);
+          r = await sb.from('stravik_visits').update({ check_out_at: v.check_out_at, check_out_lat: v.check_out_lat, check_out_lng: v.check_out_lng, check_out_accuracy_m: v.check_out_acc, notes: v.notes || null, report: v.reported_at ? undefined : (v.report || null) }).eq('id', v.id);
           if (r.error) throw r.error;
           await idb.patch('visits', v.id, function (x) { x.s_out = true; });
         }
@@ -615,7 +634,7 @@
     for (var j = 0; j < v.data.length; j++) {
       var row = v.data[j], loc = have[row.id];
       if (!loc) {
-        var nv = { id: row.id, user_id: user.id, site_id: row.site_id, site_name: names[row.site_id] || 'Site', check_in_at: row.check_in_at, check_in_lat: row.check_in_lat, check_in_lng: row.check_in_lng, check_in_acc: row.check_in_accuracy_m, check_out_at: row.check_out_at, notes: row.notes || '', rev: 0, s_in: true, s_out: !!row.check_out_at };
+        var nv = { id: row.id, user_id: user.id, site_id: row.site_id, site_name: names[row.site_id] || 'Site', check_in_at: row.check_in_at, check_in_lat: row.check_in_lat, check_in_lng: row.check_in_lng, check_in_acc: row.check_in_accuracy_m, check_out_at: row.check_out_at, notes: row.notes || '', report: row.report || null, rev: 0, s_in: true, s_out: !!row.check_out_at };
         if (row.reported_at) rep(nv, row);
         await idb.put('visits', nv);
       } else if ((!loc.check_out_at && row.check_out_at) || (!loc.reported_at && row.reported_at)) {
