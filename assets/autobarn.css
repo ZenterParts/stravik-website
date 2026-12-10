@@ -86,6 +86,11 @@
 .ab-sug{width:108px;font:inherit;font-size:15px;text-align:right;padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
 .ab-sug:focus{border-color:var(--gold);outline:none}
 .ab-brand{width:150px;text-align:left}
+.ab-pairs{min-width:310px}
+.ab-pair{display:flex;gap:6px;align-items:center;margin:0 0 6px}
+.ab-x{flex:none;width:28px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted,#6b726b);font-size:16px;line-height:1;cursor:pointer}
+.ab-x:hover{border-color:#b3261e;color:#b3261e}
+.ab-more{font-size:13px}
 .ab-sug.dirty{border-color:var(--gold);background:var(--gold-tint)}
 .ab-sug.bad{border-color:#b3261e;background:#fdf3f2;color:#8c1d18}
 .ab-table.prices td{vertical-align:middle}
