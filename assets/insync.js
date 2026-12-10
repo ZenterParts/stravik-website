@@ -221,7 +221,10 @@ async function save(btn){
   box.querySelectorAll("[name]").forEach(i=>{p[i.name]=i.value.trim();});
   p.invoice_amount=p.invoice_amount.replace(/^R\s*/i,"").replace(/\s/g,"").replace(",",".");
   btn.disabled=true;btn.textContent="Saving…";
-  try{const r=must(await C.rpc("stravik_dpw_update",{p}));H.data=must(await C.rpc("stravik_dpw_orders"));stats();paneOrders();toast(no+" saved: "+st(r.status));}
+  try{const r=must(await C.rpc("stravik_dpw_update",{p}));
+    // the store is emailed when its order is invoiced, dispatched or delivered (once per step)
+    if(/^(Invoiced|Dispatched|Delivered)$/.test(r.status)){try{C.functions.invoke("stravik-order-status-mail",{body:{order_no:no}}).catch(()=>{});}catch(x){}}
+    H.data=must(await C.rpc("stravik_dpw_orders"));stats();paneOrders();toast(no+" saved: "+st(r.status)+(/^(Invoiced|Dispatched|Delivered)$/.test(r.status)?". The store is emailed.":""));}
   catch(e){toast(msg(e));btn.disabled=false;btn.textContent="Save";}
 }
 
