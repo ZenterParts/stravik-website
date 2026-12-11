@@ -281,7 +281,8 @@ function home(){
   const st=famsNow=famState();
   app.innerHTML=`
   <section class="hfilm" aria-label="Stravik film">
-    <video class="hvideo" muted loop playsinline preload="metadata" poster="/assets/stravik-film-poster.webp"><source src="/assets/stravik-film-720.mp4" type="video/mp4" media="(max-width: 900px)"><source src="/assets/stravik-film.mp4" type="video/mp4"></video>
+    <video class="hvideo" muted loop playsinline preload="none" poster="/assets/stravik-film-poster.webp"><source src="/assets/stravik-film-720.mp4" type="video/mp4" media="(max-width: 900px)"><source src="/assets/stravik-film.mp4" type="video/mp4"></video>
+    <button type="button" class="hfplay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Play film</span></button>
     <button type="button" class="hfsound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="off" d="m22 9-6 6M16 9l6 6"/></svg><span>Sound on</span></button>
   </section>
   <section class="hero hcopy">
@@ -307,9 +308,11 @@ function home(){
     <div class="fams fams5" data-fams${st==="mine"?' style="display:none"':""}>${famGrid(st)}</div>
   </div></section>`;
   const hv=app.querySelector(".hvideo");
-  if(hv){const still=matchMedia("(prefers-reduced-motion: reduce)").matches,save=navigator.connection&&navigator.connection.saveData;
-    if(!still&&!save){hv.play().catch(()=>{});}
-    const sb=app.querySelector(".hfsound");
+  if(hv){const still=matchMedia("(prefers-reduced-motion: reduce)").matches,cn=navigator.connection,save=!!(cn&&cn.saveData),slow=!!(cn&&/(^|-)(2g|3g)$/.test(cn.effectiveType||"")),phone=matchMedia("(max-width: 900px)").matches;
+    const sb=app.querySelector(".hfsound"),pb=app.querySelector(".hfplay");
+    // phones, slow connections and data saver: the still image and a Play button; the film downloads only when tapped
+    if(still||save||slow||phone){if(sb)sb.hidden=true;if(pb){pb.hidden=false;pb.addEventListener("click",()=>{pb.hidden=true;if(sb){sb.hidden=false;sb.setAttribute("aria-pressed","true");sb.querySelector("span").textContent="Sound off";}hv.muted=false;hv.preload="auto";hv.play().catch(()=>{hv.muted=true;if(sb){sb.setAttribute("aria-pressed","false");sb.querySelector("span").textContent="Sound on";}hv.play().catch(()=>{});});});}}
+    else{hv.preload="auto";hv.play().catch(()=>{});}
     if(sb)sb.addEventListener("click",()=>{hv.muted=!hv.muted;if(!hv.muted&&hv.paused)hv.play().catch(()=>{});sb.setAttribute("aria-pressed",String(!hv.muted));sb.querySelector("span").textContent=hv.muted?"Sound on":"Sound off";});}
 }
 

@@ -1291,6 +1291,11 @@ form.enq input.locked{cursor:not-allowed;opacity:.85;border-style:dashed}
 .hfsound{position:absolute;right:20px;bottom:20px;display:inline-flex;align-items:center;gap:8px;line-height:1;padding:10px 16px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(6,21,42,.72);color:#fff;font:600 14px/1 var(--body,inherit);cursor:pointer;backdrop-filter:blur(4px)}
 .hfsound:hover{background:#a97c42;border-color:#a97c42;color:#0b203d}
 .hfsound svg{width:18px;height:18px}
+.hfplay{position:absolute;right:20px;bottom:20px;display:inline-flex;align-items:center;gap:8px;line-height:1;padding:10px 18px 10px 12px;border:0;border-radius:999px;background:#a97c42;color:#0b203d;font:700 15px/1 var(--body,inherit);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.hfplay svg{width:20px;height:20px}
+@media (max-width:900px){.hfplay{right:12px;bottom:12px;padding:9px 15px 9px 10px;font-size:14px}}
+.hfplay:hover{background:#c39555}
+.hfplay[hidden],.hfsound[hidden]{display:none}
 .hfsound[aria-pressed="false"] .on,.hfsound[aria-pressed="true"] .off{display:none}
 .hero.hcopy .wrap{grid-template-columns:minmax(0,760px);min-height:0;padding:44px 0 52px}
 .hero.hcopy h1{font-size:clamp(34px,4vw,56px)}
