@@ -1,0 +1,9 @@
+# Files Cloudflare does not publish (internal: repository, workflows, build scripts, settings)
+.git
+.github
+tools
+node_modules
+wrangler.jsonc
+.assetsignore
+README.md
+CNAME

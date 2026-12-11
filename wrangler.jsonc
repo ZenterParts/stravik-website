@@ -1,0 +1,14 @@
+// Cloudflare hosting for stravikparts.com: a Worker that only serves the site's files (no server code).
+// Cloudflare builds from GitHub on every push to main (Workers Builds, deploy command: npx wrangler deploy).
+// The files left out are listed in .assetsignore. Needs the Workers Paid plan: the site has more than 20,000 files.
+{
+  "name": "stravik-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    // /part/SV.../ serves part/SV.../index.html, as on GitHub Pages
+    "html_handling": "auto-trailing-slash",
+    // the main site uses # links, so a missing file is a plain 404
+    "not_found_handling": "none"
+  }
+}
