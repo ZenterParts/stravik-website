@@ -51,8 +51,8 @@ const BRAKES={
 // steering-suspension.json parts: [Stravik no, type, (unused), (unused), position, [OE], hidden OE count, [[make, vehicle, model code, years]]]
 const SST={};SS_TYPES.forEach(t=>SST[t[0]]=t);
 const STEERING={
-  icon:"ball",title:"Steering & suspension",tab:"Steering & suspension catalogue",one:"part",many:"parts",cat:"Steering & Suspension",data:"/steering-suspension.json",
-  crumbs:crumbs("Steering & suspension","#/products/steering-suspension"),hero:"/assets/img/ss-box.webp",photo:"/assets/img/steering-suspension/photo.webp",
+  icon:"ball",title:"Chassis system",tab:"Chassis system catalogue",one:"part",many:"parts",cat:"Steering & Suspension",data:"/steering-suspension.json",
+  crumbs:crumbs("Chassis system","#/products/steering-suspension"),hero:"/assets/img/ss-box.webp",photo:"/assets/img/steering-suspension/photo.webp",
   lead:"Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts. Find the right Stravik part by Stravik or OE number, or vehicle.",
   placeholder:"Stravik or OE no., or vehicle and model code (e.g. Hilux KUN25)",
   filters:[{k:"Part type",h:"Part type",any:"All part types",order:SS_TYPES.map(t=>t[1])},

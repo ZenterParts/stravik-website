@@ -51,8 +51,8 @@ function card(r){
   const c=CARDS[r.range]||[],inStock=r.parts_in_stock>0,exp=month(r.expected);
   const meta=inStock?num(r.parts_in_stock)+(r.parts_in_stock===1?" part":" parts")+" in stock":num(r.parts)+(r.parts===1?" part":" parts")+(exp?" · Expected "+exp:"");
   return `<article class="pcat sa-card"><a class="pic photo" href="${catalogue(r.range)}" tabindex="-1" aria-hidden="true">${c[0]?`<img src="/assets/img/${c[0]}/card.webp" alt="" loading="lazy">`:""}</a>
-    <div class="body"><h3>${esc(r.range)}</h3>${c[1]?`<p>${esc(c[1])}</p>`:""}<small class="meta">${esc(meta)}</small>
-    <div class="plinks"><a class="btn gold" href="${catalogue(r.range)}">View ${esc(r.range.toLowerCase())}</a></div></div></article>`;
+    <div class="body"><h3>${esc(r.range==="Steering & Suspension"?"Chassis System":r.range)}</h3>${c[1]?`<p>${esc(c[1])}</p>`:""}<small class="meta">${esc(meta)}</small>
+    <div class="plinks"><a class="btn gold" href="${catalogue(r.range)}">View ${esc((r.range==="Steering & Suspension"?"Chassis System":r.range).toLowerCase())}</a></div></div></article>`;
 }
 
 const wait=app=>{app.innerHTML=`<div class="wrap" style="padding:60px 0" data-sa="wait"><p class="loading">Loading…</p></div>`;};

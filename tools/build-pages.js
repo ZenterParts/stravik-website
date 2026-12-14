@@ -136,7 +136,7 @@ for (const i of SS) {
   const desc = `Stravik ${lc1(ssDesc(i))} ${i.pn}.` + (i.oe.length ? ` Replaces OE ${list(i.oe, 3)}.` : "") + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Steering & Suspension", desc: ssDesc(i), link: `/part/${i.pn}/`, kind: "ss" };
   const rel = ssRelated(i);
-  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/steering-suspension", "Steering & suspension"], [`/#/steering/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(ssDesc(i)))}</p></div></div>
+  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/steering-suspension", "Chassis system"], [`/#/steering/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(ssDesc(i)))}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(T.one)}</span><div class="big">${icon(T.icon)}</div></div>
 <div class="info"><div class="type">Stravik ${esc(T.one.toLowerCase())}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
@@ -145,7 +145,7 @@ ${i.oe.length ? `<h2 class="nums-h">OE numbers</h2><div class="chips">${i.oe.map
 <div class="replace"><b>Before you order</b><span>Check the vehicle, model code and years below against the original part, or send us the OE number and we'll confirm the fit.</span></div>
 ${buyBox(item)}
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent(T.one)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this part</a><a class="btn line" href="/#/steering/${T.slug}">More ${esc(T.many.toLowerCase())}</a></div>
-<div class="boxshot"><img src="/assets/img/ss-box.webp" alt="Stravik steering and suspension box" loading="lazy" width="120" height="90"><div><b>Supplied in the Stravik box</b><span>Steering and suspension parts come in the Navy and Bronze Stravik box.</span></div></div>
+<div class="boxshot"><img src="/assets/img/ss-box.webp" alt="Stravik steering and suspension box" loading="lazy" width="120" height="90"><div><b>Supplied in the Stravik box</b><span>Chassis system parts come in the Navy and Bronze Stravik box.</span></div></div>
 </div></div>
 <section class="block paper"><div class="wrap"><h2 class="apph">Vehicles it fits<span>${nApps} ${nApps === 1 ? "application" : "applications"}, ${byMk.length} ${byMk.length === 1 ? "make" : "makes"}</span></h2>
 ${nApps ? `<div class="ftable-wrap"><table class="ctable apps"><thead><tr><th>Vehicle</th><th>Model code</th><th>Years</th></tr></thead><tbody>${byMk.map(g => `<tr class="catrow"><td colspan="3">${esc(g.m.label)}</td></tr>` + g.apps.map(a => `<tr><td>${esc(a.veh)}</td><td class="mc">${esc(a.mc)}</td><td class="yr">${esc(a.yr)}</td></tr>`).join("")).join("")}</tbody></table></div>` : `<p class="sib">Listed under ${esc(byMk.map(g => g.m.label).join(", "))}. Ask us for the exact vehicle.</p>`}
