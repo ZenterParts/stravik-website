@@ -28,7 +28,7 @@ const MENU=[
     {name:"Brake hoses",href:"/#/product/brake-hose-flexible"},
     {name:"More braking parts",href:"/#/products/braking-system",kids:BRK.types.map(t=>({name:t.name,href:`/#/products/braking-system/${slug(t.name)}`}))},
     {name:"Search the catalogue",href:"/#/brakes"}]},
-  {name:"Steering & suspension",icon:"ball",cat:"Steering & Suspension",href:"/#/products/steering-suspension",kids:
+  {name:"Chassis system",icon:"ball",cat:"Steering & Suspension",href:"/#/products/steering-suspension",kids:
     ["CA","TE","BS","SL","BJ","RE","IA","SR","DL","SM","EM","IS","OS"].map(SS_SLUG).filter(Boolean).concat([{name:"Search the catalogue",href:"/#/steering"}])},
   {name:"Shock absorbers",icon:"shock",cat:"Shock Absorbers",href:"/#/products/shock-absorbers",kids:SA_TYPES.filter(t=>!/gas spring/i.test(t[2])).map(t=>({name:t[2],href:"/#/shock-absorbers/"+slug(t[2])})).concat([{name:"Gas springs",cat:"Gas Springs",href:"/#/products/gas-springs",kids:GS_TYPES.map(t=>({name:t[2],href:"/#/gas-springs/"+t[3]})).concat([{name:"Search the catalogue",href:"/#/gas-springs"}])},{name:"Search the catalogue",href:"/#/shock-absorbers"}])},   // gas springs (their own catalogue) sit with the shock absorbers
   {name:"Filters",icon:"f_oil",cat:"Filters",href:"/filters/",kids:[["O","Oil filters"],["A","Air filters"],["H","Cabin filters"],["D","Diesel fuel filters"],["G","Petrol fuel filters"],["R","Coolant filters"],["J","Filter kits"]].map(f=>({name:f[1],href:"/filters/?fam="+f[0]})).concat([{name:"Find by vehicle",href:"/filters/#vehicles"},{name:"Search the catalogue",href:"/filters/"}])},
@@ -43,6 +43,8 @@ const MENU=[
   {name:"Transmission",icon:"kit",cat:"Clutch Kits",href:"/#/clutch-kits",kids:[{name:"Clutch kits",cat:"Clutch Kits",href:"/#/clutch-kits"}]},
   {name:"Engine cooling",icon:"pump",cat:"Water Pumps",href:"/#/water-pumps",kids:[{name:"Water pumps",href:"/#/water-pumps"}]},
   {name:"Wiper systems",icon:"wiper",cat:"Wiper Blades",href:"/#/wiper-blades",kids:[{name:"Wiper blades",href:"/#/wiper-blades"}]}];
+// menu order: these families first, the rest after them in the order above
+(function(){const first=["Filters","Electrical","Batteries"],a=first.map(n=>MENU.find(m=>m.name===n)).filter(Boolean);MENU.splice(0,MENU.length,...a,...MENU.filter(m=>!first.includes(m.name)));})();
 const CHEV='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const megaCol=(items,lvl)=>`<ul class="mcol" data-lvl="${lvl}">${items.map((it,k)=>`<li${it.kids&&it.kids.length?' class="has"':""} data-k="${k}"><a href="${it.href}">${esc(it.name)}</a>${it.kids&&it.kids.length?`<span class="chev">${CHEV}</span>`:""}</li>`).join("")}</ul>`;
 ddMenu.classList.add("mega");
