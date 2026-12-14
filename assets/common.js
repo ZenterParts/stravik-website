@@ -44,7 +44,11 @@ const MENU=[
   {name:"Engine cooling",icon:"pump",cat:"Water Pumps",href:"/#/water-pumps",kids:[{name:"Water pumps",href:"/#/water-pumps"}]},
   {name:"Wiper systems",icon:"wiper",cat:"Wiper Blades",href:"/#/wiper-blades",kids:[{name:"Wiper blades",href:"/#/wiper-blades"}]}];
 // menu order: these families first, the rest after them in the order above
-(function(){const first=["Filters","Electrical","Batteries"],a=first.map(n=>MENU.find(m=>m.name===n)).filter(Boolean);MENU.splice(0,MENU.length,...a,...MENU.filter(m=>!first.includes(m.name)));})();
+(function(){const B=MENU.find(m=>m.name==="Braking systems"),C=MENU.find(m=>m.name==="Chassis system"),S=MENU.find(m=>m.name==="Shock absorbers"),
+  flat=k=>k.map(x=>x.kids?Object.assign({},x,{kids:undefined}):x),
+  ch={name:"Chassis system",icon:"ball",href:"/#/products",kids:[Object.assign({},B,{kids:flat(B.kids)}),{name:"Steering & suspension",cat:C.cat,href:C.href,kids:C.kids},Object.assign({},S,{kids:flat(S.kids)})]},
+  first=["Filters","Electrical","Batteries"],a=first.map(n=>MENU.find(m=>m.name===n)).filter(Boolean),rest=MENU.filter(m=>!first.includes(m.name)&&m!==B&&m!==C&&m!==S);
+  MENU.splice(0,MENU.length,...a,ch,...rest);})();
 const CHEV='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const megaCol=(items,lvl)=>`<ul class="mcol" data-lvl="${lvl}">${items.map((it,k)=>`<li${it.kids&&it.kids.length?' class="has"':""} data-k="${k}"><a href="${it.href}">${esc(it.name)}</a>${it.kids&&it.kids.length?`<span class="chev">${CHEV}</span>`:""}</li>`).join("")}</ul>`;
 ddMenu.classList.add("mega");
