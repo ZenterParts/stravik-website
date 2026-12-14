@@ -334,7 +334,7 @@ for (const i of BT) {
   const url = `${SITE}/part/${i.pn}/`, mk = btMakes(i), ph = btPhoto(i), D = BAT_DWG[i.dwg];
   const rows = [["Stravik number", i.pn], ["Battery type", T.one], ["Series", i.ser], ["Voltage", "12 V"], ["Capacity", i.ah + " Ah (C20)"], ["Cold cranking amps", i.cca + " A (EN)"],
     ["Case", i.box + (BT_GRP[i.grp] ? ", " + BT_GRP[i.grp] : "")], ["Dimensions (L × W × H)", `${i.l} × ${i.w} × ${i.h} mm`], ["Terminal layout", i.lay], ["Hold-down", i.hd],
-    ["SAB number", i.sab.join(" / ")], ["Case drawing", D ? `${i.dwg} (${D[0]})` : ""], ["Origin", "Made in " + btOrigin(i.org)], ["Barcode (EAN-13)", btEan(i)]].filter(r => r[1]);
+    ["SAB number", i.sab.join(" / ")], ["Case drawing", D ? `${i.dwg} (${D[0]})` : ""], ["Origin", i.org ? "Made in " + i.org : ""], ["Barcode (EAN-13)", btEan(i)]].filter(r => r[1]);
   const alts = uniq(i.sab.flatMap(s => (btBySab.get(s) || []).filter(x => x !== i).map(x => x.pn))).map(pn => BT.find(x => x.pn === pn)).slice(0, 8);
   const segs = SEG_ORDER.map(sg => ({ sg, apps: i.apps.filter(a => a.sg === sg).sort((a, b) => b.rec - a.rec) })).filter(g => g.apps.length);
   const nApps = i.apps.filter(a => a.rec).length, nAlt = i.apps.length - nApps;
