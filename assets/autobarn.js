@@ -96,8 +96,8 @@ function store(d){
 // ---------------------------------------------------------------------------------------------------------------
 // head office dashboard
 // ---------------------------------------------------------------------------------------------------------------
-const H={data:null,sug:new Map(),dirty:new Map(),tab:"orders",period:"all",store:"",status:"",text:"",stores:"all",open:new Set(),ranges:new Set()};
-const TABS=[["orders","Orders"],["stores","Stores"],["products","Parts ordered"],["prices","Price list"],["launch","Launch dates"],["allstar","All Star"]];
+const H={data:null,sug:new Map(),dirty:new Map(),tab:"stores",period:"all",store:"",status:"",text:"",stores:"all",open:new Set(),ranges:new Set()};
+const TABS=[["stores","Stores"],["prices","Price list"],["orders","Orders"],["products","Parts ordered"],["launch","Launch dates"],["allstar","All Star"]];
 let AS=true;   // whether this network takes part in All Star (from the signed-in account)
 const tabs=()=>AS?TABS:TABS.filter(x=>x[0]!=="allstar");
 const PERIODS=[["all","All orders"],["month","This month"],["last","Last month"],["90","Last 90 days"]];
