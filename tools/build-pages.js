@@ -48,8 +48,9 @@ const SHELL = {
   toast: cut('<div class="toast"', "</div>"),
   footer: cut('<footer class="site">', "</footer>"),
 };
-// the catalogue and part pages are for approved customers (assets/gate.js): locked, and not for search engines
-const LOCKED = u => /\/(part|filter)\/|\/filters\/$|\/batteries\/catalogue\/$/.test(u);
+// the catalogue and part pages are open to everyone (no OE or cross-reference numbers in them); assets/gate.js adds the
+// note for visitors and, for approved customers and staff, the OE and cross-reference numbers (data-nums)
+const CATPAGE = u => /\/(part|filter)\/|\/filters\/$|\/batteries\/catalogue\/$/.test(u);
 function page({ url, title, desc, jsonld, body, type, scripts }) {
   return `<!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -71,7 +72,7 @@ ${SHELL.icons}
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
 ${SHELL.fonts}
 <link rel="stylesheet" href="${V["site.css"]}">
-${LOCKED(url) ? `<meta name="robots" content="noindex">\n<script src="${V["gate.js"]}" data-lock></script>\n` : ""}</head>
+${CATPAGE(url) ? `<script src="${V["gate.js"]}" data-cat></script>\n` : ""}</head>
 <body>
 ${SHELL.header}
 <main id="app" tabindex="-1">
@@ -133,7 +134,7 @@ for (const i of SS) {
   const byMk = [...new Set(i.apps.map(a => a.mk))].filter(ix => makes[ix]).map(ix => ({ m: makes[ix], apps: i.apps.filter(a => a.mk === ix && (a.veh || a.mc || a.yr)) }));
   const nApps = byMk.reduce((s, g) => s + g.apps.length, 0);
   const title = `Stravik ${i.pn} ${ssDesc(i)}${mk.length ? " | " + list(mk.slice(0, 2), 2) : ""}`;
-  const desc = `Stravik ${lc1(ssDesc(i))} ${i.pn}.` + (i.oe.length ? ` Replaces OE ${list(i.oe, 3)}.` : "") + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
+  const desc = `Stravik ${lc1(ssDesc(i))} ${i.pn}.` + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Steering & Suspension", desc: ssDesc(i), link: `/part/${i.pn}/`, kind: "ss" };
   const rel = ssRelated(i);
   const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/steering-suspension", "Chassis system"], [`/#/steering/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(ssDesc(i)))}</p></div></div>
@@ -141,7 +142,7 @@ for (const i of SS) {
 <div class="info"><div class="type">Stravik ${esc(T.one.toLowerCase())}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
 ${sibs.length ? `<p class="sib">Also available: ${sibs.map(x => `<a href="/part/${esc(x.pn)}/">${esc(x.pn)}</a> (${esc(({ L: "left", R: "right", K: "kit" })[x.pn.slice(-1)] || "no side")})`).join(", ")}</p>` : ""}
-${i.oe.length ? `<h2 class="nums-h">OE numbers</h2><div class="chips">${i.oe.map(n => `<span>${esc(n)}</span>`).join("")}</div>${i.hid ? `<p class="sib">${i.hid} more OE ${i.hid === 1 ? "number isn't" : "numbers aren't"} listed here. Send us your OE number and we'll confirm the match.</p>` : ""}` : ""}
+<div class="nums-live" data-nums="${esc(i.pn)}"></div>
 <div class="replace"><b>Before you order</b><span>Check the vehicle, model code and years below against the original part, or send us the OE number and we'll confirm the fit.</span></div>
 ${buyBox(item)}
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent(T.one)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this part</a><a class="btn line" href="/#/steering/${T.slug}">More ${esc(T.many.toLowerCase())}</a></div>
@@ -193,7 +194,7 @@ for (const i of SA) {
   const byMk = [...new Set(i.apps.map(a => a.mk))].filter(ix => samk[ix]).map(ix => ({ m: samk[ix], apps: i.apps.filter(a => a.mk === ix) }));
   const nApps = i.apps.length;
   const title = `Stravik ${i.pn} ${saDesc(i)}${mk.length ? " | " + list(mk.slice(0, 2), 2) : ""}`;
-  const desc = `Stravik ${mp(lc1(saDesc(i)))} ${i.pn}.` + (i.oe.length ? ` Replaces OE ${list(i.oe, 3)}.` : "") + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
+  const desc = `Stravik ${mp(lc1(saDesc(i)))} ${i.pn}.` + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Shock Absorbers", desc: saDesc(i), link: `/part/${i.pn}/`, kind: "sa" };
   const rel = saRelated(i);
   const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/shock-absorbers", "Shock absorbers"], [`/#/shock-absorbers/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(mp(lc1(saDesc(i))))}</p></div></div>
@@ -201,7 +202,7 @@ for (const i of SA) {
 <div class="info"><div class="type">Stravik ${esc(mp(T.one.toLowerCase()))}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
 ${pair ? `<p class="sib">Other side: <a href="/part/${esc(pair.pn)}/">${esc(pair.pn)}</a> (${esc((SA_SIDE[pair.pn.slice(-1)] || "").toLowerCase())})</p>` : ""}
-${i.oe.length ? `<h2 class="nums-h">OE numbers</h2><div class="chips">${i.oe.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
+<div class="nums-live" data-nums="${esc(i.pn)}"></div>
 <div class="replace"><b>Before you order</b><span>Check the vehicle, model code and years below against the original part, or send us the OE number and we'll confirm the fit.</span></div>
 ${buyBox(item)}
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent(T.one)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this part</a><a class="btn line" href="/#/shock-absorbers/${T.slug}">More ${esc(mp(T.many.toLowerCase()))}</a></div>
@@ -247,7 +248,7 @@ for (const i of BR) {
   const byMk = [...new Set(i.apps.map(a => a.mk))].filter(ix => brmk[ix]).map(ix => ({ m: brmk[ix], apps: i.apps.filter(a => a.mk === ix) }));
   const nApps = i.apps.length;
   const title = `Stravik ${i.pn} ${brDesc(i)}${mk.length ? " | " + list(mk.slice(0, 2), 2) : cv && vh.length ? " | " + list(vh.slice(0, 2), 2) : ""}`.slice(0, 120);
-  const desc = `Stravik ${lc1(brDesc(i))} ${i.pn}.` + (i.sz ? ` Size ${i.sz}.` : "") + (i.oe.length ? ` Replaces OE ${list(i.oe, 3)}.` : "") + (i.wva.length ? ` WVA ${list(i.wva, 3)}.` : "") + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : cv && vh.length ? ` Fits ${list(vh, 3)}.` : "");
+  const desc = `Stravik ${lc1(brDesc(i))} ${i.pn}.` + (i.sz ? ` Size ${i.sz}.` : "") + (i.wva.length ? ` WVA ${list(i.wva, 3)}.` : "") + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : cv && vh.length ? ` Fits ${list(vh, 3)}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Brakes", desc: brDesc(i), link: `/part/${i.pn}/`, kind: "br" };
   const rel = brRelated(i);
   const appRows = cv
@@ -257,7 +258,7 @@ for (const i of BR) {
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(T.one)}</span><div class="big">${icon(T.icon)}</div></div>
 <div class="info"><div class="type">Stravik ${esc(T.one.toLowerCase())}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
-${i.oe.length ? `<h2 class="nums-h">OE numbers</h2><div class="chips">${i.oe.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
+<div class="nums-live" data-nums="${esc(i.pn)}"></div>
 <div class="replace"><b>Before you order</b><span>${i.t === "DSC" ? "Check the diameter, thickness and bolt pattern against the old disc" : "Check the size against the old part"}, and the vehicle and years below, or send us the OE number and we'll confirm the fit.</span></div>
 ${buyBox(item)}
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent(T.one)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this part</a><a class="btn line" href="/#/brakes/${T.slug}">More ${esc(T.many.toLowerCase())}</a></div>
@@ -546,15 +547,14 @@ for (const i of GS) {
   const byMk = uniq(i.apps.map(a => a.mk)).map(m => ({ m, apps: i.apps.filter(a => a.mk === m) }));
   const fig = GS_SPRING({ len: i.len, stroke: i.stroke, rod: i.rod, body: i.body, scale: Math.min(1.1, 600 / ((i.len || 400) + 60)), cy: 60, pad: 24, dims: true, id: "p" + i.pn });
   const title = `Stravik ${i.pn} ${gsDesc(i)}${mk.length ? " | " + list(mk.slice(0, 2), 2) : ""}`.slice(0, 120);
-  const desc = `Stravik ${lc1(gsDesc(i))} ${i.pn}.` + (i.stroke ? ` Stroke ${i.stroke} mm.` : "") + (i.oe.length ? ` Replaces OE ${list(i.oe, 3)}.` : "") + (mk.length ? ` Fits ${list(mk, 3)}.` : "");
+  const desc = `Stravik ${lc1(gsDesc(i))} ${i.pn}.` + (i.stroke ? ` Stroke ${i.stroke} mm.` : "") + (mk.length ? ` Fits ${list(mk, 3)}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Gas Springs", desc: gsDesc(i), link: `/part/${i.pn}/`, kind: "gs" };
   const rel = gsRelated(i);
   const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/gas-springs", "Gas springs"], [`/#/gas-springs/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(gsDesc(i)))}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(T.one)}</span><div class="gsfig"><svg viewBox="0 0 ${fig.w} ${fig.h + 8}" role="img" aria-label="Gas spring ${esc(i.pn)}: length ${esc(i.len)} mm, stroke ${esc(i.stroke)} mm">${fig.svg}</svg></div></div>
 <div class="info"><div class="type">Stravik gas spring</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
-${i.oe.length ? `<h2 class="nums-h">OE numbers</h2><div class="chips">${i.oe.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
-${i.xr.length ? `<h2 class="nums-h">Cross-reference numbers</h2><div class="chips">${i.xr.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
+<div class="nums-live" data-nums="${esc(i.pn)}"></div>
 <div class="replace"><b>Before you order</b><span>Check the extended length, stroke and force against the old gas spring, and the position on the vehicle. Replace gas springs in pairs.</span></div>
 ${buyBox(item)}
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent("Gas spring")}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this part</a><a class="btn line" href="/#/gas-springs/${T.slug}">More ${esc(T.many.toLowerCase())}</a></div>
@@ -595,14 +595,14 @@ for (const i of F.items) {
   const rows = [["Stravik number", i.pn], ["Filter type", T.one], ["Description", i.d], ["Vehicle make", (i.mk || []).join(", ")], ["Models", i.mo], ["Years", i.y], ["Engine", i.e], ["Dimensions (mm)", i.s]].filter(r => r[1]);
   const veh = [(i.mk || []).join(", "), i.mo].filter(Boolean).join(" ");
   const title = `Stravik ${i.pn} ${T.one}${veh ? " | " + veh : ""}`.slice(0, 110);
-  const desc = `Stravik ${lc1(fdesc(i))} ${i.pn}.` + ((i.n || []).length ? ` OE and cross-references ${list(i.n, 3)}.` : "") + (veh ? ` Fits ${veh}${i.y ? " " + i.y : ""}.` : "");
+  const desc = `Stravik ${lc1(fdesc(i))} ${i.pn}.` + (veh ? ` Fits ${veh}${i.y ? " " + i.y : ""}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Filters", desc: fdesc(i), link: `/filter/${i.pn}/`, kind: "filter" };
   const rel = fRelated(i);
   const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/filters/", "Filtration"], [`/filters/?fam=${FFAM(i)}`, T.name], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(fdesc(i)))}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(T.one)}</span><div class="big">${icon(FICON[i.t])}</div></div>
 <div class="info"><div class="type">Stravik ${esc(T.one.toLowerCase())}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
-${(i.n || []).length ? `<h2 class="nums-h">OE and cross-reference numbers</h2><div class="chips">${i.n.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
+<div class="nums-live" data-nums="${esc(i.pn)}"></div>
 <div class="replace"><b>Before you order</b><span>Match the OE number on the old filter or in the service book. Send us the vehicle details if you're not sure.</span></div>
 ${buyBox(item)}
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent(T.name)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this filter</a><a class="btn line" href="/filters/?fam=${FFAM(i)}">More ${esc(T.name.toLowerCase())}</a></div>
@@ -652,14 +652,13 @@ const stdCounts = [];
       const head = rich ? `<th>Model</th><th>Version</th><th>Engine</th>${kw ? "<th>kW</th>" : ""}<th>Years</th>` : `<th>Model and engine</th><th>Years</th>`;
       const mks = uniq(i.apps.map(a => a.mk)), vh = uniq(ex.map(a => a.mo));
       const title = `Stravik ${i.pn} ${name}${mks.length ? " | " + list(mks.slice(0, 2), 2) : ""}`.slice(0, 120);
-      const desc = `Stravik ${lt(name)} ${i.pn}.` + (sl(i) ? ` ${sl(i).charAt(0).toUpperCase() + sl(i).slice(1)}.` : "") + (i.oe.length ? ` Replaces OE ${list(i.oe, 3)}.` : "") + (mks.length ? ` Fits ${list(mks, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
+      const desc = `Stravik ${lt(name)} ${i.pn}.` + (sl(i) ? ` ${sl(i).charAt(0).toUpperCase() + sl(i).slice(1)}.` : "") + (mks.length ? ` Fits ${list(mks, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
       const rel = related(i);
       const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], [`/#/${id}`, c.title], ["", i.pn]])}<h1>${esc(i.pn)}${i.k ? STD.condTags(i) : ""}</h1><p>Stravik ${esc(lt(name))}${i.k ? " · " + (i.k === "NR" ? "new and remanufactured" : i.k === "R" ? "remanufactured" : "new") : ""}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(c.title)}</span>${i.ph ? `<img class="bphoto stdph" src="${esc(i.ph)}" alt="${esc(name)}">` : `<div class="big">${icon(c.icon)}</div>`}</div>
 <div class="info"><div class="type">Stravik ${esc(lt(name))}</div>
 <dl class="specs">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
-${i.oe.length ? `<h2 class="nums-h">OE numbers</h2><div class="chips">${i.oe.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
-${i.xr.length ? `<h2 class="nums-h">Cross-reference numbers</h2><div class="chips">${i.xr.map(n => `<span>${esc(n)}</span>`).join("")}</div>` : ""}
+<div class="nums-live" data-nums="${esc(i.pn)}"></div>
 <div class="replace"><b>Before you order</b><span>${c.vehicles === false ? "Check the specification against the old part, or send us the OE number and we'll confirm the match." : "Check the vehicle, engine and years below against the original part, or send us the OE number and we'll confirm the fit."}</span></div>
 ${buyBox(i.k === "NR" ? cs.map(k => [k === "R" ? "reman" : "new", STD.cartItem(i, c, k)]) : STD.cartItem(i, c))}
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent(c.one)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this part</a><a class="btn line" href="/#/${id}">More ${esc(c.many)}</a></div>
@@ -701,6 +700,6 @@ for (const i of F.items) for (const old of i.o || []) {
 // ================= sitemap and robots =================
 // locked pages are left out; the range landing pages (/range/<range>/) are added
 const RANGE_PAGES = fs.existsSync(path.join(ROOT, "range")) ? fs.readdirSync(path.join(ROOT, "range")).filter(d => fs.existsSync(path.join(ROOT, "range", d, "index.html"))).map(d => `${SITE}/range/${d}/`) : [];
-fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc></url>\n${urls.filter(u => !LOCKED(u)).concat(RANGE_PAGES).map(u => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
+fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc></url>\n${urls.concat(RANGE_PAGES).map(u => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built ${SS.length} steering & suspension pages, ${SA.length} shock absorber pages, ${BR.length} brake pages, ${BT.length} battery pages, ${GS.length} gas spring pages, ${F.items.length} filter pages and pages for ${stdCounts.join(", ")} (${urls.length + 1} URLs in sitemap.xml), ${forwards} forwards from old part numbers.`);

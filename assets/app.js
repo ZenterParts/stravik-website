@@ -3,6 +3,8 @@ const EMAIL="info@zenterparts.com";
 // Web3Forms access key. Requests go to the inbox this key was created with.
 // To deliver to info@zenterparts.com, create a key at web3forms.com with that address and paste it here.
 const W3F_KEY="625d53c9-b1e1-4e32-bccb-050ddf714eac";
+// catalogue data: the public file, or for approved customers and staff the full catalogue with OE and cross-reference numbers (assets/gate.js)
+const catJson=u=>window.StravikData?StravikData.load(u):fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();});
 const slug=s=>s.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // flatten
@@ -678,7 +680,7 @@ let FDP=null;
 const fclean=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function loadFilters(){return viewed(loadFilters0);}
 function loadFilters0(){
-  return FDP||(FDP=fetch("/filters.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();}).then(d=>{
+  return FDP||(FDP=catJson("/filters.json").then(d=>{
     d.T={};d.types.forEach(t=>d.T[t[0]]={code:t[0],slug:t[1],name:t[2],one:t[3]});
     d.items.forEach(i=>{i.keys=[fclean(i.pn)].concat((i.n||[]).map(fclean));i.text=[(i.mk||[]).join(" "),i.mo||"",i.e||"",i.d||"",d.T[i.t].one].join(" ").toLowerCase();});
     d.makes=[...new Set(d.items.flatMap(i=>i.mk||[]))].sort((a,b)=>a.localeCompare(b));
@@ -873,7 +875,7 @@ const SS_GROUPS=["Suspension","Steering","Mountings"];
 let SSP=null;
 function loadSS(){return viewed(loadSS0);}
 function loadSS0(){
-  return SSP||(SSP=fetch("/steering-suspension.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();}).then(raw=>{
+  return SSP||(SSP=catJson("/steering-suspension.json").then(raw=>{
     const d={at:raw.at,makes:raw.makes.map(m=>({name:m[0],region:m[1],label:MKL[m[0]]||m[0]}))};
     d.items=raw.parts.map(p=>{
       const it={pn:p[0],t:p[1],pos:p[4]||"",oe:p[5]||[],hid:p[6]||0,apps:(p[7]||[]).map(a=>({mk:a[0],veh:a[1]||"",mc:a[2]||"",yr:a[3]||""}))};
@@ -1014,7 +1016,7 @@ const saMkLabel=m=>MKL[m]||String(m).toLowerCase().replace(/(^|[\s/-])[a-z]/g,c=
 let SAP=null;
 function loadSA(){return viewed(loadSA0);}
 function loadSA0(){
-  return SAP||(SAP=fetch("/shock-absorbers.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();}).then(raw=>{
+  return SAP||(SAP=catJson("/shock-absorbers.json").then(raw=>{
     const d={at:raw.at,makes:raw.makes.map(m=>({name:m,label:saMkLabel(m)}))};
     d.items=raw.parts.map((p,ord)=>{
       const it={pn:p[0],t:p[1],d:p[2]||"",pos:p[3]||"",fp:p[4]||"",ty:p[5]||"",sy:p[6]||"",um:p[7]||"",lm:p[8]||"",inc:p[9]||"",x:p[11]||"",nw:!!p[12],oe:p[13]||[],ord,
@@ -1177,7 +1179,7 @@ const BR_NOTVEH=new Set(BR_BRANDS.concat(["COMMERCIAL VEHICLES","IMPORT"]));
 let BRP=null;
 function loadBR(){return viewed(loadBR0);}
 function loadBR0(){
-  return BRP||(BRP=fetch("/brakes.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();}).then(raw=>{
+  return BRP||(BRP=catJson("/brakes.json").then(raw=>{
     const d={at:raw.at,makes:raw.makes.map(m=>({name:m,label:brMkLabel(m),brand:BR_BRANDS.includes(m),cv:m==="COMMERCIAL VEHICLES",veh:!BR_NOTVEH.has(m)}))};
     d.items=raw.parts.map((p,ord)=>{
       const it={pn:p[0],t:p[1],pos:p[2]||"",sz:p[3]||"",dt:p[4]||"",oe:p[6]||[],wva:p[7]||[],ord,
@@ -1530,7 +1532,7 @@ const GSI={};GS_TYPES.forEach(t=>GSI[t[0]]={code:t[0],one:t[1],many:t[2],slug:t[
 let GSP=null;
 function loadGS(){return viewed(loadGS0);}
 function loadGS0(){
-  return GSP||(GSP=fetch("/gas-springs.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();}).then(raw=>{
+  return GSP||(GSP=catJson("/gas-springs.json").then(raw=>{
     const d={at:raw.at,makes:raw.makes.map(m=>({name:m,label:m}))};
     d.items=raw.parts.map((p,ord)=>{
       const it={pn:p[0],t:p[1],len:p[2],stroke:p[3],force:p[4],rod:p[5]||"",body:p[6]||"",pos:p[7]||"",oe:p[8]||[],xr:p[9]||[],ord,
@@ -1713,9 +1715,20 @@ function batRedirect(typeSlug,params){const p=new URLSearchParams();const T=type
   ["q","series","dwg"].forEach(k=>{if(params.get(k))p.set(k,params.get(k));});
   if(params.get("make")){p.set("tab","vehicles");p.set("make",params.get("make"));if(params.get("model"))p.set("model",params.get("model"));}
   location.replace("/batteries/catalogue/"+(p.toString()?"?"+p:""));}
-// approved customers only (assets/gate.js): the catalogues, part search, price requests and the cart
-const LOCKED=["find","request","cart","steering","shock-absorbers","brakes","gas-springs"];
-const lockedRoute=p=>LOCKED.includes(p)||!!(p&&window.StdCat&&StdCat.has(p));
+// approved customers only (assets/gate.js): price requests and the cart. The catalogues and part search are open to
+// everyone; OE and cross-reference numbers are only in the data approved customers get (StravikData), and the other
+// visitors see a note on the catalogue pages (StravikGate.note).
+const LOCKED=["request","cart"];
+const lockedRoute=p=>LOCKED.includes(p);
+const CATROUTES=["find","steering","shock-absorbers","brakes","gas-springs"];
+const catRoute=p=>CATROUTES.includes(p)||!!(p&&window.StdCat&&StdCat.has(p));
+function catNote(){const G=window.StravikGate;if(!G||!G.note)return;
+  const old=app.querySelector(":scope>[data-gate-note]");if(old)old.remove();
+  const raw=location.hash.replace(/^#/,"")||"/",p=raw.split("?")[0].split("/").filter(Boolean)[0];
+  if(!catRoute(p))return;
+  const st=G.state();if(st==="ok")return;
+  if(st==="wait"){G.check().then(catNote);return;}
+  app.insertAdjacentHTML("afterbegin",G.note(st));}
 function route(){
   const raw=location.hash.replace(/^#/,"")||"/";
   const [path,qs]=raw.split("?");const params=new URLSearchParams(qs||"");
@@ -1761,6 +1774,7 @@ function route(){
   document.querySelectorAll("nav.main a").forEach(a=>{if(a.dataset.nav===key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   const inProducts=key==="stdcat"||key==="products"||key==="filters"||key==="steering"||key==="shocks"||key==="brakes"||key==="batteries"||key==="gassprings";if(inProducts)ddBtn.setAttribute("aria-current","page");else ddBtn.removeAttribute("aria-current");
   document.body.classList.toggle("sc-wide",key==="stdcat");
+  catNote();
   ddSet(false);cartPaint();
   nav.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");
   if(!(parts[0]==="products"&&parts[2]))window.scrollTo(0,0);
@@ -1769,7 +1783,7 @@ function route(){
 }
 addEventListener("hashchange",route);route();
 // signed in or out while the "register to see our catalogues" panel is showing: draw the page again
-document.addEventListener("stravik-prices",()=>{if(app.querySelector("[data-gate]"))route();});
+document.addEventListener("stravik-prices",()=>{if(app.querySelector("[data-gate]"))route();else catNote();});
 // the price list changed while a page was waiting for it (e.g. the customer signed in in another tab): draw it now
 document.addEventListener("stravik-ranges",()=>{if(app.querySelector("[data-rwait]")&&!dpending()&&!(pfilt()&&!rcReady()))route();});
 })();
