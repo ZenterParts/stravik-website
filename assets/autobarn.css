@@ -21,6 +21,8 @@
 .ab-stat b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(24px,2.7vw,36px);line-height:1.05;color:#d3a864;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ab-stat span{display:block;margin-top:6px;font-size:14.5px;color:#d6dbe6}
 .ab-stat b,.ab-stat span{text-shadow:0 1px 3px rgba(5,14,30,.85),0 0 12px rgba(5,14,30,.7)}
+/* price list: alternate rows shaded, as in the Excel lists */
+.ab-table.prices tbody tr:nth-child(even){background:color-mix(in srgb,var(--paper) 80%,var(--card))}
 
 .ab-dash{padding:28px 0 80px}
 .ab-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}

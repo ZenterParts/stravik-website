@@ -111,13 +111,32 @@ function specCells(i){
     esc(m.Layout||"")];
 }
 const specTds=i=>specCells(i).map((h,k)=>'<td class="sl-sp '+SPEC_COLS[k][1]+'" data-l="'+SPEC_COLS[k][0]+'">'+h+"</td>").join("");
+// technical details as columns for the other ranges: [heading, value from the details]; the rest stays in "More info"
+const one=(m,...ks)=>{for(const k of ks)if(m[k])return m[k];return "";};
+const RCOLS={
+  "Bulbs":[["Bulb",m=>m["Bulb"]],["Type",m=>m["Bulb type"]],["Range",m=>m["Range"]],["Voltage",m=>m["Voltage"]],["Wattage",m=>m["Wattage"]],["Base",m=>m["Base"]],["ECE approval",m=>m["ECE approval"]]],
+  "Filters":[["Filter type",m=>m["Filter type"]],["Height",m=>m["Height"]],["Outer Ø",m=>one(m,"Outer diameter","Ø")],["Inner Ø",m=>one(m,"Inside diameter","Inner Diameter 1")],["L × W",m=>m.Length&&m.Width?String(m.Length).replace(/\s*mm$/,"")+" × "+m.Width:""],["Thread",m=>one(m,"Thread","Thread Size 1")]],
+  "Gas Springs":[["Extended length",m=>m["Extended length"]],["Stroke",m=>m["Stroke"]],["Force",m=>m["Force"]],["Rod Ø",m=>m["Rod Ø"]],["Body Ø",m=>m["Body Ø"]],["Position",m=>m["Position"]]],
+  "Ignition Coils":[["Connector",m=>m["Connector"]],["Ignition module",m=>m["Ignition module"]]],
+  "Spark Plugs":[["Plug type",m=>m["Plug type"]],["Electrode gap",m=>m["Electrode gap"]]],
+  "Water Pumps":[["Drive",m=>m["Drive"]],["Impeller",m=>m["Impeller"]],["Impeller Ø",m=>m["Impeller Ø"]],["Blades",m=>m["Blades"]],["Housing",m=>m["Housing material"]],["Pulley",m=>m["Pulley fitted"]==="Yes"&&m["Pulley Ø"]?"Yes, "+m["Pulley Ø"]:m["Pulley fitted"]]],
+  "Wiper Blades":[["Blade type",m=>m["Blade type"]],["Range",m=>m["Range / tier"]],["Size",m=>m["Size"]],["Length",m=>m["Length"]]]};
+const hasCols=rg=>rg==="Batteries"||!!RCOLS[rg];
+const colHeads=rg=>rg==="Batteries"?SPEC_COLS:RCOLS[rg].map(c=>[c[0],""]);
+function rangeCells(rg,i){
+  if(rg==="Batteries")return specCells(i);
+  const cs=RCOLS[rg];if(!i||!i[0])return cs.map(()=>"");
+  // a number keeps its unit on the same line (173 mm, 12 V), and so does a size (290 × 150 mm)
+  const m=kv(i[0]);return cs.map(c=>esc(String(c[1](m)||"").replace(/(\d) (?=[A-Za-zØ°"%])/g,"$1 ").replace(/ × /g," × ")));
+}
+const rangeTds=(rg,i)=>{const h=colHeads(rg);return rangeCells(rg,i).map((x,k)=>'<td class="sl-sp '+h[k][1]+'" data-l="'+h[k][0]+'">'+x+"</td>").join("");};
 const cut=(t,n)=>t.length>n?t.slice(0,n-1).replace(/[\s,;]+$/,"")+"…":t;
 // info: [technical details, [OE numbers], [cross-references], [vehicles], number of vehicles]
-function infoHtml(i,pn,bat){
+function infoHtml(i,pn,bat,cols){
   // bat: Batteries range, where the technical details are columns and the SABS number has its own column
   if(!i)return "";
   const oe=(i[1]||[]).join(", "),xr=sabs((i[2]||[]).join(", ")),dw=/(^|; )Drawing: /.test(i[0]||""),what=(i[4]?"vehicle applications, technical details":"technical details")+(dw?" and drawing":"");
-  return (!bat&&i[0]?`<span class="sl-t">${esc(i[0])}</span>`:"")+(oe?`<span class="sl-t"><b>OE</b> ${esc(cut(oe,170))}</span>`:"")+(!bat&&xr?`<span class="sl-t"><b>Replaces</b> ${esc(xr)}</span>`:"")+
+  return (!bat&&!cols&&i[0]?`<span class="sl-t">${esc(i[0])}</span>`:"")+(oe?`<span class="sl-t"><b>OE</b> ${esc(cut(oe,170))}</span>`:"")+(!bat&&xr?`<span class="sl-t"><b>Replaces</b> ${esc(xr)}</span>`:"")+
     '<button type="button" class="sl-det" data-det="'+esc(pn)+'" title="'+what.charAt(0).toUpperCase()+what.slice(1)+'" aria-label="More info on '+esc(pn)+": "+what+'">More info ›</button>';
 }
 const infoText=i=>!i?"":[i[0]||"",(i[1]||[]).join(" "),sabs((i[2]||[]).join(" ")),(i[3]||[]).join(" ")].join(" ");
@@ -153,11 +172,11 @@ function drawList(app,data){
   const hit=r=>{const t=q();return !t||(r.pn+" "+r.sab+" "+r.cc+" "+r.desc+" "+infoText(L.info&&L.info[r.pn])).toLowerCase().indexOf(t)>=0;};
 
   function row(r,cart){
-    const bat=r.range==="Batteries",n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order?(r.exp?"Coming soon, "+esc(month(r.exp)):"Coming soon"):"Not in stock yet"}</span>`;
+    const bat=r.range==="Batteries",cols=hasCols(r.range),n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order?(r.exp?"Coming soon, "+esc(month(r.exp)):"Coming soon"):"Not in stock yet"}</span>`;
     return `<tr class="sl-row${n?" on":""}" data-pn="${esc(r.pn)}">
       <td class="sl-pn"><a href="${esc(cartItem(r).link)}" data-det="${esc(r.pn)}">${esc(r.pn)}</a></td>
       ${bat?`<td class="sl-n sl-sab" data-l="SABS no.">${esc(r.sab)}${r.cc?`<span class="sl-cc">${esc(r.cc)}</span>`:""}</td>`:""}
-      <td class="sl-desc"><span class="sl-d">${esc(r.desc)}</span><div class="sl-info" data-info="${esc(r.pn)}"${bat?" data-bat":""}>${infoHtml(L.info&&L.info[r.pn],r.pn,bat)}</div></td>${bat?specTds(L.info&&L.info[r.pn]):""}
+      <td class="sl-desc"><span class="sl-d">${esc(r.desc)}</span><div class="sl-info" data-info="${esc(r.pn)}"${bat?" data-bat":""}${cols?` data-cols="${esc(r.range)}"`:""}>${infoHtml(L.info&&L.info[r.pn],r.pn,bat,cols)}</div></td>${cols?rangeTds(r.range,L.info&&L.info[r.pn]):""}
       <td class="sl-n" data-l="Available">${where}</td>
       <td class="sl-n" data-l="Price excl. VAT"><b>${esc(money(r.price))}</b></td>
       <td class="sl-n" data-l="VAT ${vatPct}%">${esc(money(r.vat))}</td>
@@ -171,7 +190,7 @@ function drawList(app,data){
       shown+=list.length;
       const open=t?true:L.open.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],stocked=list.some(r=>r.avail>0),ordered=list.some(r=>r.order>0),inc=list.filter(r=>cart.has(r.pn)).length;
       return `<details class="sl-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span><span>${stocked?"In stock":ordered?(exp?"Coming soon, "+esc(month(exp)):"Coming soon"):"Not in stock yet"}</span><span class="sl-inc" data-inc${inc?"":" hidden"}>${inc} in your cart</span></summary>
-        ${open?`<div class="sl-scroll"><table class="sl-table${rg==="Batteries"?" sl-bat":""}"><thead><tr><th>Part</th>${rg==="Batteries"?`<th class="sl-n">SABS no.<span class="sl-th2">Customer code</span></th>`:""}<th>Description</th>${rg==="Batteries"?SPEC_COLS.map(c=>`<th${c[1]?` class="${c[1]}"`:""}>${c[0]}</th>`).join(""):""}<th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
+        ${open?`<div class="sl-scroll"><table class="sl-table${hasCols(rg)?" sl-bat":""}"><thead><tr><th>Part</th>${rg==="Batteries"?`<th class="sl-n">SABS no.<span class="sl-th2">Customer code</span></th>`:""}<th>Description</th>${hasCols(rg)?colHeads(rg).map(c=>`<th${c[1]?` class="${c[1]}"`:""}>${c[0]}</th>`).join(""):""}<th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
     }).join("")||`<div class="sl-empty"><h3>No part matches “${esc(L.text.trim())}”</h3><p>Check the number, or search for less of it. The list holds the ${num(rows.length)} parts of your South Africa range.</p></div>`;
     root.querySelector("#slall").textContent=names.every(n=>L.open.has(n))?"Close all ranges":"Open all ranges";
     root.querySelector("#slall").hidden=!!t;
@@ -293,7 +312,7 @@ function drawList(app,data){
   let tm=0;root.querySelector("#slq").oninput=e=>{L.text=e.target.value;keep();clearTimeout(tm);tm=setTimeout(paint,200);};
   paint();
   // the technical details arrive after the list is on screen: fill them in, and search again if someone is searching
-  if(!L.info)loadInfo().then(i=>{if(!i||!root.isConnected)return;if(q())paint();else box.querySelectorAll("[data-info]").forEach(el=>{const bat=el.hasAttribute("data-bat");el.innerHTML=infoHtml(i[el.dataset.info],el.dataset.info,bat);const tr=el.closest("tr");if(bat&&tr){const c=specCells(i[el.dataset.info]);tr.querySelectorAll("td.sl-sp").forEach((td,k)=>{td.innerHTML=c[k];});}});});
+  if(!L.info)loadInfo().then(i=>{if(!i||!root.isConnected)return;if(q())paint();else box.querySelectorAll("[data-info]").forEach(el=>{const bat=el.hasAttribute("data-bat"),rg=el.dataset.cols;el.innerHTML=infoHtml(i[el.dataset.info],el.dataset.info,bat,!!rg);const tr=el.closest("tr");if(rg&&tr){const c=rangeCells(rg,i[el.dataset.info]);tr.querySelectorAll("td.sl-sp").forEach((td,k)=>{td.innerHTML=c[k];});}});});
 }
 
 // Called by the router for the home route. Returns true when this page has taken the route (the South Africa page or
