@@ -24,7 +24,7 @@
 <!-- fonts --><link rel="preload" href="/assets/fonts/InstrumentSans-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/SairaSemiCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css"><!-- /fonts -->
-<link rel="stylesheet" href="/assets/site.css?v=625fc57e9d">
+<link rel="stylesheet" href="/assets/site.css?v=b0cdcad36b">
 <link rel="stylesheet" href="/assets/range.css?v=d3e6edab0c">
 </head>
 <body>
@@ -47,7 +47,7 @@
     </nav>
   </div>
 </header>
-<main id="app" tabindex="-1" class="rl">
+<main id="app" tabindex="-1" class="rl" data-data="/bulbs.json">
 <section class="rl-hero" aria-label="Stravik bulbs">
   <div class="rl-hero-grid">
     <div class="rl-hero-copy"><div class="rl-hero-text">
@@ -55,7 +55,7 @@
       <div class="rl-eyebrow">Lighting</div>
       <h1>Stravik bulbs</h1>
       <p>Halogen, miniature, LED and HID xenon bulbs, each with its bulb type, base, voltage and wattage.</p>
-      <div class="rl-stats"><div><b>388</b><span>Part numbers</span></div></div>
+      <div class="rl-stats"><div data-k="parts"><b>388</b><span>Part numbers</span></div></div>
       <div class="rl-hero-cta"><a class="rl-btn gold" href="/#/bulbs" data-rl-open data-cat="/#/bulbs">Find your bulb</a><a class="rl-btn ghost" href="#about">About the range</a></div>
     </div></div>
     <div class="rl-hero-media"><img src="/assets/img/bulbs/photo.webp" alt="Stravik bulbs" fetchpriority="high"></div>
@@ -68,8 +68,8 @@
   <h2 class="rl-sec" id="about-h">What's in the range</h2>
   <div class="rl-intro solo"><div><p class="rl-lead">Halogen, miniature, LED and HID xenon bulbs, each with its bulb type, base, voltage and wattage.</p></div></div>
   
-  <h3 class="rl-sub">The range</h3><div class="rl-tablebox"><table class="rl-table"><thead><tr><th>Type</th><th>Part numbers</th></tr></thead><tbody><tr><td>Halogen bulbs</td><td>221</td></tr><tr><td>Miniature bulbs</td><td>89</td></tr><tr><td>LED bulbs</td><td>44</td></tr><tr><td>HID bulbs</td><td>34</td></tr></tbody></table></div>
-  <div class="rl-cover"><div><b>388</b><span>Part numbers</span></div><div><b>4</b><span>Types</span></div></div>
+  <h3 class="rl-sub">The range</h3><div class="rl-tablebox"><table class="rl-table"><thead><tr><th>Type</th><th>Part numbers</th></tr></thead><tbody><tr data-t="BHL"><td>Halogen bulbs</td><td>221</td></tr><tr data-t="BMI"><td>Miniature bulbs</td><td>89</td></tr><tr data-t="BLE"><td>LED bulbs</td><td>44</td></tr><tr data-t="BHI"><td>HID bulbs</td><td>34</td></tr></tbody></table></div>
+  <div class="rl-cover"><div data-k="parts"><b>388</b><span>Part numbers</span></div><div data-k="types"><b>4</b><span>Types</span></div></div>
   
   <div class="rl-cat" id="catalogue">
     <div><h3>The Stravik bulb catalogue</h3><p>Search by Stravik number. Every bulb is listed with its details.</p></div>
@@ -94,7 +94,8 @@
 </footer>
 <script src="/assets/catalog.js?v=e559b2f9fc"></script>
 <script src="/assets/common.js?v=91a0d3f098"></script>
-<script src="/assets/dealer.js?v=c8710d5b13"></script>
+<script src="/assets/dealer.js?v=0c530fe6d1"></script>
 <script src="/assets/gate.js?v=940c634e7f"></script>
+<script src="/assets/range-live.js?v=240ecfb41e"></script>
 </body>
 </html>

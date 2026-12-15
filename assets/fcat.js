@@ -119,10 +119,10 @@ const $=id=>root.getElementById(id);
 function setHash(h){try{if(location.hash!==h) history.replaceState(null,'',h);}catch(_){}}
 
 function renderFams(){
-  $('fams').innerHTML=FAM.map(f=>{const n=P.filter(p=>f.codes.includes(p.code)).length;
+  $('fams').innerHTML=FAM.filter(f=>P.some(p=>f.codes.includes(p.code))).map(f=>{const n=P.filter(p=>f.codes.includes(p.code)).length;
     return `<button class="fam" style="--fc:var(${f.c})" data-f="${f.k}" aria-pressed="${fam===f.k}"><span class="t">${f.t}</span><span class="s">${f.s}</span><span class="n">${f.codes.join(' · ')} — ${n} part${n===1?"":"s"}</span></button>`}).join('');
   const f=FAM.find(x=>x.k===fam);
-  $('codes').innerHTML=f?f.codes.map(c=>`<button class="chip" style="--fc:var(${f.c})" data-c="${c}" aria-pressed="${code===c}"><code>${c}</code>${CODE[c][1]}</button>`).join(''):'';
+  $('codes').innerHTML=f?f.codes.filter(c=>P.some(p=>p.code===c)).map(c=>`<button class="chip" style="--fc:var(${f.c})" data-c="${c}" aria-pressed="${code===c}"><code>${c}</code>${CODE[c][1]}</button>`).join(''):'';
   $('codes').hidden=!f;
 }
 function match(p){

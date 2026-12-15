@@ -24,7 +24,7 @@
 <!-- fonts --><link rel="preload" href="/assets/fonts/InstrumentSans-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/SairaSemiCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css"><!-- /fonts -->
-<link rel="stylesheet" href="/assets/site.css?v=625fc57e9d">
+<link rel="stylesheet" href="/assets/site.css?v=b0cdcad36b">
 <link rel="stylesheet" href="/assets/range.css?v=d3e6edab0c">
 </head>
 <body>
@@ -47,7 +47,7 @@
     </nav>
   </div>
 </header>
-<main id="app" tabindex="-1" class="rl">
+<main id="app" tabindex="-1" class="rl" data-data="/wiper-blades.json">
 <section class="rl-hero" aria-label="Stravik wiper blades">
   <div class="rl-hero-grid">
     <div class="rl-hero-copy"><div class="rl-hero-text">
@@ -55,7 +55,7 @@
       <div class="rl-eyebrow">Wiper systems</div>
       <h1>Stravik wiper blades</h1>
       <p>Conventional, flat, hybrid, rear and truck and bus wiper blades from 10&quot; to 40&quot;, with their OE and Bosch, Denso and Valeo numbers.</p>
-      <div class="rl-stats"><div><b>141</b><span>Part numbers</span></div><div><b>61</b><span>Vehicle makes</span></div><div><b>1,495</b><span>OE and cross-reference numbers</span></div></div>
+      <div class="rl-stats"><div data-k="parts"><b>141</b><span>Part numbers</span></div><div data-k="makes"><b>61</b><span>Vehicle makes</span></div></div>
       <div class="rl-hero-cta"><a class="rl-btn gold" href="/#/wiper-blades" data-rl-open data-cat="/#/wiper-blades">Find your wiper blade</a><a class="rl-btn ghost" href="#about">About the range</a></div>
     </div></div>
     <div class="rl-hero-media"><img src="/assets/img/wiper-blades/photo.webp" alt="Stravik wiper blades" fetchpriority="high"></div>
@@ -68,11 +68,11 @@
   <h2 class="rl-sec" id="about-h">What's in the range</h2>
   <div class="rl-intro solo"><div><p class="rl-lead">Conventional, flat, hybrid, rear and truck and bus wiper blades from 10&quot; to 40&quot;, with their OE and Bosch, Denso and Valeo numbers.</p></div></div>
   
-  <h3 class="rl-sub">The range</h3><div class="rl-tablebox"><table class="rl-table"><thead><tr><th>Type</th><th>Part numbers</th></tr></thead><tbody><tr><td>Flat wiper blades</td><td>55</td></tr><tr><td>Hybrid wiper blades</td><td>40</td></tr><tr><td>Conventional wiper blades</td><td>33</td></tr><tr><td>Rear wiper blades</td><td>7</td></tr><tr><td>Truck and bus wiper blades</td><td>6</td></tr></tbody></table></div>
-  <div class="rl-cover"><div><b>141</b><span>Part numbers</span></div><div><b>5</b><span>Types</span></div><div><b>61</b><span>Vehicle makes</span></div><div><b>8,393</b><span>Vehicle applications</span></div><p>Main makes: Hyundai, Mazda, Kia, Toyota, Honda, Nissan, Suzuki, Volkswagen, Fiat and Mercedes-Benz.</p></div>
+  <h3 class="rl-sub">The range</h3><div class="rl-tablebox"><table class="rl-table"><thead><tr><th>Type</th><th>Part numbers</th></tr></thead><tbody><tr data-t="WBF"><td>Flat wiper blades</td><td>55</td></tr><tr data-t="WBH"><td>Hybrid wiper blades</td><td>40</td></tr><tr data-t="WBC"><td>Conventional wiper blades</td><td>33</td></tr><tr data-t="WBR"><td>Rear wiper blades</td><td>7</td></tr><tr data-t="WBT"><td>Truck and bus wiper blades</td><td>6</td></tr></tbody></table></div>
+  <div class="rl-cover"><div data-k="parts"><b>141</b><span>Part numbers</span></div><div data-k="types"><b>5</b><span>Types</span></div><div data-k="makes"><b>61</b><span>Vehicle makes</span></div><div data-k="apps"><b>8,393</b><span>Vehicle applications</span></div><p>Main makes: Hyundai, Mazda, Kia, Toyota, Honda, Nissan, Suzuki, Volkswagen, Fiat and Mercedes-Benz.</p></div>
   
   <div class="rl-cat" id="catalogue">
-    <div><h3>The Stravik wiper blade catalogue</h3><p>Search by Stravik, OE or cross-reference number, or by vehicle. Every wiper blade is listed with its details and reference numbers.</p></div>
+    <div><h3>The Stravik wiper blade catalogue</h3><p>Search by Stravik number, or by vehicle. Every wiper blade is listed with its details.</p></div>
     <div class="rl-cat-actions"><a class="rl-btn" href="/#/wiper-blades" data-rl-open data-cat="/#/wiper-blades">Find your wiper blade</a></div>
     <div class="rl-gate" id="rl-gate"><div><b>Register with us for OE numbers and prices</b><span id="rl-gate-t">Create a customer account to see OE and cross-reference numbers in the catalogue, see your prices and order online.</span></div><a class="rl-btn line" href="/#/dealer?m=new">Register or sign in</a></div>
   </div>
@@ -94,7 +94,8 @@
 </footer>
 <script src="/assets/catalog.js?v=e559b2f9fc"></script>
 <script src="/assets/common.js?v=91a0d3f098"></script>
-<script src="/assets/dealer.js?v=c8710d5b13"></script>
+<script src="/assets/dealer.js?v=0c530fe6d1"></script>
 <script src="/assets/gate.js?v=940c634e7f"></script>
+<script src="/assets/range-live.js?v=240ecfb41e"></script>
 </body>
 </html>

@@ -19,7 +19,8 @@ const num = n => Number(n).toLocaleString("en-GB");
 
 // =====================================================================================================================
 // CONTENT. Text is written as plain text (it is escaped); figures in stats and cover may use {parts}, {makes}, {apps},
-// {refs} and {types}, filled from the catalogue data.
+// {refs} and {types}, filled from the catalogue data. A third item names what a fixed figure counts (parts, makes, apps,
+// refs, types, or t:<type code>), so assets/range-live.js can show a signed-in customer the figure for their own parts.
 // =====================================================================================================================
 const CONTENT = {
   "filters": {
@@ -28,7 +29,7 @@ const CONTENT = {
     title: "Stravik filters: oil, air, cabin, fuel and coolant filters",
     intro: "Oil, air, cabin, fuel and coolant filters for passenger cars, bakkies, trucks and equipment, each referenced to its OE number.",
     hero: [`${IMG}/filters/hero.webp`, "Stravik air, cabin, oil and fuel filters"],
-    stats: [["{parts}", "Filters"], ["{makes}", "Vehicle makes"], ["6,300+", "Cross-references"]],
+    stats: [["{parts}", "Filters"], ["{makes}", "Vehicle makes"], ["6,300+", "Cross-references", "refs"]],
     about: {
       h: "What filters do",
       lead: "An engine burns thousands of litres of air for every litre of fuel, and every drop of oil and fuel passes through tight clearances. Filters keep dust, soot, metal particles and water out of the engine, the fuel system and the cabin.",
@@ -52,7 +53,7 @@ const CONTENT = {
       [`${IMG}/filters/petrol.webp`, "Stravik metal and plastic in-line petrol fuel filters", "GL · GE", "Petrol fuel filters", "In-line and element.", "49 filters"],
       [`${IMG}/filters/coolant.webp`, "Stravik spin-on coolant filter", "R", "Coolant filters", "Spin-on coolant filters for heavy-duty engines.", "1 filter"]],
     band: [`${IMG}/filters/kits.webp`, "Stravik filter kit: air, oil, cabin and oil element filters", "J", "Filter kits", "The filters a vehicle needs at its service, such as oil, air, fuel and cabin filters, in one pack under one Stravik part number. Each kit lists the filters it contains.", "6 kits"],
-    cover: [["{parts}", "Part numbers"], ["7", "Filter types"], ["30,000+", "Vehicle application lines"], ["6,300+", "OE and cross-reference numbers"]],
+    cover: [["{parts}", "Part numbers"], ["7", "Filter types", "types"], ["30,000+", "Vehicle application lines", "apps"], ["6,300+", "OE and cross-reference numbers", "refs"]],
     coverNote: "Passenger cars, bakkies, light commercials, trucks and off-highway equipment. Main makes: Toyota, Isuzu, Hino, Nissan, Fuso, UD Trucks, Mazda, Honda, Mitsubishi, Suzuki, Subaru, Daihatsu and Lexus, plus European makes and heavy equipment.",
     signs: ["The service interval is reached (change the oil filter at every oil change)", "Loss of power, poor throttle response or higher fuel use", "Hard starting, misfiring or a water warning light on a diesel", "A low oil pressure warning", "Weak airflow, misted windows or odours in the cabin", "The filter is dirty, damaged or soaked"],
     signsTitle: "Signs a filter needs replacing",
@@ -69,7 +70,7 @@ const CONTENT = {
     title: "Stravik water pumps: mechanical and electric water pumps",
     intro: "Over 1,250 mechanical and electric water pumps for passenger cars, light commercials and hybrids, covering more than 70 vehicle makes.",
     hero: ["/assets/img/water-pumps/photo.webp", "Stravik water pumps"],
-    stats: [["{parts}", "Water pumps"], ["{makes}", "Vehicle makes"], ["14,500+", "Vehicle applications"]],
+    stats: [["{parts}", "Water pumps"], ["{makes}", "Vehicle makes"], ["14,500+", "Vehicle applications", "apps"]],
     about: {
       h: "What a water pump does",
       paras: ["The water pump keeps coolant moving between the engine, the radiator and the heater. Without that flow, engine heat builds up quickly, leading to overheating, a warped cylinder head or a failed head gasket.",
@@ -89,7 +90,7 @@ const CONTENT = {
       ["Electric – auxiliary / after-run", "Extra 12 V pump for the turbo, EGR or heater circuit and for after-run cooling", "Turbocharged and premium vehicles"],
       ["Electric – parking heater", "Circulates coolant for the auxiliary or parking heater", "Vehicles with heater systems"],
       ["Electric – battery cooling", "Cools the battery and power electronics", "Hybrid and electric vehicles"]] },
-    cover: [["{parts}", "Part numbers"], ["1,009", "Mechanical"], ["248", "Electric"], ["{makes}", "Vehicle makes"]],
+    cover: [["{parts}", "Part numbers"], ["1,009", "Mechanical", "t:WPM"], ["248", "Electric", "t:WPE"], ["{makes}", "Vehicle makes"]],
     coverNote: "14,500+ vehicle applications. Main makes: Ford, Audi, Toyota, BMW, Mercedes-Benz, Opel, Volkswagen, Nissan, Fiat, Peugeot, Hyundai, Renault, Skoda and Mitsubishi.",
     signsTitle: "Signs a water pump needs replacing",
     signs: ["Coolant leaking from the pump's weep hole or the gasket face", "Rising engine temperature or overheating", "Whining or grinding from the bearing", "Play or wobble in the pulley shaft", "Low heater output", "Warning light or fault code for an electric pump"],
@@ -134,11 +135,13 @@ function figures(c) {
   }
   const names = new Map((d.types || []).map(t => [t[0], t[2]])), count = new Map();
   for (const p of P) count.set(p.t, (count.get(p.t) || 0) + 1);
-  const types = [...count].sort((a, b) => b[1] - a[1]).map(([t, n]) => [names.get(t) || t, n]);
+  const types = [...count].sort((a, b) => b[1] - a[1]).map(([t, n]) => [names.get(t) || t, n, t]);
   const top = [...per].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([m]) => typeof m === "number" ? d.makes[m] : m).filter(Boolean);
   return { parts: P.length, makes: per.size, refs, apps, types, top };
 }
 const fill = (s, f) => String(s).replace(/\{(parts|makes|apps|refs)\}/g, (m, k) => num(f[k]));
+// data-k: what a figure counts, for assets/range-live.js
+const dk = (v, k) => { const m = /\{(parts|makes|apps|refs)\}/.exec(v), key = k || (m && m[1]); return key ? ` data-k="${esc(key)}"` : ""; };
 const list = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "";
 
 // =====================================================================================================================
@@ -160,7 +163,7 @@ const abs = u => /^https?:/.test(u) ? u : SITE + u;
 function page(slug, c) {
   const f = figures(c), url = `${SITE}/range/${slug}/`;
   const stats = c.stats || [["{parts}", "Part numbers"]].concat(f.makes ? [["{makes}", "Vehicle makes"]] : []).concat(f.refs ? [["{refs}", "OE and cross-reference numbers"]] : []);
-  const cover = c.cover || [["{parts}", "Part numbers"]].concat(f.types.length > 1 ? [[String(f.types.length), "Types"]] : []).concat(f.makes ? [["{makes}", "Vehicle makes"]] : []).concat(f.apps ? [["{apps}", "Vehicle applications"]] : []).concat(f.refs && !f.makes ? [["{refs}", "Cross-references"]] : []);
+  const cover = c.cover || [["{parts}", "Part numbers"]].concat(f.types.length > 1 ? [[String(f.types.length), "Types", "types"]] : []).concat(f.makes ? [["{makes}", "Vehicle makes"]] : []).concat(f.apps ? [["{apps}", "Vehicle applications"]] : []).concat(f.refs && !f.makes ? [["{refs}", "Cross-references"]] : []);
   const coverNote = c.coverNote || (f.top.length ? `Main makes: ${list(f.top.slice(0, 10))}.` : "");
   const hero = c.hero || [`/assets/img/${slug}/photo.webp`, c.name];
   const desc = c.desc || c.intro;
@@ -184,8 +187,8 @@ function page(slug, c) {
   if (c.cards) range = `<h3 class="rl-sub">The range</h3><div class="rl-range">${c.cards.map(([img, alt, code, h, p, n]) => `<article class="rl-rc"><div class="rl-rc-media"><img src="${img}" alt="${esc(alt)}" loading="lazy" width="1100" height="614"></div><div class="rl-rc-body"><span class="rl-code">${esc(code)}</span><h4>${esc(h)}</h4><p>${esc(p)}</p><span class="rl-n">${esc(n)}</span></div></article>`).join("")}</div>` +
     (c.band ? `<article class="rl-band"><div class="rl-band-media"><img src="${c.band[0]}" alt="${esc(c.band[1])}" loading="lazy" width="1100" height="614"></div><div class="rl-band-body"><span class="rl-code">${esc(c.band[2])}</span><h4>${esc(c.band[3])}</h4><p>${esc(c.band[4])}</p><span class="rl-n">${esc(c.band[5])}</span></div></article>` : "");
   else if (c.table) range = `<h3 class="rl-sub">The range</h3><div class="rl-tablebox"><table class="rl-table"><thead><tr>${c.table.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${c.table.rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  else if (f.types.length > 1) range = `<h3 class="rl-sub">The range</h3><div class="rl-tablebox"><table class="rl-table"><thead><tr><th>Type</th><th>Part numbers</th></tr></thead><tbody>${f.types.map(([t, n]) => `<tr><td>${esc(t)}</td><td>${num(n)}</td></tr>`).join("")}</tbody></table></div>`;
-  const coverHtml = `<div class="rl-cover${cover.length === 3 ? " three" : ""}">${cover.map(([v, l]) => `<div><b>${esc(fill(v, f))}</b><span>${esc(l)}</span></div>`).join("")}${coverNote ? `<p>${esc(coverNote)}</p>` : ""}</div>`;
+  else if (f.types.length > 1) range = `<h3 class="rl-sub">The range</h3><div class="rl-tablebox"><table class="rl-table"><thead><tr><th>Type</th><th>Part numbers</th></tr></thead><tbody>${f.types.map(([t, n, code]) => `<tr data-t="${esc(code)}"><td>${esc(t)}</td><td>${num(n)}</td></tr>`).join("")}</tbody></table></div>`;
+  const coverHtml = `<div class="rl-cover${cover.length === 3 ? " three" : ""}">${cover.map(([v, l, k]) => `<div${dk(v, k)}><b>${esc(fill(v, f))}</b><span>${esc(l)}</span></div>`).join("")}${coverNote ? `<p>${esc(coverNote)}</p>` : ""}</div>`;
   const two = c.signs || c.tips ? `<div class="rl-two">${c.signs ? `<div><h3 class="rl-sub">${esc(c.signsTitle || "Signs it needs replacing")}</h3>${dash(c.signs)}</div>` : ""}${c.tips ? `<div><h3 class="rl-sub">Fitting tips</h3>${dash(c.tips)}</div>` : ""}</div>` : "";
   const ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: c.name, description: desc, url, isPartOf: { "@type": "WebSite", name: "Stravik", url: SITE + "/" } };
 
@@ -214,7 +217,7 @@ ${SHELL.fonts}
 <body>
 <!-- Range landing page, built by tools/range-pages.js from its CONTENT entry. Edit the content there, not here. -->
 ${SHELL.header}
-<main id="app" tabindex="-1" class="rl">
+<main id="app" tabindex="-1" class="rl" data-data="/${esc(c.data)}">
 <section class="rl-hero" aria-label="${esc(c.name)}">
   <div class="rl-hero-grid">
     <div class="rl-hero-copy"><div class="rl-hero-text">
@@ -222,7 +225,7 @@ ${SHELL.header}
       <div class="rl-eyebrow">${esc(c.eyebrow)}</div>
       <h1>${esc(c.name)}</h1>
       <p>${esc(c.intro)}</p>
-      <div class="rl-stats">${stats.map(([v, l]) => `<div><b>${esc(fill(v, f))}</b><span>${esc(l)}</span></div>`).join("")}</div>
+      <div class="rl-stats">${stats.map(([v, l, k]) => `<div${dk(v, k)}><b>${esc(fill(v, f))}</b><span>${esc(l)}</span></div>`).join("")}</div>
       <div class="rl-hero-cta"><a class="rl-btn gold" href="${esc(c.catalogue)}" data-rl-open data-cat="${esc(c.catalogue)}">${esc(c.find)}</a><a class="rl-btn ghost" href="#about">About the range</a></div>
     </div></div>
     <div class="rl-hero-media"><img src="${esc(hero[0])}" alt="${esc(hero[1])}" fetchpriority="high"></div>
@@ -252,6 +255,7 @@ ${SHELL.footer}
 <script src="${V("common.js")}"></script>
 <script src="${V("dealer.js")}"></script>
 <script src="${V("gate.js")}"></script>
+<script src="${V("range-live.js")}"></script>
 </body>
 </html>
 `;
