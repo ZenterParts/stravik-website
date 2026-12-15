@@ -125,6 +125,27 @@ html.sld-lock{overflow:hidden}
 .sld-fit em.rec{color:#2f7a3e}
 .sld-fit em.alt{color:var(--muted)}
 @media (max-width:640px){.sld-pics.two{grid-template-columns:1fr}.sld-spec{grid-template-columns:max-content 1fr}.sld-spec .pad{display:none}.sld-head{padding:14px 16px}.sld-body{padding:14px 16px 32px}.sld-fit{white-space:normal}}
+/* Batteries range: technical details as columns; the list is wider on large screens so they fit */
+.sl-head .wrap,.sl .wrap{width:min(1480px,100% - 40px)}
+.sl-table.sl-bat th,.sl-table.sl-bat td{padding-left:9px;padding-right:9px}
+.sl-table.sl-bat th:first-child,.sl-table.sl-bat td:first-child{padding-left:16px}
+.sl-table.sl-bat th:last-child,.sl-table.sl-bat td:last-child{padding-right:16px}
+.sl-bat .sl-desc{min-width:170px}
+.sl-table.sl-bat th:nth-child(2){white-space:nowrap}
+.sl-table.sl-bat th{white-space:normal;vertical-align:bottom;line-height:1.3}
+.sl-table.sl-bat td[data-l="Available"]{white-space:normal;min-width:78px}
+.sl-sp{white-space:nowrap}
+.sl-table td.sl-sp{font-size:14px}
+.sl-bat .sl-qty button{width:34px}
+.sl-bat .sl-qty input{width:50px}
+.sl-table td.sl-sp[data-l="Type"]{white-space:normal;min-width:84px}
+@media (min-width:1500px){.sl-table td.sl-sp[data-l="Type"]{white-space:nowrap}}
+.sl-sub{display:block;font-size:12.5px;color:var(--muted)}
+@media (max-width:860px){
+  .sl-table td.sl-sp{text-align:left;white-space:normal}
+  .sl-table td.sl-sp::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+  .sl-table.sl-bat td,.sl-table.sl-bat td:first-child,.sl-table.sl-bat td:last-child{padding:0}
+}
 .sl-empty{border:1px dashed var(--line);border-radius:10px;padding:44px 24px;text-align:center;margin-top:14px}
 .sl-empty h3{font-size:22px}
 .sl-empty p{color:var(--muted);margin:8px auto 0;max-width:36em}
