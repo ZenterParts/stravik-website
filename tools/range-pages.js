@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds the range landing pages (/range/<range>/index.html) in one standard layout (styles: assets/range.css).
 // Section order: hero > 01 About the range (what the part does) > Why Stravik > The range > coverage band >
-// signs and fitting tips > catalogue band ("Find your …", or "Register with us to see our catalogues").
+// signs and fitting tips > catalogue band ("Find your …", and "Register with us" for OE numbers and prices).
 // Content lives in CONTENT below. A range without written copy yet gets a short page from its catalogue data only
 // (counts, types, main makes); add its copy here when it is ready and run the script again.
 // Counts come from the published catalogue files (<range>.json), so run this after big catalogue changes.
@@ -223,7 +223,7 @@ ${SHELL.header}
       <h1>${esc(c.name)}</h1>
       <p>${esc(c.intro)}</p>
       <div class="rl-stats">${stats.map(([v, l]) => `<div><b>${esc(fill(v, f))}</b><span>${esc(l)}</span></div>`).join("")}</div>
-      <div class="rl-hero-cta"><a class="rl-btn gold" href="/#/dealer" data-rl-open data-cat="${esc(c.catalogue)}">${esc(c.find)}</a><a class="rl-btn ghost" href="#about">About the range</a></div>
+      <div class="rl-hero-cta"><a class="rl-btn gold" href="${esc(c.catalogue)}" data-rl-open data-cat="${esc(c.catalogue)}">${esc(c.find)}</a><a class="rl-btn ghost" href="#about">About the range</a></div>
     </div></div>
     <div class="rl-hero-media"><img src="${esc(hero[0])}" alt="${esc(hero[1])}" fetchpriority="high"></div>
   </div>
@@ -239,8 +239,8 @@ ${SHELL.header}
   ${two}
   <div class="rl-cat" id="catalogue">
     <div><h3>${esc(c.catTitle || `The Stravik ${c.short} catalogue`)}</h3><p>${esc(catText)}</p></div>
-    <div class="rl-cat-actions"><a class="rl-btn" href="/#/dealer" data-rl-open data-cat="${esc(c.catalogue)}">${esc(c.find)}</a></div>
-    <div class="rl-gate" id="rl-gate"><div><b>Register with us to see our catalogues</b><span id="rl-gate-t">Create a customer account to open the Stravik catalogues, see your prices and order online.</span></div><a class="rl-btn line" href="/#/dealer?m=new">Register or sign in</a></div>
+    <div class="rl-cat-actions"><a class="rl-btn" href="${esc(c.catalogue)}" data-rl-open data-cat="${esc(c.catalogue)}">${esc(c.find)}</a></div>
+    <div class="rl-gate" id="rl-gate"><div><b>Register with us for OE numbers and prices</b><span id="rl-gate-t">Create a customer account to see OE and cross-reference numbers in the catalogue, see your prices and order online.</span></div><a class="rl-btn line" href="/#/dealer?m=new">Register or sign in</a></div>
   </div>
 </section>
 </div>

@@ -182,7 +182,7 @@ const cache={};
 function load(id){
   const c=cfg(id);c.id=id;
   const photos=c.img?fetch(c.img+"index.json").then(r=>r.ok?r.json():[]).catch(()=>[]):Promise.resolve([]);
-  if(!cache[id])cache[id]=Promise.all([fetch(c.data).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}),photos])
+  if(!cache[id])cache[id]=Promise.all([(window.StravikData?StravikData.load(c.data):fetch(c.data).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})),photos])
     .then(([d,ph])=>{if(c.adapt)d=c.adapt(d);d.photos=photoMap(ph);d=prep(d,c);d.cat=c.cat;return d;}).catch(e=>{delete cache[id];throw e;});
   return cache[id];
 }
@@ -365,7 +365,7 @@ function page(app,id,params){
       $("#scList").innerHTML=`<li class="sc-empty"><strong>This range isn't on your price list.</strong><br>You can still ask us for a price: <a href="#/request">request a part</a>, or see <a href="#/products">your catalogues</a>.</li>`;
       return;}
     const facts=c.facts?c.facts(d):[[d.n.items,c.many],[d.n.apps,"applications"],[d.n.makes,"vehicle makes"]];
-    $("#scFacts").innerHTML=facts.map(f=>`<span><strong>${fmt(f[0])}</strong>${esc(f[1])}</span>`).join("");
+    $("#scFacts").innerHTML=facts.filter(f=>!/cross-ref/i.test(f[1])||f[0]).map(f=>`<span><strong>${fmt(f[0])}</strong>${esc(f[1])}</span>`).join("");
     if(c.order)d.items.sort(c.order);
     const allCodes=new Set(d.items.flatMap(i=>i.codes));
     const q=$("#scQ"),mkSel=$("#scMk"),moSel=$("#scMo"),yr=$("#scYr"),enSel=$("#scEn");

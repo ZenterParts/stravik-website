@@ -80,7 +80,7 @@ root.innerHTML=`<link rel="stylesheet" href="${host.dataset.css}"><div class="fw
 const css=root.querySelector("link");
 const ready=new Promise(res=>{css.addEventListener("load",res);css.addEventListener("error",res);setTimeout(res,4000);});
 // a signed-in customer's prices arrive before the list is drawn, so the full list never shows first
-Promise.all([fetch("/filters.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();}),ready,dready()]).then(([F])=>{
+Promise.all([(window.StravikData?StravikData.load("/filters.json"):fetch("/filters.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Status "+r.status);return r.json();})),ready,dready()]).then(([F])=>{
   const C=convert(F);
   if(pfilt()&&!C.p.length){root.querySelector(".fload").innerHTML=`<b>Filters aren't on your price list.</b> You can still ask us for a price: <a href="/#/request">request a part</a>, or see <a href="/#/products">your catalogues</a>.`;return;}
   root.innerHTML=`<link rel="stylesheet" href="${host.dataset.css}">`+TPL;init(C);
@@ -265,7 +265,7 @@ function syncViews(){root.querySelectorAll('[data-view]').forEach(x=>x.setAttrib
 $('cta-type').onclick=()=>{setMode('prod');$('fams').scrollIntoView({behavior:'smooth',block:'start'})};
 $('cta-veh').onclick=()=>{setMode('veh');$('v-veh').scrollIntoView({behavior:'smooth',block:'start'})};
 $('st-n').textContent=P.length.toLocaleString('en');$('st-m').textContent=pfilt()?Object.keys(VI).length:MAKES.length;
-$('st-x').textContent=P.reduce((s,p)=>s+p.oe.length+Object.values(p.xr).flat().length,0).toLocaleString('en');
+{const nx=P.reduce((s,p)=>s+p.oe.length+Object.values(p.xr).flat().length,0);$('st-x').textContent=nx.toLocaleString('en');$('st-x').parentNode.style.display=nx?'':'none';}   // no count for visitors (no numbers in their data)
 const U=new URLSearchParams(location.search);
 if(U.get('q')){q=U.get('q').trim();$('q').value=q;}
 const uf=String(U.get('fam')||'').toUpperCase();if(uf==='F'||FAM.some(f=>f.k===uf))fam=uf;

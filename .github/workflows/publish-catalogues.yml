@@ -1,5 +1,6 @@
 # Publishes the Stravik catalogues from the Master Data database (Supabase, tables stravik_*) to the website.
-# Sources (public catalogue functions: no prices, no supplier numbers, no internal fields):
+# Sources (public catalogue functions: no prices, no supplier numbers, no internal fields; no OE or cross-reference
+# numbers either while stravik_settings.public_oe_numbers is off: approved customers get those from Supabase, see assets/gate.js):
 #   filters.json              <- stravik_filters_catalogue()
 #   steering-suspension.json  <- stravik_ss_catalogue()
 #   shock-absorbers.json      <- stravik_sa_catalogue()
