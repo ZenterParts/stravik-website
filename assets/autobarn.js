@@ -123,7 +123,7 @@ function hq(d){
   const D=H.data,stores=D.stores,reg=stores.filter(s=>s.registered).length;
   app.innerHTML=head((D.network&&D.network.name||NAME)+" head office","Every order your stores send to Stravik, the parts they order, your prices and the launch dates.",FOR())+
   `<section class="ab-stats" aria-label="Your network in numbers"><div class="wrap" id="abstats"></div></section>
-   <div class="sv-wm" aria-hidden="true"></div><div class="wrap ab-dash">
+   <div class="wrap ab-dash">
      <div class="ab-tabs" role="tablist">${tabs().map(x=>`<button type="button" role="tab" data-tab="${x[0]}" aria-selected="${x[0]===H.tab}">${esc(x[1])}</button>`).join("")}</div>
      <div id="abpane"></div>
      <p class="dhint ab-foot">Signed in as ${esc(d.email)}. <button type="button" class="linkbtn" id="about">Sign out</button></p>

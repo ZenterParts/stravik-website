@@ -625,15 +625,15 @@ async function cart(app){
     ${!no.length?"":po?`<div class="dpad dnote dnolines"><p><b>${no.length} part${no.length===1?"":"s"}</b> not on your price list - you can send these with the request for price form:</p><ul>${no.map(l=>`<li><b>${esc(l.i.no)}</b>${cw(l)} ${esc(l.desc)}</li>`).join("")}</ul></div>`
       :`<p class="dpad dnote">${no.length} part${no.length===1?" is":"s are"} not in your price list (${esc(no.map(l=>l.i.no+(l.cond==="R"?" reman":"")).join(", "))})${d.categories?`: your account orders ${esc(d.categories.join(", "))} only`:""}. Send ${no.length===1?"it":"them"} with the request for price form instead.</p>`}
     ${ok.length?`<form class="enq" id="dof" novalidate>
-      <div><label for="o_po">Your order / PO reference</label><input id="o_po" maxlength="60" required><div class="err">Required.</div></div>
-      <div><label for="o_rd">Requested delivery date</label><input id="o_rd" type="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" required><div class="err">Required.</div></div>
-      <div><label for="o_cn">Contact name</label><input id="o_cn" value="${esc(d.contact_name)}" required><div class="err">Required.</div></div>
-      <div class="full"><label for="o_ph">Contact phone</label><input id="o_ph" type="tel" value="${esc(d.mobile||d.phone||"")}" required><div class="err">Required.</div></div>
-      <div class="full"><label for="o_as">Deliver to</label><select id="o_as">${ADDR.map((a,i)=>`<option value="${i}"${i===(first<0?0:first)?" selected":""}>${esc(a[0]+": "+a[1])}</option>`).join("")}<option value="other"${ADDR.length?"":" selected"}>Another address…</option></select></div>
-      <div class="full" id="o_adb"${ADDR.length?" hidden":""}><label for="o_ad">Delivery address for this order</label><textarea id="o_ad" rows="3"></textarea><div class="err">Required.</div></div>
+      <div><label for="o_po">Your order / PO reference<span class="req" aria-hidden="true">*</span></label><input id="o_po" maxlength="60" required><div class="err">Required.</div></div>
+      <div><label for="o_rd">Requested delivery date<span class="req" aria-hidden="true">*</span></label><input id="o_rd" type="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" required><div class="err">Required.</div></div>
+      <div><label for="o_cn">Contact name<span class="req" aria-hidden="true">*</span></label><input id="o_cn" value="${esc(d.contact_name)}" required><div class="err">Required.</div></div>
+      <div class="full"><label for="o_ph">Contact phone<span class="req" aria-hidden="true">*</span></label><input id="o_ph" type="tel" value="${esc(d.mobile||d.phone||"")}" required><div class="err">Required.</div></div>
+      <div class="full"><label for="o_as">Deliver to<span class="req" aria-hidden="true">*</span></label><select id="o_as">${ADDR.map((a,i)=>`<option value="${i}"${i===(first<0?0:first)?" selected":""}>${esc(a[0]+": "+a[1])}</option>`).join("")}<option value="other"${ADDR.length?"":" selected"}>Another address…</option></select></div>
+      <div class="full" id="o_adb"${ADDR.length?" hidden":""}><label for="o_ad">Delivery address for this order<span class="req" aria-hidden="true">*</span></label><textarea id="o_ad" rows="3"></textarea><div class="err">Required.</div></div>
       <div class="full"><label for="o_no">Notes for the fulfilment centre (optional)</label><textarea id="o_no" rows="2"></textarea></div>
       <div class="full"><button class="btn gold" type="submit" id="o_go">Send order request</button></div>
-      <p class="note">Your order request goes to our fulfilment centre, who confirm it, deliver and invoice you. Prices are in ${esc(curName(CUR()))}${VAT()?`; ${Math.round(VAT()*100)}% VAT is added to the total`:""}.</p>
+      <p class="note"><span class="req" style="margin:0 3px 0 0">*</span>Required. Your order request goes to our fulfilment centre, who confirm it, deliver and invoice you. Prices are in ${esc(curName(CUR()))}${VAT()?`; ${Math.round(VAT()*100)}% VAT is added to the total`:""}.</p>
       <div class="status" id="o_st" role="alert"></div></form>`:""}`;
   const C=CUR(),V=VAT(),m=v=>esc(money(v,C)),r2=v=>Math.round(v*100)/100;
   const qty=l=>{const x=STV.Cart.items().find(x=>x.key===l.i.key);return (x||l.i).qty||1;};

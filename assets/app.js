@@ -1749,7 +1749,7 @@ function route(){
     rangeCounts().catch(()=>null).then(()=>{if(location.hash===at&&rcReady())route();});return;}
   let key="home";
   // an approved South African customer gets the South Africa dashboard (assets/sa-home.js); everyone else the home page
-  if(!parts.length){if(!(window.StravikSA&&StravikSA.home(app,route)))home();}
+  if(!parts.length){const sa=!!(window.StravikSA&&StravikSA.home(app,route));if(!sa)home();document.body.classList.toggle("wm-off",!sa);}
   else if(parts[0]==="find"){key="find";findPage(params);}
   else if(parts[0]==="request"){key="find";requestPage(params);}
   else if(parts[0]==="new"){key="new";newPage();}
@@ -1773,7 +1773,7 @@ function route(){
   else notFound();
   document.querySelectorAll("nav.main a").forEach(a=>{if(a.dataset.nav===key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   const inProducts=key==="stdcat"||key==="products"||key==="filters"||key==="steering"||key==="shocks"||key==="brakes"||key==="batteries"||key==="gassprings";if(inProducts)ddBtn.setAttribute("aria-current","page");else ddBtn.removeAttribute("aria-current");
-  document.body.classList.toggle("sc-wide",key==="stdcat");
+  document.body.classList.toggle("sc-wide",key==="stdcat");if(key!=="home")document.body.classList.remove("wm-off");
   catNote();
   ddSet(false);cartPaint();
   nav.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");

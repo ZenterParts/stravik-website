@@ -172,3 +172,12 @@ document.addEventListener("keydown",e=>{
 cartPaint();
 window.STV={Cart,cartPaint,toast,clampQty,ddSet,ddBtn,nav,menuBtn,esc,menu};
 })();
+
+// Stravik watermark on every page (style: .sv-wm in site.css): a faint Stravik mark that stays in place while the page
+// scrolls; clicks pass through it. Not on the public home page (body.wm-off, set by app.js) or the warranty form,
+// which has its own.
+(function(){
+  if(/^\/warranty\//.test(location.pathname))return;
+  function add(){if(document.querySelector(".sv-wm"))return;var d=document.createElement("div");d.className="sv-wm";d.setAttribute("aria-hidden","true");document.body.appendChild(d);}
+  if(document.body)add();else document.addEventListener("DOMContentLoaded",add);
+})();
