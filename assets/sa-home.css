@@ -194,3 +194,12 @@ html.sld-lock{overflow:hidden}
   .sl-range summary b{min-width:0;flex-basis:100%}
   .sl-inc{margin-left:0}
 }
+/* tabs for the stores of a network (styles of the tabs themselves: assets/autobarn.css) */
+.sl-tabs{margin:18px 0 0}
+.sl-pane{padding:24px 0 10px;min-height:300px}
+.sl-pane .ab-scroll{max-width:760px}
+.sl-pane #sotable{min-width:720px}
+.sl-pane .ab-scroll:has(#sotable){max-width:none}
+.sl-zebra tbody tr:nth-child(even){background:color-mix(in srgb,var(--paper) 80%,var(--card))}
+.sl-next{margin-top:24px;max-width:760px}
+.sl-pane .ab-empty .btn{margin-top:14px}

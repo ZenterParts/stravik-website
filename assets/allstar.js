@@ -461,8 +461,9 @@ async function downloadBreakdown(){
 function owner(email){
   siteMenu(true);
   document.title="Stravik All Star | "+O.store;
-  app.innerHTML=head(O.store,"Stravik All Star: your store's reward, and your All Stars Heroes' rewards.","Stravik All Star").replace("</h1>","</h1><p><a class=\"btn line small\" href=\"/\">← Back to your products and prices</a></p>")+
+  app.innerHTML=head(O.store,"Stravik All Star: your store's reward, and your All Stars Heroes' rewards.","Stravik All Star")+
   `<div class="wrap as-dash">
+    <nav class="ab-tabs as-tabs" aria-label="Your Stravik"><a href="/?t=prices">Price list</a><a href="/?t=launch">Product launch</a><a href="/?t=orders">Orders</a><a href="/allstar/" aria-current="page">All Star</a></nav>
     ${storeCard()}
     ${heroesSection()}
     <div class="as-actions">

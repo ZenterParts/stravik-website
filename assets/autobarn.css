@@ -29,6 +29,11 @@
 .ab-tabs button{font:inherit;font-weight:600;background:none;border:0;padding:12px 16px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .ab-tabs button:hover{color:var(--ink)}
 .ab-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+/* tabs that are links (a store's tabs: All Star is its own page), and the tab of the page that is open */
+.ab-tabs a{font-weight:600;padding:12px 16px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none}
+.ab-tabs a:hover{color:var(--ink)}
+.ab-tabs [aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
+.as-tabs{margin-bottom:24px}
 #abpane{padding-top:22px;min-height:280px}
 .ab-foot{margin-top:36px}
 .ab-lead{color:var(--muted);max-width:62em;margin:0 0 18px}

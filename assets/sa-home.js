@@ -83,9 +83,10 @@ function draw(app,data){
 const inNetwork=()=>{const d=dealer();return !!(d&&d.network);};
 const money=v=>v==null||v===""?"":"R"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const LS_KEY="stravik-sa-list-v1";
-const L={open:null,text:"",info:null,infoFor:null,infoP:null};
-try{const v=JSON.parse(sessionStorage.getItem(LS_KEY)||"null");if(v&&Array.isArray(v.open)){L.open=new Set(v.open);L.text=v.text||"";}}catch(e){}
-const keep=()=>{try{sessionStorage.setItem(LS_KEY,JSON.stringify({open:Array.from(L.open||[]),text:L.text}));}catch(e){}};
+const L={open:null,text:"",info:null,infoFor:null,infoP:null,tab:"prices"};
+try{const v=JSON.parse(sessionStorage.getItem(LS_KEY)||"null");if(v&&Array.isArray(v.open)){L.open=new Set(v.open);L.text=v.text||"";L.tab=v.tab||"prices";}}catch(e){}
+const keep=()=>{try{sessionStorage.setItem(LS_KEY,JSON.stringify({open:Array.from(L.open||[]),text:L.text,tab:L.tab}));}catch(e){}};
+try{const t=new URLSearchParams(location.search).get("t");if(t){L.tab=t;keep();history.replaceState(history.state,"",location.pathname+location.hash);}}catch(e){}
 const Cart=()=>window.STV&&STV.Cart;
 // what is in the cart: part number -> quantity (the cart keeps one line per part)
 const inCart=()=>{const m=new Map();try{Cart().items().forEach(i=>{if(i.key)m.set(i.key,Math.max(1,parseInt(i.qty,10)||1));});}catch(e){}return m;};
@@ -152,6 +153,7 @@ function drawList(app,data){
   const names=Array.from(by.keys()).sort(),d=dealer(),landed=data.parts_in_stock>0,first=month(data.expected_from);
   if(!L.open)L.open=new Set(names.slice(0,1));
   const vatPct=Math.round((SD().state.prices&&Number(SD().state.prices.vat)||0)*100);
+  const TABS=storeTabs(d);if(!TABS.some(t=>t[0]===L.tab&&!t[2]))L.tab="prices";
   const facts=num(rows.length)+(rows.length===1?" part":" parts")+" in "+num(names.length)+(names.length===1?" range":" ranges")+(landed?", "+num(data.parts_in_stock)+" in stock now":first?", first deliveries expected in "+esc(first):"");
   app.innerHTML=`
   <div class="pagehead sa-head sl-head" data-sa="home"><div class="wrap">
@@ -160,12 +162,16 @@ function drawList(app,data){
     <p>Your Stravik range for South Africa: ${facts}. Open a range and set the quantity next to a part to put it in your cart.</p>
   </div></div>
   <section class="block sa-body sl"><div class="wrap" id="sl">
+    <nav class="ab-tabs sl-tabs" aria-label="Your Stravik">${TABS.map(t=>t[2]?`<a href="${t[2]}">${esc(t[1])}</a>`:`<button type="button" data-tab="${t[0]}" aria-current="${t[0]===L.tab?"page":"false"}">${esc(t[1])}</button>`).join("")}</nav>
+    <div id="slprice"${L.tab==="prices"?"":" hidden"}>
     <div class="sl-bar">
       <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="${names.includes("Batteries")?"Part number, SABS number, customer code, description or vehicle":"Part number, description or vehicle"}" value="${esc(L.text)}" autocomplete="off"></label>
       <button type="button" class="btn line sl-btn" id="slbulk">Bulk search</button><button type="button" class="btn line sl-btn" id="slall"></button>
       <a class="sl-cart" id="slcart" href="#/cart"></a>
     </div>
     <div id="sllist"></div>
+    </div>
+    <div id="slpane" class="sl-pane"${L.tab==="prices"?" hidden":""}></div>
   </div></section>`;
   const root=app.querySelector("#sl"),box=root.querySelector("#sllist");
   const q=()=>L.text.trim().toLowerCase();
@@ -363,8 +369,69 @@ function drawList(app,data){
   root.querySelector("#slbulk").onclick=e=>bopen(e.currentTarget);
   let tm=0;root.querySelector("#slq").oninput=e=>{L.text=e.target.value;keep();clearTimeout(tm);tm=setTimeout(paint,200);};
   paint();
+  // the tabs: Price list is the list above; Product launch and Orders are drawn in #slpane
+  const pane=root.querySelector("#slpane"),plist=root.querySelector("#slprice"),tabsEl=root.querySelector(".sl-tabs");
+  const show=t=>{L.tab=t;keep();tabsEl.querySelectorAll("button[data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===t?"page":"false"));
+    plist.hidden=t!=="prices";pane.hidden=t==="prices";if(t==="launch")paneLaunch(pane,rows);else if(t==="orders")paneOrders(pane,true);else pane.innerHTML="";};
+  tabsEl.onclick=e=>{const b=e.target.closest("button[data-tab]");if(b)show(b.dataset.tab);};
+  pane.addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b){show(b.dataset.tab);window.scrollTo(0,0);}});
+  if(L.tab!=="prices")show(L.tab);
   // the technical details arrive after the list is on screen: fill them in, and search again if someone is searching
   if(!L.info)loadInfo().then(i=>{if(!i||!root.isConnected)return;if(q())paint();else box.querySelectorAll("[data-info]").forEach(el=>{const bat=el.hasAttribute("data-bat"),rg=el.dataset.cols;el.innerHTML=infoHtml(i[el.dataset.info],el.dataset.info,bat,!!rg);const tr=el.closest("tr");if(rg&&tr){const c=rangeCells(rg,i[el.dataset.info]);tr.querySelectorAll("td.sl-sp").forEach((td,k)=>{td.innerHTML=c[k];});}});});
+}
+
+// ---- tabs for the stores of a network: Price list, Product launch, Orders, All Star (the /allstar/ page)
+const DAY=d=>d?new Date(String(d).length===10?d+"T12:00:00":d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+const ST=s=>({"With DPW":"With fulfilment centre"})[s]||s;
+const storeTabs=d=>{const t=[["prices","Price list"],["launch","Product launch"],["orders","Orders"]];if(d&&d.network&&d.network.allstar!==false)t.push(["allstar","All Star","/allstar/"]);return t;};
+// Product launch: the ranges of the store's list and the month each lands
+function paneLaunch(P,rows){
+  const by=new Map();rows.forEach(r=>{if(!by.has(r.range))by.set(r.range,[]);by.get(r.range).push(r);});
+  const rs=Array.from(by,([rg,l])=>({rg,n:l.length,stock:l.some(r=>r.avail>0),exp:l.map(r=>r.exp).filter(Boolean).sort()[0]||""}))
+    .sort((a,b)=>(b.stock-a.stock)||(a.exp||"9").localeCompare(b.exp||"9")||a.rg.localeCompare(b.rg));
+  P.innerHTML=`<p class="ab-lead">The Stravik ranges in your price list, in the order they land in South Africa. Expected is the month stock is due at the warehouse in Kempton Park; you can order them now.</p>
+    <div class="ab-scroll"><table class="ab-table sl-zebra"><thead><tr><th>Range</th><th class="n">Parts</th><th>Expected</th></tr></thead><tbody>${rs.map(r=>
+      `<tr><td><b>${esc(r.rg)}</b></td><td class="n">${num(r.n)}</td><td>${r.stock?'<span class="ab-pill ok">In stock</span>':esc(r.exp?month(r.exp):"To be confirmed")}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td><b>All ranges</b></td><td class="n"><b>${num(rows.length)}</b></td><td></td></tr></tfoot></table></div>
+    <div class="ab-empty sl-next"><h3>Next launch phases</h3><p>The next Stravik ranges for South Africa, and the month each one launches, will be listed here.</p></div>`;
+}
+// Orders: the store's own orders, one row per order, opened to see its lines
+const O={list:null,err:"",period:"all",status:"",text:"",open:new Set()};
+const OPERIODS=[["all","All orders"],["month","This month"],["last","Last month"],["90","Last 90 days"]];
+function inPeriod(o){
+  if(O.period==="all")return true;
+  const t=new Date(o.created_at),n=new Date();
+  if(O.period==="90")return n-t<90*864e5;
+  const m=new Date(n.getFullYear(),n.getMonth()-(O.period==="last"?1:0),1),e=new Date(m.getFullYear(),m.getMonth()+1,1);
+  return t>=m&&t<e;
+}
+function paneOrders(P,fresh){
+  if(fresh||!O.list){if(!O.list)P.innerHTML='<p class="loading">Loading your orders…</p>';
+    SD().client().then(c=>c.rpc("stravik_dealer_orders")).then(r=>{if(r.error)throw r.error;O.list=r.data||[];O.err="";}).catch(e=>{O.err=String(e&&e.message||e);O.list=O.list||[];})
+      .then(()=>{if(P.isConnected&&!P.hidden)paneOrders(P,false);});
+    if(!O.list)return;}
+  const all=O.list,q=O.text.trim().toLowerCase(),sts=Array.from(new Set(all.map(o=>o.status)));
+  const os=all.filter(o=>inPeriod(o)&&(!O.status||o.status===O.status)&&(!q||[o.order_no,o.po_ref].concat((o.items||[]).map(i=>i.pn+" "+(i.description||""))).join(" ").toLowerCase().indexOf(q)>=0));
+  P.innerHTML=(O.err?`<p class="dnote bad">Your orders could not be loaded: ${esc(O.err)}</p>`:"")+(!all.length?(O.err?"":`<div class="ab-empty"><h3>No orders yet</h3><p>When you send an order from your cart, it appears here with its parts, quantities and status.</p><p><button type="button" class="btn line" data-tab="prices">Go to the price list</button></p></div>`):
+    `<div class="ab-filters">
+      <label>Period<select id="soper">${OPERIODS.map(p=>`<option value="${p[0]}"${p[0]===O.period?" selected":""}>${esc(p[1])}</option>`).join("")}</select></label>
+      <label>Status<select id="sostat"><option value="">Any status</option>${sts.map(s=>`<option value="${esc(s)}"${s===O.status?" selected":""}>${esc(ST(s))}</option>`).join("")}</select></label>
+      <label class="grow">Search<input id="sotext" type="search" placeholder="Order, PO or part number" value="${esc(O.text)}"></label></div>`+
+    (!os.length?`<div class="ab-empty"><h3>No orders match</h3><p>Change the period, status or search to see more orders.</p></div>`:
+    `<div class="ab-scroll"><table class="ab-table" id="sotable"><thead><tr><th>Date</th><th>Order</th><th>Your PO</th><th class="n">Lines</th><th class="n">Units</th><th class="n">Value excl. VAT</th><th>Status</th></tr></thead><tbody>${os.map(o=>{
+      const open=O.open.has(o.order_no);
+      return `<tr class="ab-o${open?" open":""}" data-o="${esc(o.order_no)}" tabindex="0" aria-expanded="${open}"><td>${esc(DAY(o.created_at))}</td><td class="no">${esc(o.order_no)}</td><td>${esc(o.po_ref||"")}</td><td class="n">${num(o.lines)}</td><td class="n">${num(o.units)}</td><td class="n">${esc(money(o.subtotal))}</td><td><span class="ab-pill s-${esc(String(o.status||"").toLowerCase().replace(/\s+/g,"-"))}">${esc(ST(o.status))}</span></td></tr>`+
+        (open?`<tr class="ab-od"><td colspan="7"><div class="ab-odb">${[o.requested_delivery?"Requested delivery: <b>"+esc(DAY(o.requested_delivery))+"</b>":"",o.delivery_address?"Deliver to: <b>"+esc(o.delivery_address)+"</b>":"",o.invoice_no?"Invoice: <b>"+esc(o.invoice_no)+"</b>":"",o.waybill_no?"Waybill: <b>"+esc(o.waybill_no)+"</b>":""].filter(Boolean).map(x=>"<span>"+x+"</span>").join("")}</div>
+          <table class="ab-table lines"><thead><tr><th>Part</th><th>Description</th><th class="n">Qty</th><th class="n">Price excl. VAT</th><th class="n">Total excl. VAT</th></tr></thead><tbody>${(o.items||[]).map(i=>`<tr><td class="no">${esc(i.pn)}</td><td>${esc(i.description||"")}</td><td class="n">${num(i.qty)}</td><td class="n">${i.price==null?"on request":esc(money(i.price))}</td><td class="n">${esc(money(i.total))}</td></tr>`).join("")}</tbody>
+          <tfoot><tr><td colspan="4">Subtotal excl. VAT</td><td class="n">${esc(money(o.subtotal))}</td></tr>${o.vat_rate?`<tr><td colspan="4">VAT ${Math.round(o.vat_rate*100)}%</td><td class="n">${esc(money(o.vat_amount))}</td></tr>`:""}<tr><td colspan="4"><b>Total</b></td><td class="n"><b>${esc(money(o.total))}</b></td></tr></tfoot></table></td></tr>`:"");
+    }).join("")}</tbody></table></div>`));
+  const g=s=>P.querySelector(s);
+  if(g("#soper")){g("#soper").onchange=e=>{O.period=e.target.value;paneOrders(P,false);};g("#sostat").onchange=e=>{O.status=e.target.value;paneOrders(P,false);};
+    let tm=0;g("#sotext").oninput=e=>{O.text=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{const pos=e.target.selectionStart;paneOrders(P,false);const n=g("#sotext");n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}},250);};}
+  const tb=g("#sotable");
+  if(tb){const tog=tr=>{const k=tr.dataset.o;if(O.open.has(k))O.open.delete(k);else O.open.add(k);paneOrders(P,false);const n=P.querySelector(`tr.ab-o[data-o="${k}"]`);if(n)n.focus({preventScroll:true});};
+    tb.onclick=e=>{const tr=e.target.closest("tr.ab-o");if(tr)tog(tr);};
+    tb.onkeydown=e=>{if(e.key!=="Enter"&&e.key!==" ")return;const tr=e.target.closest("tr.ab-o");if(tr){e.preventDefault();tog(tr);}};}
 }
 
 // Called by the router for the home route. Returns true when this page has taken the route (the South Africa page or
