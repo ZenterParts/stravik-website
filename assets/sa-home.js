@@ -135,7 +135,7 @@ function drawList(app,data){
   const hit=r=>{const t=q();return !t||(r.pn+" "+r.sab+" "+r.desc+" "+infoText(L.info&&L.info[r.pn])).toLowerCase().indexOf(t)>=0;};
 
   function row(r,cart){
-    const n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order&&r.exp?"Expected "+esc(month(r.exp)):r.order?"On order":"Not in stock yet"}</span>`;
+    const n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order?(r.exp?"Coming soon, "+esc(month(r.exp)):"Coming soon"):"Not in stock yet"}</span>`;
     return `<tr class="sl-row${n?" on":""}" data-pn="${esc(r.pn)}">
       <td class="sl-pn"><a href="${esc(cartItem(r).link)}">${esc(r.pn)}</a></td>
       <td class="sl-n sl-sab" data-l="SAB no.">${esc(r.sab)}</td>
@@ -152,7 +152,7 @@ function drawList(app,data){
       const list=by.get(rg).filter(hit);if(t&&!list.length)return "";
       shown+=list.length;
       const open=t?true:L.open.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],stocked=list.some(r=>r.avail>0),ordered=list.some(r=>r.order>0),inc=list.filter(r=>cart.has(r.pn)).length;
-      return `<details class="sl-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span><span>${stocked?"In stock":exp?"Expected "+esc(month(exp)):ordered?"On order":"Not in stock yet"}</span><span class="sl-inc" data-inc${inc?"":" hidden"}>${inc} in your cart</span></summary>
+      return `<details class="sl-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span><span>${stocked?"In stock":ordered?(exp?"Coming soon, "+esc(month(exp)):"Coming soon"):"Not in stock yet"}</span><span class="sl-inc" data-inc${inc?"":" hidden"}>${inc} in your cart</span></summary>
         ${open?`<div class="sl-scroll"><table class="sl-table"><thead><tr><th>Part</th><th class="sl-n">SAB no.</th><th>Description</th><th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
     }).join("")||`<div class="sl-empty"><h3>No part matches “${esc(L.text.trim())}”</h3><p>Check the number, or search for less of it. The list holds the ${num(rows.length)} parts of your South Africa range.</p></div>`;
     root.querySelector("#slall").textContent=names.every(n=>L.open.has(n))?"Close all ranges":"Open all ranges";
