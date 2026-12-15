@@ -156,6 +156,23 @@ html.sld-lock{overflow:hidden}
 .pagehead.sl-head p{color:#d6dbe6}
 .pagehead.sl-head .eyebrow-d{color:#d3a864}
 .pagehead.sl-head h1,.pagehead.sl-head p,.pagehead.sl-head .eyebrow-d{text-shadow:0 1px 3px rgba(5,14,30,.85),0 0 12px rgba(5,14,30,.7)}
+/* bulk search panel (sa-home.js): uses the details panel's frame (.sld) */
+.slb .sld-panel{width:min(920px,100%)}
+.slb-in{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);resize:vertical;min-height:120px}
+.slb-in:focus{border-color:var(--gold);outline:none}
+.slb-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:12px 0 4px}
+.slb-n{color:var(--muted);font-size:14.5px}
+.slb-scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px}
+.slb-tab{width:100%;border-collapse:collapse;font-size:14.5px}
+.slb-tab th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--paper);padding:8px 10px;white-space:nowrap}
+.slb-tab td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.slb-tab td span{display:block;font-size:13px;color:var(--muted)}
+.slb-tab .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slb-tab td.slb-q{font-weight:600;overflow-wrap:anywhere;min-width:110px}
+.slb-tab tbody tr:nth-child(even):not(.on){background:color-mix(in srgb,var(--paper) 80%,var(--card))}
+.slb-row.on td{background:var(--gold-tint)}
+.slb-miss{margin-top:16px;padding:12px 14px;border:1px dashed var(--line);border-radius:8px}
+.slb-miss p{margin-top:6px;word-break:break-word}
 .sl-empty{border:1px dashed var(--line);border-radius:10px;padding:44px 24px;text-align:center;margin-top:14px}
 .sl-empty h3{font-size:22px}
 .sl-empty p{color:var(--muted);margin:8px auto 0;max-width:36em}
