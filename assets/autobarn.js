@@ -256,7 +256,7 @@ function panePrices(){
   const all=[].concat(...Array.from(H.sug.values()),...Array.from(H.dirty.values()));
   const brands=Array.from(new Set(all.map(x=>String(x.b||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
   P().innerHTML=!rows.length?empty("No price list yet","Your prices appear here as soon as the South African range is priced for your account."):
-   `<div class="ab-filters"><label class="grow">Search<input id="ptext" type="search" placeholder="Part number, SAB number or description" value="${esc(H.ptext||"")}"></label>
+   `<div class="ab-filters"><label class="grow">Search<input id="ptext" type="search" placeholder="${by.has("Batteries")?"Part number, SABS number or description":"Part number or description"}" value="${esc(H.ptext||"")}"></label>
       <button type="button" class="btn line small" id="pall">${H.ranges.size===by.size?"Close all ranges":"Open all ranges"}</button>
       <button type="button" class="btn line small" id="pdl">Download price list</button><button type="button" class="btn line small" id="pup">Upload suggested prices</button><input type="file" id="pfile" accept=".xlsx" hidden></div>
     <p class="ab-lead">Tell us where a price should be. Type a price excl. VAT next to a part and the brand you compared it with. You can add up to ${MAXC} brands per part with “+ Add brand”. Or download the list, fill in the “Suggested price” and “Brand” columns (1 to ${MAXC}) and upload it. We use your prices to check ours against the market; they do not change a price.</p>
@@ -264,8 +264,8 @@ function panePrices(){
     ${Array.from(by.keys()).sort().map(rg=>{const list=by.get(rg).filter(hit),open=q?list.length>0:H.ranges.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],n=list.filter(r=>hasSug(r.pn)).length;
       if(q&&!list.length)return "";
       return `<details class="ab-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span>${exp&&!list.some(r=>r.avail>0)?`<span>Expected ${esc(monthOf(exp))}</span>`:""}${n?`<span class="ab-pill ok">${num(n)} suggested</span>`:""}</summary>
-        ${open?`<div class="ab-scroll"><table class="ab-table prices"><thead><tr><th>Part</th><th>SAB no.</th><th>Description</th><th class="n">Price excl. VAT</th><th class="n">VAT ${vatPct}%</th><th class="n">Price incl. VAT</th><th>Your suggested prices excl. VAT, and the brand compared</th><th class="n">Available</th></tr></thead><tbody>${list.map(r=>{const d=H.dirty.has(r.pn),l=filled(listOf(r.pn)),ps=l.length?l:[{p:"",b:""}];
-          return `<tr data-pn="${esc(r.pn)}"><td class="no"><a href="/part/${esc(r.pn)}/">${esc(r.pn)}</a></td><td>${esc(r.sab||"")}</td><td>${esc(r.desc||"")}</td><td class="n">${esc(money(r.price))}</td><td class="n">${esc(money(r.vat))}</td><td class="n">${esc(money(r.incl))}</td><td class="ab-pairs">${ps.map(x=>pairHtml(r.pn,x,d)).join("")}<button type="button" class="linkbtn ab-more"${ps.length>=MAXC?" hidden":""}>+ Add brand</button></td><td class="n">${r.avail>0?num(r.avail):`<span class="ab-dim">${r.order?(r.exp?"Coming soon, "+esc(monthOf(r.exp)):"Coming soon"):"0"}</span>`}</td></tr>`;}).join("")}</tbody></table></div>`:""}</details>`;}).join("")}
+        ${open?`<div class="ab-scroll"><table class="ab-table prices"><thead><tr><th>Part</th>${rg==="Batteries"?"<th>SABS no.</th>":""}<th>Description</th><th class="n">Price excl. VAT</th><th class="n">VAT ${vatPct}%</th><th class="n">Price incl. VAT</th><th>Your suggested prices excl. VAT, and the brand compared</th><th class="n">Available</th></tr></thead><tbody>${list.map(r=>{const d=H.dirty.has(r.pn),l=filled(listOf(r.pn)),ps=l.length?l:[{p:"",b:""}];
+          return `<tr data-pn="${esc(r.pn)}"><td class="no"><a href="/part/${esc(r.pn)}/">${esc(r.pn)}</a></td>${rg==="Batteries"?`<td>${esc(r.sab||"")}</td>`:""}<td>${esc(r.desc||"")}</td><td class="n">${esc(money(r.price))}</td><td class="n">${esc(money(r.vat))}</td><td class="n">${esc(money(r.incl))}</td><td class="ab-pairs">${ps.map(x=>pairHtml(r.pn,x,d)).join("")}<button type="button" class="linkbtn ab-more"${ps.length>=MAXC?" hidden":""}>+ Add brand</button></td><td class="n">${r.avail>0?num(r.avail):`<span class="ab-dim">${r.order?(r.exp?"Coming soon, "+esc(monthOf(r.exp)):"Coming soon"):"0"}</span>`}</td></tr>`;}).join("")}</tbody></table></div>`:""}</details>`;}).join("")}
     <div class="ab-save" id="psave"${H.dirty.size?"":" hidden"}><span id="pcount"></span><button type="button" class="btn gold" id="pgo">Save suggested prices</button><button type="button" class="linkbtn" id="pundo">Undo changes</button></div>`;
   if(!rows.length)return;
   const paintSave=()=>{const b=P().querySelector("#psave");b.hidden=!H.dirty.size;P().querySelector("#pcount").textContent=H.dirty.size+(H.dirty.size===1?" part changed":" parts changed")+", not saved";};
@@ -287,11 +287,11 @@ function panePrices(){
       if(td.querySelectorAll(".ab-pair").length>1)dv.remove();else{dv.querySelector(".ab-p").value="";dv.querySelector(".ab-brand").value="";}readRow(tr);}};
   P().querySelector("#pundo").onclick=()=>{H.dirty.clear();panePrices();};
   P().querySelector("#pgo").onclick=saveSug;
-  const head=["Stravik PN","SAB no.","Description","Range","Available","Price excl. VAT","VAT "+vatPct+"%","Price incl. VAT"],widths=[14,10,56,16,12,14,12,14];
+  const bat=rows.some(r=>r.range==="Batteries"),nob=(x,i)=>bat||i!==1,head=["Stravik PN","SABS no.","Description","Range","Available","Price excl. VAT","VAT "+vatPct+"%","Price incl. VAT"],widths=[14,10,56,16,12,14,12,14];
   for(let i=1;i<=MAXC;i++){head.push("Suggested price "+i,"Brand "+i);widths.push(16,20);}
-  P().querySelector("#pdl").onclick=()=>xlsx([{name:"Price list",widths,head,
+  P().querySelector("#pdl").onclick=()=>xlsx([{name:"Price list",widths:widths.filter(nob),head:head.filter(nob),
     rows:rows.slice().sort((a,b)=>a.range.localeCompare(b.range)||a.pn.localeCompare(b.pn)).map(r=>{const l=filled(listOf(r.pn)),o=[r.pn,r.sab||"",r.desc||"",r.range,r.avail,r.price,r.vat,r.incl];
-      for(let i=0;i<MAXC;i++){const x=l[i];o.push(x&&x.p!==""&&okP(x.p)?Number(x.p):"",x?x.b:"");}return o;})}],"Stravik_"+fileName(NAME)+"_price_list.xlsx");
+      for(let i=0;i<MAXC;i++){const x=l[i];o.push(x&&x.p!==""&&okP(x.p)?Number(x.p):"",x?x.b:"");}return o.filter(nob);})}],"Stravik_"+fileName(NAME)+"_price_list.xlsx");
   const file=P().querySelector("#pfile");P().querySelector("#pup").onclick=()=>file.click();
   file.onchange=async()=>{const f=file.files[0];file.value="";if(!f)return;
     try{const got=await readSug(f),known=new Set(rows.map(r=>r.pn));let n=0,skip=0;

@@ -142,7 +142,7 @@ function drawList(app,data){
   </div></div>
   <section class="block sa-body sl"><div class="sv-wm" aria-hidden="true"></div><div class="wrap" id="sl">
     <div class="sl-bar">
-      <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="Part number, SABS number, customer code, description or vehicle" value="${esc(L.text)}" autocomplete="off"></label>
+      <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="${names.includes("Batteries")?"Part number, SABS number, customer code, description or vehicle":"Part number, description or vehicle"}" value="${esc(L.text)}" autocomplete="off"></label>
       <button type="button" class="btn line sl-btn" id="slall"></button>
       <a class="sl-cart" id="slcart" href="#/cart"></a>
     </div>
@@ -156,7 +156,7 @@ function drawList(app,data){
     const bat=r.range==="Batteries",n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order?(r.exp?"Coming soon, "+esc(month(r.exp)):"Coming soon"):"Not in stock yet"}</span>`;
     return `<tr class="sl-row${n?" on":""}" data-pn="${esc(r.pn)}">
       <td class="sl-pn"><a href="${esc(cartItem(r).link)}" data-det="${esc(r.pn)}">${esc(r.pn)}</a></td>
-      <td class="sl-n sl-sab" data-l="SABS no.">${esc(r.sab)}${r.cc?`<span class="sl-cc">${esc(r.cc)}</span>`:""}</td>
+      ${bat?`<td class="sl-n sl-sab" data-l="SABS no.">${esc(r.sab)}${r.cc?`<span class="sl-cc">${esc(r.cc)}</span>`:""}</td>`:""}
       <td class="sl-desc"><span class="sl-d">${esc(r.desc)}</span><div class="sl-info" data-info="${esc(r.pn)}"${bat?" data-bat":""}>${infoHtml(L.info&&L.info[r.pn],r.pn,bat)}</div></td>${bat?specTds(L.info&&L.info[r.pn]):""}
       <td class="sl-n" data-l="Available">${where}</td>
       <td class="sl-n" data-l="Price excl. VAT"><b>${esc(money(r.price))}</b></td>
@@ -171,7 +171,7 @@ function drawList(app,data){
       shown+=list.length;
       const open=t?true:L.open.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],stocked=list.some(r=>r.avail>0),ordered=list.some(r=>r.order>0),inc=list.filter(r=>cart.has(r.pn)).length;
       return `<details class="sl-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span><span>${stocked?"In stock":ordered?(exp?"Coming soon, "+esc(month(exp)):"Coming soon"):"Not in stock yet"}</span><span class="sl-inc" data-inc${inc?"":" hidden"}>${inc} in your cart</span></summary>
-        ${open?`<div class="sl-scroll"><table class="sl-table${rg==="Batteries"?" sl-bat":""}"><thead><tr><th>Part</th><th class="sl-n">SABS no.<span class="sl-th2">Customer code</span></th><th>Description</th>${rg==="Batteries"?SPEC_COLS.map(c=>`<th${c[1]?` class="${c[1]}"`:""}>${c[0]}</th>`).join(""):""}<th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
+        ${open?`<div class="sl-scroll"><table class="sl-table${rg==="Batteries"?" sl-bat":""}"><thead><tr><th>Part</th>${rg==="Batteries"?`<th class="sl-n">SABS no.<span class="sl-th2">Customer code</span></th>`:""}<th>Description</th>${rg==="Batteries"?SPEC_COLS.map(c=>`<th${c[1]?` class="${c[1]}"`:""}>${c[0]}</th>`).join(""):""}<th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
     }).join("")||`<div class="sl-empty"><h3>No part matches “${esc(L.text.trim())}”</h3><p>Check the number, or search for less of it. The list holds the ${num(rows.length)} parts of your South Africa range.</p></div>`;
     root.querySelector("#slall").textContent=names.every(n=>L.open.has(n))?"Close all ranges":"Open all ranges";
     root.querySelector("#slall").hidden=!!t;
