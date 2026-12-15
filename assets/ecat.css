@@ -94,6 +94,7 @@ td .pnl{font-family:var(--disp);font-weight:700;font-size:16px}
 
 .more{display:block;margin:18px auto 0;height:42px;padding:0 22px;border:1px solid var(--navy);background:#fff;border-radius:4px;cursor:pointer;font-weight:600;color:var(--navy)}
 .more:hover{background:var(--navy);color:#fff}
+.more[hidden]{display:none}
 .empty{background:#fff;border:1px dashed #d9d2c3;border-radius:8px;padding:30px;text-align:center;color:var(--steel)}
 
 /* vehicles */
