@@ -87,7 +87,7 @@ function note(title,html){
 function store(d){
   document.title=(d.trading_name||d.company_name)+" | Stravik";
   const sa=SD().state.sa,landed=sa&&sa.parts_in_stock>0;
-  app.innerHTML=head(d.trading_name||d.company_name,sa?(landed?`${num(sa.parts_in_stock)} Stravik parts are in stock in South Africa for your store.`:`${num(sa.parts)} Stravik parts are on their way to South Africa${sa.expected_from?", first deliveries expected in "+esc(monthOf(sa.expected_from)):""}.`):"Your Stravik account.",d.head_office?d.head_office:FOR())+
+  app.innerHTML=head(d.trading_name||d.company_name,sa?(landed?`${num(sa.parts_in_stock)} Stravik parts are in stock in South Africa for your store.`:`${num(sa.parts)} Stravik parts are on their way to South Africa${sa.expected_from?", first deliveries expected in "+esc(monthOf(sa.expected_from)):""}.`):"Your Stravik account.",d.network&&d.network.name?String(d.network.name).replace(/\s*\(test\)\s*$/i,""):(d.head_office||FOR()))+
   `<div class="wrap ab-note"><div class="ab-go"><a class="btn gold" href="/">See your range and prices</a><a class="btn line" href="/#/cart">Your cart</a><a class="btn line" href="/#/dealer">Your orders</a></div>
    <p class="dhint">Signed in as ${esc(d.email)}. <button type="button" class="linkbtn" id="about">Sign out</button></p></div>`;
   app.querySelector("#about").onclick=signOut;

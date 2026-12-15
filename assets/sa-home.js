@@ -155,7 +155,7 @@ function drawList(app,data){
   const facts=num(rows.length)+(rows.length===1?" part":" parts")+" in "+num(names.length)+(names.length===1?" range":" ranges")+(landed?", "+num(data.parts_in_stock)+" in stock now":first?", first deliveries expected in "+esc(first):"");
   app.innerHTML=`
   <div class="pagehead sa-head sl-head" data-sa="home"><div class="wrap">
-    <div class="eyebrow-d">${esc(d.head_office||(d.network&&d.network.name)||"South Africa")}</div>
+    <div class="eyebrow-d">${esc(String((d.network&&d.network.name)||d.head_office||"South Africa").replace(/\s*\(test\)\s*$/i,""))}</div>
     <h1>${esc(d.trading_name||d.company_name||"Your Stravik range")}</h1>
     <p>Your Stravik range for South Africa: ${facts}. Open a range and set the quantity next to a part to put it in your cart.</p>
   </div></div>
