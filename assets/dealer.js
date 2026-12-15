@@ -620,7 +620,7 @@ async function cart(app){
   const store=[oneLine(d.store_address),d.city,d.province,d.postal_code,isSA(d.country)?"":d.country].filter(Boolean).join(", ");
   const ADDR=(store?[["Store",store]]:[]).concat(deliveryList(d).map(a=>["Delivery",oneLine(a)]));
   const first=ADDR.findIndex(a=>a[0]==="Delivery");   // as before: a registered delivery address is offered first
-  sec.innerHTML=`<div class="panel-head"><h2>Send order request</h2></div><style>.ctable.dot th:nth-child(n+3){text-align:right}@media (max-width:640px){.ctable.dot td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}}</style>
+  sec.innerHTML=`<div class="panel-head"><h2>Send order request</h2></div><style>.ctable.dot th:nth-child(n+3){text-align:right}.ctable.dot .drm{display:inline-block;margin-top:6px;font-size:13.5px}.ctable.dot .dqty input{width:54px}@media (max-width:640px){.ctable.dot td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}}</style>
     ${ok.length?`<table class="ctable dot"><thead><tr><th>Part</th><th>Qty</th>${VAT()?`<th>Price excl. VAT</th><th>VAT ${Math.round(VAT()*100)}% per unit</th><th>Price incl. VAT</th><th>Total excl. VAT</th>`:`<th>Price</th><th>Total</th>`}</tr></thead><tbody id="dotb"></tbody><tfoot id="dotf"></tfoot></table>`:""}
     ${!no.length?"":po?`<div class="dpad dnote dnolines"><p><b>${no.length} part${no.length===1?"":"s"}</b> not on your price list - you can send these with the request for price form:</p><ul>${no.map(l=>`<li><b>${esc(l.i.no)}</b>${cw(l)} ${esc(l.desc)}</li>`).join("")}</ul></div>`
       :`<p class="dpad dnote">${no.length} part${no.length===1?" is":"s are"} not in your price list (${esc(no.map(l=>l.i.no+(l.cond==="R"?" reman":"")).join(", "))})${d.categories?`: your account orders ${esc(d.categories.join(", "))} only`:""}. Send ${no.length===1?"it":"them"} with the request for price form instead.</p>`}
@@ -637,13 +637,29 @@ async function cart(app){
       <div class="status" id="o_st" role="alert"></div></form>`:""}`;
   const C=CUR(),V=VAT(),m=v=>esc(money(v,C)),r2=v=>Math.round(v*100)/100;
   const qty=l=>{const x=STV.Cart.items().find(x=>x.key===l.i.key);return (x||l.i).qty||1;};
-  const paint=()=>{const tb=sec.querySelector("#dotb");if(!tb)return;let tot=0,anyNull=false;
-    tb.innerHTML=ok.map(l=>{const q=qty(l),p=l.price,t=p==null?null:r2(p*q);if(t==null)anyNull=true;else tot=r2(tot+t);
-      return `<tr><td class="no">${esc(l.i.no)}${cw(l)}<div class="dsc">${esc(l.desc)}</div></td><td data-l="Qty">${q}</td><td data-l="${V?"Price excl. VAT":"Price"}">${p==null?'<span class="dhint">on request</span>':m(p)}</td>${V?`<td data-l="VAT per unit">${p==null?"":m(r2(p*V))}</td><td data-l="Price incl. VAT">${p==null?"":m(r2(p*(1+V)))}</td>`:""}<td data-l="${V?"Total excl. VAT":"Total"}">${t==null?"":m(t)}</td></tr>`;}).join("");
+  // the order lines are the cart: quantity (− / +, or typed) and Remove here; the "Parts" list above is hidden
+  // for a customer who can order everything in the cart
+  const rowTot=l=>l.price==null?null:r2(l.price*qty(l));
+  const foot=()=>{let tot=0,anyNull=false;ok.forEach(l=>{const t=rowTot(l);if(t==null)anyNull=true;else tot=r2(tot+t);});
     const more=anyNull?" + lines on request":"",vat=r2(tot*V);
     sec.querySelector("#dotf").innerHTML=V?`<tr><td colspan="5">Subtotal excl. VAT</td><td>${m(tot)}${more}</td></tr><tr><td colspan="5">VAT ${Math.round(V*100)}%</td><td>${m(vat)}</td></tr><tr><td colspan="5"><b>Total incl. VAT</b></td><td><b>${m(r2(tot+vat))}</b>${more}</td></tr>`
       :`<tr><td colspan="3">Total</td><td>${m(tot)}${more}</td></tr>`;};
+  const paint=()=>{const tb=sec.querySelector("#dotb");if(!tb)return;
+    tb.innerHTML=ok.map(l=>{const q=qty(l),p=l.price,t=rowTot(l);
+      return `<tr data-key="${esc(l.i.key)}"><td class="no">${esc(l.i.no)}${cw(l)}<div class="dsc">${esc(l.desc)}</div><button type="button" class="linkbtn drm">Remove</button></td><td data-l="Qty"><div class="sl-qty dqty"><button type="button" data-step="-1" aria-label="One less of ${esc(l.i.no)}"${q>1?"":" disabled"}>−</button><input type="text" inputmode="numeric" maxlength="5" value="${q}" aria-label="Quantity of ${esc(l.i.no)}"><button type="button" data-step="1" aria-label="One more of ${esc(l.i.no)}">+</button></div></td><td data-l="${V?"Price excl. VAT":"Price"}">${p==null?'<span class="dhint">on request</span>':m(p)}</td>${V?`<td data-l="VAT per unit">${p==null?"":m(r2(p*V))}</td><td data-l="Price incl. VAT">${p==null?"":m(r2(p*(1+V)))}</td>`:""}<td class="dtot" data-l="${V?"Total excl. VAT":"Total"}">${t==null?"":m(t)}</td></tr>`;}).join("");
+    foot();};
   paint();
+  {const ci=app.querySelector("#citems"),pp=ci&&ci.closest("section");if(pp)pp.style.display=ok.length&&!no.length&&STV.Cart.items().every(i=>i.no)?"none":"";}
+  const lineOf=tr=>ok.find(x=>x.i.key===tr.dataset.key);
+  const setQ=(tr,q)=>{const l=lineOf(tr);if(!l)return;q=Math.max(1,Math.min(99999,parseInt(q,10)||1));STV.Cart.set(l.i.key,"qty",q);
+    const inp=tr.querySelector(".dqty input");if(document.activeElement!==inp||String(inp.value)!==String(q))inp.value=q;
+    tr.querySelector("[data-step='-1']").disabled=q<=1;const t=rowTot(l);tr.querySelector(".dtot").innerHTML=t==null?"":m(t);foot();if(STV.cartPaint)STV.cartPaint();};
+  sec.onclick=e=>{const tr=e.target.closest("#dotb tr[data-key]");if(!tr)return;
+    const b=e.target.closest("button[data-step]");if(b){const l=lineOf(tr);if(l)setQ(tr,qty(l)+Number(b.dataset.step));return;}
+    if(e.target.closest(".drm")){const k=tr.dataset.key;STV.Cart.remove(k);const i=ok.findIndex(x=>x.i.key===k);if(i>=0)ok.splice(i,1);if(STV.cartPaint)STV.cartPaint();
+      if(!ok.length)window.dispatchEvent(new HashChangeEvent("hashchange"));else{tr.remove();foot();}}};
+  sec.oninput=e=>{const i=e.target.closest(".dqty input");if(!i)return;i.value=i.value.replace(/\D/g,"");if(i.value!==""&&+i.value>0)setQ(i.closest("tr"),i.value);};
+  sec.addEventListener("focusout",e=>{const i=e.target.closest&&e.target.closest(".dqty input");if(i&&(i.value===""||+i.value<1))setQ(i.closest("tr"),1);});
   const ci=app.querySelector("#citems");if(ci)ci.addEventListener("change",()=>setTimeout(paint,0));
   const f=sec.querySelector("#dof");if(!f)return;
   const as=f.querySelector("#o_as"),adb=f.querySelector("#o_adb"),ad=f.querySelector("#o_ad");
