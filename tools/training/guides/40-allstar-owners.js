@@ -51,7 +51,7 @@ module.exports = {
       K.section(1, "What All Star is", "Rewards for stores that sell Stravik, and for the All Stars Heroes behind the counter.",
         K.boxes([
           { icon: "store", big: "1–3%", t: "Your store's reward", s: "On all your Stravik sales of the quarter: 1% at Bronze, 2% at Silver, 3% at Gold.", navy: 1 },
-          { icon: "people", big: "2%", t: "Your Heroes' share", s: "Every month your Heroes share 2% of your Stravik sales, split by who sold what. 4% in the first 60 days after your first delivery." },
+          { icon: "people", big: "2%", t: "Your Heroes' share", s: "Every month your Heroes share 2% of your Stravik sales, split by who sold what. With your store's reward, never more than 5% in total." },
           { icon: "star", big: "R 1,000", t: "Store of the Month", s: "For the Heroes of the best store in each class. Store of the Quarter adds R 2,500." },
         ]) +
         K.h3("Your quarterly target") +

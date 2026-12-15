@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T14:57:29.049Z",
+ "updated": "2026-12-15T12:16:43.991Z",
  "guides": [
   {
    "id": "independent-stores",
@@ -54,11 +54,11 @@
    "summary": "For store owners on All Star: the rewards, adding Heroes, the monthly sales report, statements and paying Heroes.",
    "internal": false,
    "pages": 11,
-   "size": 622259,
+   "size": 622262,
    "file": "allstar-owners.pdf",
    "thumb": "allstar-owners.jpg",
    "edition": "Edition December 2026",
-   "built": "2026-12-01",
+   "built": "2026-12-15",
    "order": 40
   },
   {
@@ -69,11 +69,11 @@
    "summary": "For counter staff (All Stars Heroes): signing in with mobile and PIN, their reward, badges and confirming payments.",
    "internal": false,
    "pages": 5,
-   "size": 492830,
+   "size": 492676,
    "file": "allstar-heroes.pdf",
    "thumb": "allstar-heroes.jpg",
    "edition": "Edition December 2026",
-   "built": "2026-12-01",
+   "built": "2026-12-15",
    "order": 50
   },
   {

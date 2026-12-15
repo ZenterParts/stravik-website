@@ -21,7 +21,7 @@ module.exports = {
     });
     const mine = K.phone({
       url: "stravikparts.com/allstar/",
-      body: `<div class="ph-h">Sipho</div><div class="m-note"><b>Your reward for February</b><span style="font:700 12pt var(--disp);color:#8a6326">R 412.30</span><br>42 Stravik parts you sold, with the 4% launch booster.<br><span class="m-badge wait">Being checked: approved by the 10th</span></div>
+      body: `<div class="ph-h">Sipho</div><div class="m-note"><b>Your reward for February</b><span style="font:700 12pt var(--disp);color:#8a6326">R 412.30</span><br>42 Stravik parts you sold.<br><span class="m-badge wait">Being checked: approved by the 10th</span></div>
         <div class="ph-sec">Top Hero at your store in February</div><p class="m-muted">1st of 3 Heroes</p><div class="ph-sec">Your badges in Q1 2027</div><div class="m-row" style="color:#b98a45">${[1, 2, 3].map(() => `<span class="m-badge gold" style="padding:.6mm">${K.icon("star")}</span>`).join("")}</div>
         <div class="ph-sec">Store of the Month race</div><p class="m-muted">Your store is leading its class: R 1,000 extra for its Heroes if it stays on top.</p>`,
     });
@@ -29,7 +29,7 @@ module.exports = {
       K.section(1, "What you earn", "Your store shares part of its Stravik sales with the people who sell them.",
         K.boxes([
           { icon: "people", big: "2%", t: "Your share", s: "Every month the Heroes at your store share 2% of the store's Stravik sales, split by who sold what.", navy: 1 },
-          { icon: "bolt", big: "4%", t: "Launch booster", s: "In the first 60 days after your store's first Stravik delivery, the share is 4%." },
+          { icon: "bolt", big: "Monthly", t: "Paid every month", s: "Your store owner pays you through payroll once the month's sales report is approved." },
           { icon: "star", big: "R 1,000", t: "Store of the Month", s: "Extra for the Heroes of the best store in its class. Store of the Quarter adds R 2,500." },
         ]) +
         K.cols(
