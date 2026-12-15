@@ -91,7 +91,7 @@ const inCart=()=>{const m=new Map();try{Cart().items().forEach(i=>{if(i.key)m.se
 function listRows(data){
   const P=SD().state.prices,pm=P&&P.map,vat=P&&P.vat?Number(P.vat):0;if(!pm)return [];
   return data.stock.filter(x=>pm.has(x[0])).map(x=>{const p=Number(pm.get(x[0]).p);
-    return {pn:x[0],avail:Number(x[1]||0),order:Number(x[2]||0),exp:x[3],range:x[4],desc:x[5]||"",price:p,vat:Math.round(p*vat*100)/100,incl:Math.round(p*(1+vat)*100)/100};});
+    return {pn:x[0],avail:Number(x[1]||0),order:Number(x[2]||0),exp:x[3],range:x[4],desc:x[5]||"",sab:x[6]||"",price:p,vat:Math.round(p*vat*100)/100,incl:Math.round(p*(1+vat)*100)/100};});
 }
 const cartItem=r=>({key:r.pn,no:r.pn,cat:r.range,desc:r.desc,link:(r.range==="Filters"?"/filter/":"/part/")+encodeURIComponent(r.pn)+"/",kind:r.range==="Filters"?"filter":"std"});
 const cut=(t,n)=>t.length>n?t.slice(0,n-1).replace(/[\s,;]+$/,"")+"…":t;
@@ -124,7 +124,7 @@ function drawList(app,data){
   </div></div>
   <section class="block sa-body sl"><div class="wrap" id="sl">
     <div class="sl-bar">
-      <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="Part number, description, OE number or vehicle" value="${esc(L.text)}" autocomplete="off"></label>
+      <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="Part number, SAB number, description, OE number or vehicle" value="${esc(L.text)}" autocomplete="off"></label>
       <button type="button" class="btn line sl-btn" id="slall"></button>
       <a class="sl-cart" id="slcart" href="#/cart"></a>
     </div>
@@ -132,12 +132,13 @@ function drawList(app,data){
   </div></section>`;
   const root=app.querySelector("#sl"),box=root.querySelector("#sllist");
   const q=()=>L.text.trim().toLowerCase();
-  const hit=r=>{const t=q();return !t||(r.pn+" "+r.desc+" "+infoText(L.info&&L.info[r.pn])).toLowerCase().indexOf(t)>=0;};
+  const hit=r=>{const t=q();return !t||(r.pn+" "+r.sab+" "+r.desc+" "+infoText(L.info&&L.info[r.pn])).toLowerCase().indexOf(t)>=0;};
 
   function row(r,cart){
-    const n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order&&r.exp?"Expected "+esc(month(r.exp)):"On order"}</span>`;
+    const n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order&&r.exp?"Expected "+esc(month(r.exp)):r.order?"On order":"Not in stock yet"}</span>`;
     return `<tr class="sl-row${n?" on":""}" data-pn="${esc(r.pn)}">
       <td class="sl-pn"><a href="${esc(cartItem(r).link)}">${esc(r.pn)}</a></td>
+      <td class="sl-n sl-sab" data-l="SAB no.">${esc(r.sab)}</td>
       <td class="sl-desc"><span class="sl-d">${esc(r.desc)}</span><div class="sl-info" data-info="${esc(r.pn)}">${infoHtml(L.info&&L.info[r.pn])}</div></td>
       <td class="sl-n" data-l="Available">${where}</td>
       <td class="sl-n" data-l="Price excl. VAT"><b>${esc(money(r.price))}</b></td>
@@ -150,9 +151,9 @@ function drawList(app,data){
     box.innerHTML=names.map(rg=>{
       const list=by.get(rg).filter(hit);if(t&&!list.length)return "";
       shown+=list.length;
-      const open=t?true:L.open.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],stocked=list.some(r=>r.avail>0),inc=list.filter(r=>cart.has(r.pn)).length;
-      return `<details class="sl-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span><span>${stocked?"In stock":exp?"Expected "+esc(month(exp)):"On order"}</span><span class="sl-inc" data-inc${inc?"":" hidden"}>${inc} in your cart</span></summary>
-        ${open?`<div class="sl-scroll"><table class="sl-table"><thead><tr><th>Part</th><th>Description</th><th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
+      const open=t?true:L.open.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],stocked=list.some(r=>r.avail>0),ordered=list.some(r=>r.order>0),inc=list.filter(r=>cart.has(r.pn)).length;
+      return `<details class="sl-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span><span>${stocked?"In stock":exp?"Expected "+esc(month(exp)):ordered?"On order":"Not in stock yet"}</span><span class="sl-inc" data-inc${inc?"":" hidden"}>${inc} in your cart</span></summary>
+        ${open?`<div class="sl-scroll"><table class="sl-table"><thead><tr><th>Part</th><th class="sl-n">SAB no.</th><th>Description</th><th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
     }).join("")||`<div class="sl-empty"><h3>No part matches “${esc(L.text.trim())}”</h3><p>Check the number, or search for less of it. The list holds the ${num(rows.length)} parts of your South Africa range.</p></div>`;
     root.querySelector("#slall").textContent=names.every(n=>L.open.has(n))?"Close all ranges":"Open all ranges";
     root.querySelector("#slall").hidden=!!t;
