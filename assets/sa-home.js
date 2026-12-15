@@ -93,18 +93,19 @@ const inCart=()=>{const m=new Map();try{Cart().items().forEach(i=>{if(i.key)m.se
 function listRows(data){
   const P=SD().state.prices,pm=P&&P.map,vat=P&&P.vat?Number(P.vat):0;if(!pm)return [];
   return data.stock.filter(x=>pm.has(x[0])).map(x=>{const p=Number(pm.get(x[0]).p);
-    return {pn:x[0],avail:Number(x[1]||0),order:Number(x[2]||0),exp:x[3],range:x[4],desc:x[5]||"",sab:x[6]||"",price:p,vat:Math.round(p*vat*100)/100,incl:Math.round(p*(1+vat)*100)/100};});
+    return {pn:x[0],avail:Number(x[1]||0),order:Number(x[2]||0),exp:x[3],range:x[4],desc:x[5]||"",sab:x[6]||"",cc:x[7]||"",price:p,vat:Math.round(p*vat*100)/100,incl:Math.round(p*(1+vat)*100)/100};});
 }
 const cartItem=r=>({key:r.pn,no:r.pn,cat:r.range,desc:r.desc,link:(r.range==="Filters"?"/filter/":"/part/")+encodeURIComponent(r.pn)+"/",kind:r.range==="Filters"?"filter":"std"});
+const sabs=t=>String(t==null?"":t).replace(/\bSAB\b/g,"SABS");
 const cut=(t,n)=>t.length>n?t.slice(0,n-1).replace(/[\s,;]+$/,"")+"…":t;
 // info: [technical details, [OE numbers], [cross-references], [vehicles], number of vehicles]
 function infoHtml(i,pn){
   if(!i)return "";
-  const oe=(i[1]||[]).join(", "),xr=(i[2]||[]).join(", "),dw=/(^|; )Drawing: /.test(i[0]||"");
+  const oe=(i[1]||[]).join(", "),xr=sabs((i[2]||[]).join(", ")),dw=/(^|; )Drawing: /.test(i[0]||"");
   return (i[0]?`<span class="sl-t">${esc(i[0])}</span>`:"")+(oe?`<span class="sl-t"><b>OE</b> ${esc(cut(oe,170))}</span>`:"")+(xr?`<span class="sl-t"><b>Replaces</b> ${esc(xr)}</span>`:"")+
     `<button type="button" class="sl-det" data-det="${esc(pn)}">${i[4]?"Vehicle applications, technical details":"Technical details"}${dw?" and drawing":""} ›</button>`;
 }
-const infoText=i=>!i?"":[i[0]||"",(i[1]||[]).join(" "),(i[2]||[]).join(" "),(i[3]||[]).join(" ")].join(" ");
+const infoText=i=>!i?"":[i[0]||"",(i[1]||[]).join(" "),sabs((i[2]||[]).join(" ")),(i[3]||[]).join(" ")].join(" ");
 function loadInfo(){
   const id=dealer()&&dealer().id;
   if(L.infoFor!==id){L.infoFor=id;L.info=null;L.infoP=null;}
@@ -126,7 +127,7 @@ function drawList(app,data){
   </div></div>
   <section class="block sa-body sl"><div class="wrap" id="sl">
     <div class="sl-bar">
-      <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="Part number, SAB number, description, OE number or vehicle" value="${esc(L.text)}" autocomplete="off"></label>
+      <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="Part number, SABS number, customer code, description or vehicle" value="${esc(L.text)}" autocomplete="off"></label>
       <button type="button" class="btn line sl-btn" id="slall"></button>
       <a class="sl-cart" id="slcart" href="#/cart"></a>
     </div>
@@ -134,13 +135,13 @@ function drawList(app,data){
   </div></section>`;
   const root=app.querySelector("#sl"),box=root.querySelector("#sllist");
   const q=()=>L.text.trim().toLowerCase();
-  const hit=r=>{const t=q();return !t||(r.pn+" "+r.sab+" "+r.desc+" "+infoText(L.info&&L.info[r.pn])).toLowerCase().indexOf(t)>=0;};
+  const hit=r=>{const t=q();return !t||(r.pn+" "+r.sab+" "+r.cc+" "+r.desc+" "+infoText(L.info&&L.info[r.pn])).toLowerCase().indexOf(t)>=0;};
 
   function row(r,cart){
     const n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order?(r.exp?"Coming soon, "+esc(month(r.exp)):"Coming soon"):"Not in stock yet"}</span>`;
     return `<tr class="sl-row${n?" on":""}" data-pn="${esc(r.pn)}">
       <td class="sl-pn"><a href="${esc(cartItem(r).link)}" data-det="${esc(r.pn)}">${esc(r.pn)}</a></td>
-      <td class="sl-n sl-sab" data-l="SAB no.">${esc(r.sab)}</td>
+      <td class="sl-n sl-sab" data-l="SABS no.">${esc(r.sab)}${r.cc?`<span class="sl-cc">${esc(r.cc)}</span>`:""}</td>
       <td class="sl-desc"><span class="sl-d">${esc(r.desc)}</span><div class="sl-info" data-info="${esc(r.pn)}">${infoHtml(L.info&&L.info[r.pn],r.pn)}</div></td>
       <td class="sl-n" data-l="Available">${where}</td>
       <td class="sl-n" data-l="Price excl. VAT"><b>${esc(money(r.price))}</b></td>
@@ -155,7 +156,7 @@ function drawList(app,data){
       shown+=list.length;
       const open=t?true:L.open.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],stocked=list.some(r=>r.avail>0),ordered=list.some(r=>r.order>0),inc=list.filter(r=>cart.has(r.pn)).length;
       return `<details class="sl-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span><span>${stocked?"In stock":ordered?(exp?"Coming soon, "+esc(month(exp)):"Coming soon"):"Not in stock yet"}</span><span class="sl-inc" data-inc${inc?"":" hidden"}>${inc} in your cart</span></summary>
-        ${open?`<div class="sl-scroll"><table class="sl-table"><thead><tr><th>Part</th><th class="sl-n">SAB no.</th><th>Description</th><th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
+        ${open?`<div class="sl-scroll"><table class="sl-table"><thead><tr><th>Part</th><th class="sl-n">SABS no.<span class="sl-th2">Customer code</span></th><th>Description</th><th class="sl-n">Available</th><th class="sl-n">Price excl. VAT</th><th class="sl-n">VAT ${vatPct}%</th><th class="sl-n">Price incl. VAT</th><th class="sl-n">Quantity</th></tr></thead><tbody>${list.map(r=>row(r,cart)).join("")}</tbody></table></div>`:""}</details>`;
     }).join("")||`<div class="sl-empty"><h3>No part matches “${esc(L.text.trim())}”</h3><p>Check the number, or search for less of it. The list holds the ${num(rows.length)} parts of your South Africa range.</p></div>`;
     root.querySelector("#slall").textContent=names.every(n=>L.open.has(n))?"Close all ranges":"Open all ranges";
     root.querySelector("#slall").hidden=!!t;
@@ -218,7 +219,7 @@ function drawList(app,data){
     return (ws.length?'<p class="sld-n">'+num(list.length)+" of "+num(dapps.length)+"</p>":"")+'<table class="sld-tab"><thead><tr><th>Vehicle</th><th>Years</th><th>Fitment</th></tr></thead><tbody>'+out.join("")+"</tbody></table>";
   }
   function detHtml(d,r){
-    dapps=d.apps||[];
+    dapps=(d.apps||[]).map(a=>{const b=a.slice();if(b[3])b[3]=sabs(b[3]);return b;});
     const bat=r.range==="Batteries",specs=(d.specs||[]).filter(s=>s[0]!=="Drawing"&&s[0]!=="Catalogue page");
     const ph=bat&&typeof BAT_PHOTO!=="undefined"&&BAT_PHOTO.exact?BAT_PHOTO.exact[r.pn]:null,dw=bat&&/^D\d{2}$/.test(d.drawing||"")?d.drawing:null;
     const pics=(ph?'<figure class="sld-fig"><img src="'+IMGB+ph+'.webp" alt="Stravik '+esc(r.pn)+'"><figcaption>Photo for illustration</figcaption></figure>':"")+
@@ -227,10 +228,10 @@ function drawList(app,data){
     const nav=[dapps.length?'<button type="button" data-jump="sld-veh">Vehicle applications ('+num(dapps.length)+")</button>":"",specs.length?'<button type="button" data-jump="sld-spec">Technical details</button>':"",dw?'<button type="button" data-jump="sld-pic">Drawing</button>':""].filter(Boolean);
     return buyHtml(r)+(nav.length>1?'<nav class="sld-nav" aria-label="On this part">'+nav.join("")+"</nav>":"")+(pics?'<div class="sld-pics'+(ph&&dw?" two":"")+'" id="sld-pic">'+pics+"</div>":"")+
       (specs.length?'<section class="sld-sec" id="sld-spec"><h3>Technical details</h3><dl class="sld-spec">'+specs.map(s=>"<dt>"+esc(s[0])+"</dt><dd>"+esc(s[1])+"</dd>").join("")+(specs.length%2?'<dt class="pad"></dt><dd class="pad"></dd>':"")+"</dl></section>":"")+
-      ((d.xr||[]).length?'<section class="sld-sec"><h3>Replaces</h3>'+chips(d.xr)+"</section>":"")+
+      ((d.xr||[]).length?'<section class="sld-sec"><h3>Replaces</h3>'+chips(d.xr.map(sabs))+"</section>":"")+
       ((d.oe||[]).length?'<section class="sld-sec"><h3>OE numbers</h3>'+chips(d.oe)+"</section>":"")+
       '<section class="sld-sec" id="sld-veh"><h3>Vehicle applications <span class="sld-cnt">'+num(dapps.length)+"</span></h3>"+
-      (dapps.length>8?'<input type="search" class="sld-vq" placeholder="Filter by make, model, year or SAB number" aria-label="Filter the vehicle applications" autocomplete="off">':"")+
+      (dapps.length>8?'<input type="search" class="sld-vq" placeholder="Filter by make, model, year or SABS number" aria-label="Filter the vehicle applications" autocomplete="off">':"")+
       '<div class="sld-apps">'+appsHtml("")+"</div></section>";
   }
   function openDet(pn,from){

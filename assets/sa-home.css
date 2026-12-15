@@ -55,6 +55,8 @@
 .sl-more summary::-webkit-details-marker{display:none}
 .sl-more[open] summary{margin-bottom:2px}
 .sl-dim{color:var(--muted)}
+.sl-cc{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.sl-th2{display:block;font-size:11.5px;font-weight:500}
 .sl-row.on td{background:var(--gold-tint)}
 .sl-q{width:1%}
 .sl-qty{display:inline-flex;align-items:stretch;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
