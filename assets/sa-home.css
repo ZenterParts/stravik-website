@@ -65,6 +65,64 @@
 .sl-qty input:focus{outline:none;background:var(--gold-tint)}
 .sl-qty:focus-within{border-color:var(--gold)}
 .sl-row.on .sl-qty{border-color:var(--gold-deep)}
+/* details panel: one part with its vehicle applications, technical details and drawing (sa-home.js) */
+.sl-det{display:inline-block;margin-top:3px;padding:0;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--gold-deep);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.sl-det:hover{color:var(--ink)}
+html.sld-lock{overflow:hidden}
+.sld{position:fixed;inset:0;z-index:200}
+.sld[hidden]{display:none}
+.sld-back{position:absolute;inset:0;background:rgba(11,32,61,.45);opacity:0;transition:opacity .2s}
+.sld-panel{position:absolute;top:0;right:0;bottom:0;width:min(660px,100%);background:var(--white);box-shadow:-12px 0 40px rgba(11,32,61,.25);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;outline:none}
+.sld.in .sld-back{opacity:1}
+.sld.in .sld-panel{transform:none}
+@media (prefers-reduced-motion:reduce){.sld-back,.sld-panel{transition:none}}
+.sld-head{display:flex;align-items:flex-start;gap:14px;padding:18px 22px 16px;border-bottom:1px solid var(--line);background:var(--paper)}
+.sld-ti{flex:1;min-width:0}
+.sld-pn{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;color:var(--ink)}
+.sld-desc{margin-top:4px;font-weight:600;color:var(--ink);font-size:15.5px}
+.sld-x{flex:none;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+.sld-x:hover{border-color:var(--ink)}
+.sld-body{flex:1;overflow-y:auto;padding:18px 22px 40px;overscroll-behavior:contain}
+.sld-buy{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.sld-buy.on{background:var(--gold-tint);border-color:var(--gold)}
+.sld-prices{display:flex;flex-wrap:wrap;gap:8px 22px;font-variant-numeric:tabular-nums;font-size:15px}
+.sld-prices span,.sld-q>span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.sld-prices .sl-dim{display:inline;font-size:15px}
+.sld-q>span{margin-bottom:3px}
+.sld-load{color:var(--muted);margin-top:22px}
+.sld-retry{border:0;background:none;padding:0;font:inherit;color:var(--gold-deep);text-decoration:underline;cursor:pointer}
+.sld-pics{display:grid;gap:12px;margin-top:18px}
+.sld-pics.two{grid-template-columns:1fr 1.6fr}
+.sld-fig{margin:0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.sld-fig img{width:100%;height:auto;max-height:260px;object-fit:contain;display:block}
+.sld-fig figcaption{font-size:12.5px;color:#5b6475}
+.sld-fig figcaption a{color:#8a6326}
+.sld-sec{margin-top:24px}
+.sld-sec h3{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sld-cnt{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--gold-tint);color:var(--gold-deep)}
+.sld-spec{display:grid;grid-template-columns:max-content 1fr max-content 1fr;gap:1px;margin:0;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14.5px}
+.sld-spec dt,.sld-spec dd{margin:0;padding:7px 12px;background:var(--card)}
+.sld-spec dt{color:var(--muted);background:var(--paper)}
+.sld-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sld-nav button{font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.sld-nav button:hover{border-color:var(--gold);color:var(--gold-deep)}
+.sld-sec,.sld-pics{scroll-margin-top:12px}
+.sld-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sld-chips span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;background:var(--card)}
+.sld-vq{width:100%;font:inherit;font-size:15px;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);margin-bottom:10px}
+.sld-vq:focus{border-color:var(--gold);outline:none}
+.sld-n{font-size:13px;color:var(--muted);margin:0 0 6px}
+.sld-tab{width:100%;border-collapse:collapse;font-size:14px}
+.sld-tab thead th{text-align:left;font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line)}
+.sld-tab .sld-mk th{text-align:left;padding:12px 10px 6px;font-family:var(--display);font-size:16px;color:var(--ink);border-bottom:1px solid var(--line);background:var(--paper)}
+.sld-tab td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.sld-tab td span{display:block;font-size:12.5px;color:var(--muted)}
+.sld-yr{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sld-fit{white-space:nowrap}
+.sld-fit em{display:block;font-style:normal;font-size:12px;font-weight:600}
+.sld-fit em.rec{color:#2f7a3e}
+.sld-fit em.alt{color:var(--muted)}
+@media (max-width:640px){.sld-pics.two{grid-template-columns:1fr}.sld-spec{grid-template-columns:max-content 1fr}.sld-spec .pad{display:none}.sld-head{padding:14px 16px}.sld-body{padding:14px 16px 32px}.sld-fit{white-space:normal}}
 .sl-empty{border:1px dashed var(--line);border-radius:10px;padding:44px 24px;text-align:center;margin-top:14px}
 .sl-empty h3{font-size:22px}
 .sl-empty p{color:var(--muted);margin:8px auto 0;max-width:36em}

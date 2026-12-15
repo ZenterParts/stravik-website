@@ -10,6 +10,8 @@
 // South African range in one list, one section per range that opens and closes, each part with its technical details,
 // OE numbers, price excl. VAT, VAT, price incl. VAT, availability and a quantity with minus and plus that fills the cart.
 // The technical details come from stravik_sa_parts_info(), which answers the same customers as stravik_sa_stock().
+// A part number (or the link under a part) opens a details panel: every vehicle application, the technical details,
+// the drawing and the quantity, from stravik_sa_part_detail(p_pn).
 (function(){
 const SA_GROUPS=["T1","T2","T3","T4","T5","PREF"];
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -96,11 +98,11 @@ function listRows(data){
 const cartItem=r=>({key:r.pn,no:r.pn,cat:r.range,desc:r.desc,link:(r.range==="Filters"?"/filter/":"/part/")+encodeURIComponent(r.pn)+"/",kind:r.range==="Filters"?"filter":"std"});
 const cut=(t,n)=>t.length>n?t.slice(0,n-1).replace(/[\s,;]+$/,"")+"…":t;
 // info: [technical details, [OE numbers], [cross-references], [vehicles], number of vehicles]
-function infoHtml(i){
+function infoHtml(i,pn){
   if(!i)return "";
-  const oe=(i[1]||[]).join(", "),xr=(i[2]||[]).join(", "),veh=(i[3]||[]).join(", "),more=Math.max(0,(i[4]||0)-(i[3]||[]).length);
-  return (i[0]?`<span class="sl-t">${esc(i[0])}</span>`:"")+(oe?`<span class="sl-t"><b>OE</b> ${esc(cut(oe,170))}</span>`:"")+
-    (xr||veh?`<details class="sl-more"><summary>Cross-references and vehicles</summary>${xr?`<span class="sl-t"><b>Replaces</b> ${esc(xr)}</span>`:""}${veh?`<span class="sl-t"><b>Fits</b> ${esc(veh)}${more?", and "+num(more)+" more":""}</span>`:""}</details>`:"");
+  const oe=(i[1]||[]).join(", "),xr=(i[2]||[]).join(", "),dw=/(^|; )Drawing: /.test(i[0]||"");
+  return (i[0]?`<span class="sl-t">${esc(i[0])}</span>`:"")+(oe?`<span class="sl-t"><b>OE</b> ${esc(cut(oe,170))}</span>`:"")+(xr?`<span class="sl-t"><b>Replaces</b> ${esc(xr)}</span>`:"")+
+    `<button type="button" class="sl-det" data-det="${esc(pn)}">${i[4]?"Vehicle applications, technical details":"Technical details"}${dw?" and drawing":""} ›</button>`;
 }
 const infoText=i=>!i?"":[i[0]||"",(i[1]||[]).join(" "),(i[2]||[]).join(" "),(i[3]||[]).join(" ")].join(" ");
 function loadInfo(){
@@ -137,9 +139,9 @@ function drawList(app,data){
   function row(r,cart){
     const n=cart.get(r.pn)||0,where=r.avail>0?`<b>${num(r.avail)}</b>`:`<span class="sl-dim">${r.order?(r.exp?"Coming soon, "+esc(month(r.exp)):"Coming soon"):"Not in stock yet"}</span>`;
     return `<tr class="sl-row${n?" on":""}" data-pn="${esc(r.pn)}">
-      <td class="sl-pn"><a href="${esc(cartItem(r).link)}">${esc(r.pn)}</a></td>
+      <td class="sl-pn"><a href="${esc(cartItem(r).link)}" data-det="${esc(r.pn)}">${esc(r.pn)}</a></td>
       <td class="sl-n sl-sab" data-l="SAB no.">${esc(r.sab)}</td>
-      <td class="sl-desc"><span class="sl-d">${esc(r.desc)}</span><div class="sl-info" data-info="${esc(r.pn)}">${infoHtml(L.info&&L.info[r.pn])}</div></td>
+      <td class="sl-desc"><span class="sl-d">${esc(r.desc)}</span><div class="sl-info" data-info="${esc(r.pn)}">${infoHtml(L.info&&L.info[r.pn],r.pn)}</div></td>
       <td class="sl-n" data-l="Available">${where}</td>
       <td class="sl-n" data-l="Price excl. VAT"><b>${esc(money(r.price))}</b></td>
       <td class="sl-n" data-l="VAT ${vatPct}%">${esc(money(r.vat))}</td>
@@ -186,10 +188,96 @@ function drawList(app,data){
     if(e.key==="Enter"){e.preventDefault();const all=Array.from(box.querySelectorAll(".sl-qty input")),n=all[all.indexOf(i)+1];if(n){n.focus();n.select();}}});
   box.addEventListener("focusin",e=>{const i=e.target.closest(".sl-qty input");if(i)i.select();});
   root.querySelector("#slall").onclick=()=>{if(names.every(n=>L.open.has(n)))L.open.clear();else names.forEach(n=>L.open.add(n));keep();paint();};
+  // ---------- details panel: one part with every vehicle application, the technical details and the drawing ----------
+  {const old=document.getElementById("sld");if(old)old.remove();document.documentElement.classList.remove("sld-lock");}
+  const dz=document.createElement("div");dz.className="sld";dz.id="sld";dz.hidden=true;
+  dz.innerHTML='<div class="sld-back" data-close></div><aside class="sld-panel" role="dialog" aria-modal="true" aria-labelledby="sld-t" tabindex="-1"><header class="sld-head"><div class="sld-ti"><div class="sld-pn" id="sld-t"></div><div class="sld-desc"></div></div><button type="button" class="sld-x" data-close aria-label="Close details">×</button></header><div class="sld-body"></div></aside>';
+  document.body.appendChild(dz);
+  const panel=dz.querySelector(".sld-panel"),dbody=dz.querySelector(".sld-body"),IMGB="/assets/img/batteries/";
+  let dpn=null,dcur=null,dback=null,dapps=[];
+  if(!L.det)L.det=new Map();
+  function loadDet(pn){const k=(dealer()&&dealer().id)+"|"+pn;if(L.det.has(k))return L.det.get(k);
+    const p=SD().client().then(c=>c.rpc("stravik_sa_part_detail",{p_pn:pn})).then(r=>{if(r.error)throw r.error;if(!r.data)throw new Error("No details for "+pn);return r.data;}).catch(e=>{L.det.delete(k);throw e;});
+    L.det.set(k,p);return p;}
+  function buyHtml(r){
+    const n=inCart().get(r.pn)||0,where=r.avail>0?"<b>"+num(r.avail)+"</b>":'<span class="sl-dim">'+(r.order?(r.exp?"Coming soon, "+esc(month(r.exp)):"Coming soon"):"Not in stock yet")+"</span>";
+    return '<div class="sld-buy'+(n?" on":"")+'" data-pn="'+esc(r.pn)+'"><div class="sld-prices"><div><span>Available</span>'+where+'</div><div><span>Price excl. VAT</span><b>'+esc(money(r.price))+'</b></div><div><span>VAT '+vatPct+'%</span>'+esc(money(r.vat))+'</div><div><span>Price incl. VAT</span>'+esc(money(r.incl))+'</div></div>'+
+      '<div class="sld-q"><span>Quantity</span><div class="sl-qty"><button type="button" data-step="-1" aria-label="One less of '+esc(r.pn)+'"'+(n?"":" disabled")+'>−</button><input type="text" inputmode="numeric" maxlength="5" value="'+(n||"")+'" placeholder="0" aria-label="Quantity of '+esc(r.pn)+' in your cart"><button type="button" data-step="1" aria-label="One more of '+esc(r.pn)+'">+</button></div></div></div>';
+  }
+  // apps: [make, model, years, fitment code, Recommended / Alternative, vehicle group, engine, fuel]
+  function appsHtml(t){
+    if(!dapps.length)return '<p class="sl-dim">No vehicle applications are listed for this part yet.</p>';
+    const ws=String(t||"").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const list=ws.length?dapps.filter(a=>{const s=a.filter(Boolean).join(" ").toLowerCase();return ws.every(w=>s.indexOf(w)>=0);}):dapps;
+    if(!list.length)return '<p class="sl-dim">No vehicle matches “'+esc(String(t).trim())+'”.</p>';
+    let mk=null;const out=[];
+    list.forEach(a=>{
+      if(a[0]!==mk){mk=a[0];out.push('<tr class="sld-mk"><th colspan="3">'+esc(mk||"Other")+'</th></tr>');}
+      const extra=[a[6],a[7]].filter(Boolean).join(", "),grp=a[5]&&a[5]!=="Passenger Cars & SUVs"?a[5]:"";
+      out.push('<tr><td>'+esc(a[1]||a[0]||"")+(extra?"<span>"+esc(extra)+"</span>":"")+(grp?"<span>"+esc(grp)+"</span>":"")+'</td><td class="sld-yr">'+esc(a[2]||"")+'</td><td class="sld-fit">'+esc(a[3]||"")+(a[4]?'<em class="'+(/^alt/i.test(a[4])?"alt":"rec")+'">'+esc(a[4])+"</em>":"")+"</td></tr>");});
+    return (ws.length?'<p class="sld-n">'+num(list.length)+" of "+num(dapps.length)+"</p>":"")+'<table class="sld-tab"><thead><tr><th>Vehicle</th><th>Years</th><th>Fitment</th></tr></thead><tbody>'+out.join("")+"</tbody></table>";
+  }
+  function detHtml(d,r){
+    dapps=d.apps||[];
+    const bat=r.range==="Batteries",specs=(d.specs||[]).filter(s=>s[0]!=="Drawing"&&s[0]!=="Catalogue page");
+    const ph=bat&&typeof BAT_PHOTO!=="undefined"&&BAT_PHOTO.exact?BAT_PHOTO.exact[r.pn]:null,dw=bat&&/^D\d{2}$/.test(d.drawing||"")?d.drawing:null;
+    const pics=(ph?'<figure class="sld-fig"><img src="'+IMGB+ph+'.webp" alt="Stravik '+esc(r.pn)+'"><figcaption>Photo for illustration</figcaption></figure>':"")+
+      (dw?'<figure class="sld-fig dw"><a href="'+IMGB+"dwg/"+dw+'.jpg" target="_blank" rel="noopener"><img src="'+IMGB+"dwg/"+dw+'.jpg" alt="Technical drawing '+dw+'"></a><figcaption>Technical drawing '+dw+' · <a href="'+IMGB+"dwg/"+dw+'.jpg" target="_blank" rel="noopener">open full size</a></figcaption></figure>':"");
+    const chips=a=>'<div class="sld-chips">'+a.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>";
+    const nav=[dapps.length?'<button type="button" data-jump="sld-veh">Vehicle applications ('+num(dapps.length)+")</button>":"",specs.length?'<button type="button" data-jump="sld-spec">Technical details</button>':"",dw?'<button type="button" data-jump="sld-pic">Drawing</button>':""].filter(Boolean);
+    return buyHtml(r)+(nav.length>1?'<nav class="sld-nav" aria-label="On this part">'+nav.join("")+"</nav>":"")+(pics?'<div class="sld-pics'+(ph&&dw?" two":"")+'" id="sld-pic">'+pics+"</div>":"")+
+      (specs.length?'<section class="sld-sec" id="sld-spec"><h3>Technical details</h3><dl class="sld-spec">'+specs.map(s=>"<dt>"+esc(s[0])+"</dt><dd>"+esc(s[1])+"</dd>").join("")+(specs.length%2?'<dt class="pad"></dt><dd class="pad"></dd>':"")+"</dl></section>":"")+
+      ((d.xr||[]).length?'<section class="sld-sec"><h3>Replaces</h3>'+chips(d.xr)+"</section>":"")+
+      ((d.oe||[]).length?'<section class="sld-sec"><h3>OE numbers</h3>'+chips(d.oe)+"</section>":"")+
+      '<section class="sld-sec" id="sld-veh"><h3>Vehicle applications <span class="sld-cnt">'+num(dapps.length)+"</span></h3>"+
+      (dapps.length>8?'<input type="search" class="sld-vq" placeholder="Filter by make, model, year or SAB number" aria-label="Filter the vehicle applications" autocomplete="off">':"")+
+      '<div class="sld-apps">'+appsHtml("")+"</div></section>";
+  }
+  function openDet(pn,from){
+    const r=rows.find(x=>x.pn===pn);if(!r)return;
+    dpn=dcur=pn;if(from)dback=from;dapps=[];
+    dz.querySelector(".sld-pn").textContent=pn;dz.querySelector(".sld-desc").textContent=r.desc;
+    dbody.innerHTML=buyHtml(r)+'<p class="sld-load">Loading the vehicles and technical details…</p>';dbody.scrollTop=0;
+    dz.hidden=false;document.documentElement.classList.add("sld-lock");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>dz.classList.add("in")));panel.focus({preventScroll:true});
+    loadDet(pn).then(d=>{if(dpn!==pn)return;dbody.innerHTML=detHtml(d,r);}).catch(e=>{console.error(e);if(dpn!==pn)return;const l=dbody.querySelector(".sld-load");if(l)l.innerHTML='The details could not be loaded. <button type="button" class="sld-retry">Try again</button>';});
+  }
+  function closeDet(){
+    if(dz.hidden||!dpn)return;dpn=null;dz.classList.remove("in");document.documentElement.classList.remove("sld-lock");
+    setTimeout(()=>{if(!dpn)dz.hidden=true;},230);if(dback&&dback.isConnected)dback.focus({preventScroll:true});
+  }
+  L.closeDet=closeDet;
+  if(!L.hcBound){L.hcBound=true;window.addEventListener("hashchange",()=>{if(L.closeDet)L.closeDet();});}
+  // quantity in the panel: the same cart line as the list, so the list row follows
+  function dq(w,n){
+    n=Math.max(0,Math.min(99999,parseInt(n,10)||0));setQty(w,n);
+    const tr=Array.from(box.querySelectorAll("tr.sl-row")).find(x=>x.dataset.pn===w.dataset.pn);
+    if(tr){const i=tr.querySelector("input");i.value=n||"";tr.classList.toggle("on",n>0);tr.querySelector("[data-step='-1']").disabled=!n;}
+  }
+  dz.addEventListener("click",e=>{
+    if(e.target.closest("[data-close]")){closeDet();return;}
+    if(e.target.closest(".sld-retry")){openDet(dcur);return;}
+    const j=e.target.closest("[data-jump]");if(j){const t=dz.querySelector("#"+j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    const b=e.target.closest("button[data-step]");if(b){const w=b.closest(".sld-buy");dq(w,(inCart().get(w.dataset.pn)||0)+Number(b.dataset.step));}
+  });
+  dz.addEventListener("input",e=>{
+    const i=e.target.closest(".sl-qty input");if(i){i.value=i.value.replace(/\D/g,"");dq(i.closest(".sld-buy"),i.value);return;}
+    const v=e.target.closest(".sld-vq");if(v)dz.querySelector(".sld-apps").innerHTML=appsHtml(v.value);
+  });
+  dz.addEventListener("focusin",e=>{const i=e.target.closest(".sl-qty input");if(i)i.select();});
+  dz.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){e.preventDefault();closeDet();return;}
+    if(e.key==="Tab"){const f=Array.from(panel.querySelectorAll("a[href],button:not([disabled]),input")).filter(x=>x.offsetParent!==null);if(!f.length)return;
+      const a=f[0],z=f[f.length-1],act=document.activeElement;
+      if(e.shiftKey&&(act===a||act===panel)){e.preventDefault();z.focus();}else if(!e.shiftKey&&act===z){e.preventDefault();a.focus();}}
+  });
+  box.addEventListener("click",e=>{const a=e.target.closest("[data-det]");if(!a)return;
+    if(a.tagName==="A"&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0))return;
+    e.preventDefault();openDet(a.dataset.det,a);});
   let tm=0;root.querySelector("#slq").oninput=e=>{L.text=e.target.value;keep();clearTimeout(tm);tm=setTimeout(paint,200);};
   paint();
   // the technical details arrive after the list is on screen: fill them in, and search again if someone is searching
-  if(!L.info)loadInfo().then(i=>{if(!i||!root.isConnected)return;if(q())paint();else box.querySelectorAll("[data-info]").forEach(el=>{el.innerHTML=infoHtml(i[el.dataset.info]);});});
+  if(!L.info)loadInfo().then(i=>{if(!i||!root.isConnected)return;if(q())paint();else box.querySelectorAll("[data-info]").forEach(el=>{el.innerHTML=infoHtml(i[el.dataset.info],el.dataset.info);});});
 }
 
 // Called by the router for the home route. Returns true when this page has taken the route (the South Africa page or
