@@ -1307,6 +1307,6 @@ form.enq input.locked{cursor:not-allowed;opacity:.85;border-style:dashed}
 .bdsc{margin:0 0 6px;font-family:var(--display);letter-spacing:.02em;color:var(--ink,#0b203d)}
 
 /* Stravik watermark behind the price lists (sa-home.js store list, autobarn.js head office price list) */
-.sv-wm{position:fixed;inset:0;margin:auto;width:min(64vw,560px);height:min(58vw,500px);background:url(/assets/img/logo-mark.webp) center/contain no-repeat;opacity:.06;filter:grayscale(1);z-index:15;pointer-events:none}
-:root[data-theme="dark"] .sv-wm{opacity:.08;filter:grayscale(1) brightness(2.2)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sv-wm{opacity:.08;filter:grayscale(1) brightness(2.2)}}
+.sv-wm{position:fixed;inset:0;margin:auto;width:min(64vw,560px);height:min(58vw,500px);background:url(/assets/img/logo-mark.webp) center/contain no-repeat;opacity:.13;z-index:15;pointer-events:none}
+:root[data-theme="dark"] .sv-wm{opacity:.18}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sv-wm{opacity:.18}}
