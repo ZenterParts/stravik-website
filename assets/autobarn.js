@@ -256,7 +256,7 @@ function panePrices(){
   const all=[].concat(...Array.from(H.sug.values()),...Array.from(H.dirty.values()));
   const brands=Array.from(new Set(all.map(x=>String(x.b||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
   P().innerHTML=!rows.length?empty("No price list yet","Your prices appear here as soon as the South African range is priced for your account."):
-   `<div class="ab-filters"><label class="grow">Search<input id="ptext" type="search" placeholder="Part number, SAB number or description" value="${esc(H.ptext||"")}"></label>
+   `<div class="sv-wm" aria-hidden="true"></div><div class="ab-filters"><label class="grow">Search<input id="ptext" type="search" placeholder="Part number, SAB number or description" value="${esc(H.ptext||"")}"></label>
       <button type="button" class="btn line small" id="pall">${H.ranges.size===by.size?"Close all ranges":"Open all ranges"}</button>
       <button type="button" class="btn line small" id="pdl">Download price list</button><button type="button" class="btn line small" id="pup">Upload suggested prices</button><input type="file" id="pfile" accept=".xlsx" hidden></div>
     <p class="ab-lead">Tell us where a price should be. Type a price excl. VAT next to a part and the brand you compared it with. You can add up to ${MAXC} brands per part with “+ Add brand”. Or download the list, fill in the “Suggested price” and “Brand” columns (1 to ${MAXC}) and upload it. We use your prices to check ours against the market; they do not change a price.</p>

@@ -140,7 +140,7 @@ function drawList(app,data){
     <h1>${esc(d.trading_name||d.company_name||"Your Stravik range")}</h1>
     <p>Your Stravik range for South Africa: ${facts}. Open a range and set the quantity next to a part to put it in your cart.</p>
   </div></div>
-  <section class="block sa-body sl"><div class="wrap" id="sl">
+  <section class="block sa-body sl"><div class="sv-wm" aria-hidden="true"></div><div class="wrap" id="sl">
     <div class="sl-bar">
       <label class="sl-search"><span>Search</span><input id="slq" type="search" placeholder="Part number, SABS number, customer code, description or vehicle" value="${esc(L.text)}" autocomplete="off"></label>
       <button type="button" class="btn line sl-btn" id="slall"></button>
