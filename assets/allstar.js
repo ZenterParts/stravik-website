@@ -326,6 +326,10 @@ async function loadAll(){
   O.pics=await photoUrls((O.staff||[]).filter(x=>x.photo_at).map(x=>x.id));
 }
 const calcOf=id=>R.calc&&(R.calc.months||[]).find(m=>String(m.report_id)===String(id));
+// the store's reward for one month: its product value at the tier reached in that quarter (final when the quarter ends)
+const qStartOf=p=>{const m=/^(\d{4})-(\d{2})/.exec(p||"");return m?m[1]+"-"+String(Math.floor((+m[2]-1)/3)*3+1).padStart(2,"0")+"-01":"";};
+const storeRate=p=>{const q=((R.calc&&R.calc.quarters)||[]).find(x=>String(x.quarter).slice(0,10)===qStartOf(p));return q?Number(q.rate||0):0;};
+const storeRew=(r,c)=>!c||c.value_checked==null||r.status==="Rejected"?null:Math.round(Number(c.value_checked)*storeRate(r.period)*100)/100;
 // tell the Stravik team by email (stravik-dealer-mail): a report sent or changed, or a correction asked; it never blocks the store
 const notify=(action,id)=>{try{C.functions.invoke("stravik-dealer-mail",{body:{action,report_id:id}}).catch(()=>{});}catch(e){}};
 // how a report's status reads for the store
@@ -451,8 +455,8 @@ async function downloadBreakdown(){
     {name:"Sales",head:["Invoice date","Invoice number","Part number","Quantity","Value excl. VAT","Salesperson","Month","Stravik PN","Description","Range","Hero","Your buy price","At your buy price","Report"],
       widths:[13,16,16,10,15,20,14,13,50,16,22,14,16,26],fmts:{1:"dd/mm/yyyy",5:"#,##0.00",12:"#,##0.00",13:"#,##0.00"},
       rows:lines.map(l=>[day(l.date),l.invoice||"",l.code||l.pn,Number(l.qty),l.value==null?"":Number(l.value),l.salesperson||"",monthName(l.period),l.pn,l.desc||"",l.range||"",l.staff||"Not linked to a Hero",Number(l.price||0),Number(l.credited||0),STAT[l.status]||l.status])},
-    {name:"Months",head:["Month","Parts","Reported at your buy price","Product value","Quarter so far","% of target","Heroes' rewards","Report"],widths:[16,8,16,14,14,10,14,26],
-      rows:(B.months||[]).map(m=>{run+=Number(m.value||0);return [monthName(m.period),Number(m.units),Number(m.reported),Number(m.value),Number(run.toFixed(2)),T?Number((run/T*100).toFixed(1)):"",Number(m.pool),STAT[m.status]||m.status];})},
+    {name:"Months",head:["Month","Parts","Reported at your buy price","Product value","Quarter so far","% of target","Store reward","Heroes' rewards","Report"],widths:[16,8,16,14,14,10,14,14,26],
+      rows:(B.months||[]).map(m=>{run+=Number(m.value||0);return [monthName(m.period),Number(m.units),Number(m.reported),Number(m.value),Number(run.toFixed(2)),T?Number((run/T*100).toFixed(1)):"",Number((Number(m.value||0)*(reached?reached.rate:0)).toFixed(2)),Number(m.pool),STAT[m.status]||m.status];})},
     {name:"Ranges",head:["Range","Units","Product value"],widths:[24,10,16],rows:(B.ranges||[]).map(r=>[r.range,Number(r.units),Number(r.value)])},
     {name:"Parts",head:["Stravik PN","Description","Range","Units","Product value"],widths:[14,60,18,10,16],rows:(B.parts||[]).map(p=>[p.pn,p.desc||"",p.range||"",Number(p.units),Number(p.value)])},
     {name:"Heroes",head:["Hero","Parts","Product value","Reward"],widths:[28,10,16,12],rows:(B.heroes||[]).map(h=>[h.staff_id?names[h.staff_id]||"":"Not linked to a Hero",Number(h.units),Number(h.value),Number(h.share)])}],
@@ -706,7 +710,7 @@ function paneReports(){
       <input type="file" id="rfile" accept=".xlsx,.csv,.txt" hidden>
     </div>
     <p class="dhint">Sending a month again replaces that month's report until it is approved. <button type="button" class="linkbtn" id="rtpl">Download an empty template</button></p>
-    ${S.reports.length?`<h2 class="ab-h">Reports sent</h2><div class="ab-scroll"><table class="ab-table" id="rtab"><thead><tr><th>Month</th><th>Status</th><th class="n">Product value</th><th class="n">Heroes' rewards</th><th>Sent</th></tr></thead><tbody>${S.reports.map(r=>{const c=calcOf(r.id)||{};return `<tr class="ab-o" data-r="${r.id}" tabindex="0"><td class="no">${esc(monthName(r.period))}</td><td>${statPill(r)}${r.late?` <span class="ab-dim">late</span>`:""}</td><td class="n"><b>${esc(rand(c.value_checked))}</b></td><td class="n">${esc(rand(c.pool))}</td><td>${esc(day(r.submitted_at))}</td></tr>`;}).join("")}</tbody></table></div>`:""}
+    ${S.reports.length?`<h2 class="ab-h">Reports sent</h2><div class="ab-scroll"><table class="ab-table" id="rtab"><thead><tr><th>Month</th><th>Status</th><th class="n">Product value</th><th class="n">Store reward</th><th class="n">Heroes' rewards</th><th>Sent</th></tr></thead><tbody>${S.reports.map(r=>{const c=calcOf(r.id)||{};return `<tr class="ab-o" data-r="${r.id}" tabindex="0"><td class="no">${esc(monthName(r.period))}</td><td>${statPill(r)}${r.late?` <span class="ab-dim">late</span>`:""}</td><td class="n"><b>${esc(rand(c.value_checked))}</b></td><td class="n">${esc(rand(storeRew(r,c)))}</td><td class="n">${esc(rand(c.pool))}</td><td>${esc(day(r.submitted_at))}</td></tr>`;}).join("")}</tbody></table></div><p class="dhint">The store reward is at the tier your store has reached in that quarter so far; it is final when the quarter ends.</p>`:""}
   </section>`;
   P.querySelector("#rper").onchange=e=>{R.period=e.target.value;};
   const file=P.querySelector("#rfile");P.querySelector("#rup").onclick=()=>{R.period=P.querySelector("#rper").value;if(locked(R.period))return;file.click();};
@@ -743,8 +747,8 @@ async function openQuick(period){
 function qkTotals(){
   const Q=R.quick,price=new Map(Q.parts.map(p=>[p.pn,Number(p.price||0)]));let u=0,v=0;
   Q.rows.forEach((a,pn)=>a.forEach(x=>{u+=x.qty;v+=x.qty*(price.get(pn)||0);}));
-  const A=R.calc||{},boost=A.first_delivery&&new Date(new Date(A.first_delivery).getTime()+60*864e5)>new Date(Q.period+"-01");
-  return {u,v,pool:v*(boost?0.04:0.02),boost};
+  // the Heroes get 2% (no launch booster: 5% in total at most, up to 3% for the store)
+  return {u,v,pool:v*0.02,boost:false};
 }
 function qkBar(){
   const t=qkTotals(),el=app.querySelector("#qksave");if(!el)return;
@@ -870,7 +874,7 @@ function paneView(){
   const parts=new Map();L.forEach(l=>{let x=parts.get(l.pn);if(!x)parts.set(l.pn,x={pn:l.pn,d:l.desc,u:0,v:0});x.u+=l.qty;x.v+=Number(l.credited||0);});
   P.innerHTML=`<section class="as-panel"><p><button type="button" class="linkbtn" id="rback">← All reports</button></p>
     <h2 class="ab-h">${esc(monthName(r.period))} ${statPill(r)}</h2>
-    <p class="ab-lead">Product value <b>${esc(rand(c.value_checked))}</b> · rewards for your Heroes <b>${esc(rand(c.pool))}</b>.${Number(c.not_covered||0)>0.004?` <span class="ab-dim">${esc(rand(c.not_covered))} of what you reported is more than was invoiced to your store, so it does not count.</span>`:""}</p>
+    <p class="ab-lead">Product value <b>${esc(rand(c.value_checked))}</b> · your store's reward <b>${esc(rand(storeRew(r,c)))}</b> · rewards for your Heroes <b>${esc(rand(c.pool))}</b>.${Number(c.not_covered||0)>0.004?` <span class="ab-dim">${esc(rand(c.not_covered))} of what you reported is more than was invoiced to your store, so it does not count.</span>`:""}</p>
     <div class="ab-scroll"><table class="ab-table"><thead><tr><th>Hero</th><th class="n">Parts</th><th class="n">Product value</th><th class="n">Reward</th></tr></thead><tbody>${(c.people||[]).map(p=>`<tr><td>${p.name?`<b>${esc(p.name)}</b>`:`<span class="ab-dim">Not linked to a Hero</span>`}</td><td class="n">${num(p.units)}</td><td class="n">${esc(rand(p.value))}</td><td class="n"><b>${esc(rand(p.share))}</b></td></tr>`).join("")}</tbody></table></div>
     <h3 class="as-h3">Parts reported</h3><div class="ab-scroll"><table class="ab-table"><thead><tr><th>Part</th><th class="n">Units</th><th class="n">At your buy price</th></tr></thead><tbody>${Array.from(parts.values()).sort((a,b)=>b.v-a.v).map(x=>`<tr><td><b>${esc(x.pn)}</b> <span class="ab-dim">${esc(x.d||"")}</span></td><td class="n">${num(x.u)}</td><td class="n">${esc(rand(x.v))}</td></tr>`).join("")}</tbody></table></div>
     ${(()=>{const rs=sentOf(r.period.slice(0,7))||{};
