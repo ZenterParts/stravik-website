@@ -16,7 +16,7 @@
 .ab-note p{margin-top:16px}
 .ab-go{display:flex;flex-wrap:wrap;gap:12px}
 
-.ab-stats{background:#0b203d;color:#fff;border-bottom:4px solid #a97c42}
+.ab-stats{background:#0b203d url(/assets/img/waves.svg) center/100% 100% no-repeat;color:#fff;border-bottom:4px solid #a97c42}
 .ab-stats .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;padding-block:30px}
 .ab-stat b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(24px,2.7vw,36px);line-height:1.05;color:#d3a864;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ab-stat span{display:block;margin-top:6px;font-size:14.5px;color:#d6dbe6}
