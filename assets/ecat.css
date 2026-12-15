@@ -373,4 +373,4 @@ dl.sp dt{position:relative;display:flex;align-items:center;gap:5px}
 
 /* the price column of the list view (hidden for visitors: .np on #out) */
 table.list .eprice{font-size:15px;white-space:nowrap}
-.np table.list th:nth-child(3),.np table.list td:nth-child(3){display:none}
+.np table.list th:nth-child(14),.np table.list td:nth-child(14){display:none}

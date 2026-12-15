@@ -620,13 +620,13 @@ async function cart(app){
   const store=[oneLine(d.store_address),d.city,d.province,d.postal_code,isSA(d.country)?"":d.country].filter(Boolean).join(", ");
   const ADDR=(store?[["Store",store]]:[]).concat(deliveryList(d).map(a=>["Delivery",oneLine(a)]));
   const first=ADDR.findIndex(a=>a[0]==="Delivery");   // as before: a registered delivery address is offered first
-  sec.innerHTML=`<div class="panel-head"><h2>Send order request</h2></div>
-    ${ok.length?`<table class="ctable dot"><thead><tr><th>Part</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody id="dotb"></tbody><tfoot id="dotf"></tfoot></table>`:""}
+  sec.innerHTML=`<div class="panel-head"><h2>Send order request</h2></div><style>.ctable.dot th:nth-child(n+3){text-align:right}@media (max-width:640px){.ctable.dot td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}}</style>
+    ${ok.length?`<table class="ctable dot"><thead><tr><th>Part</th><th>Qty</th>${VAT()?`<th>Price excl. VAT</th><th>VAT ${Math.round(VAT()*100)}% per unit</th><th>Price incl. VAT</th><th>Total excl. VAT</th>`:`<th>Price</th><th>Total</th>`}</tr></thead><tbody id="dotb"></tbody><tfoot id="dotf"></tfoot></table>`:""}
     ${!no.length?"":po?`<div class="dpad dnote dnolines"><p><b>${no.length} part${no.length===1?"":"s"}</b> not on your price list - you can send these with the request for price form:</p><ul>${no.map(l=>`<li><b>${esc(l.i.no)}</b>${cw(l)} ${esc(l.desc)}</li>`).join("")}</ul></div>`
       :`<p class="dpad dnote">${no.length} part${no.length===1?" is":"s are"} not in your price list (${esc(no.map(l=>l.i.no+(l.cond==="R"?" reman":"")).join(", "))})${d.categories?`: your account orders ${esc(d.categories.join(", "))} only`:""}. Send ${no.length===1?"it":"them"} with the request for price form instead.</p>`}
     ${ok.length?`<form class="enq" id="dof" novalidate>
-      <div><label for="o_po">Your order / PO reference</label><input id="o_po" maxlength="60"></div>
-      <div><label for="o_rd">Requested delivery date (optional)</label><input id="o_rd" type="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}"></div>
+      <div><label for="o_po">Your order / PO reference</label><input id="o_po" maxlength="60" required><div class="err">Required.</div></div>
+      <div><label for="o_rd">Requested delivery date</label><input id="o_rd" type="date" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" required><div class="err">Required.</div></div>
       <div><label for="o_cn">Contact name</label><input id="o_cn" value="${esc(d.contact_name)}" required><div class="err">Required.</div></div>
       <div class="full"><label for="o_ph">Contact phone</label><input id="o_ph" type="tel" value="${esc(d.mobile||d.phone||"")}" required><div class="err">Required.</div></div>
       <div class="full"><label for="o_as">Deliver to</label><select id="o_as">${ADDR.map((a,i)=>`<option value="${i}"${i===(first<0?0:first)?" selected":""}>${esc(a[0]+": "+a[1])}</option>`).join("")}<option value="other"${ADDR.length?"":" selected"}>Another address…</option></select></div>
@@ -639,9 +639,9 @@ async function cart(app){
   const qty=l=>{const x=STV.Cart.items().find(x=>x.key===l.i.key);return (x||l.i).qty||1;};
   const paint=()=>{const tb=sec.querySelector("#dotb");if(!tb)return;let tot=0,anyNull=false;
     tb.innerHTML=ok.map(l=>{const q=qty(l),p=l.price,t=p==null?null:r2(p*q);if(t==null)anyNull=true;else tot=r2(tot+t);
-      return `<tr><td class="no">${esc(l.i.no)}${cw(l)}<div class="dsc">${esc(l.desc)}</div></td><td>${q}</td><td>${p==null?'<span class="dhint">on request</span>':m(p)}</td><td>${t==null?"":m(t)}</td></tr>`;}).join("");
+      return `<tr><td class="no">${esc(l.i.no)}${cw(l)}<div class="dsc">${esc(l.desc)}</div></td><td data-l="Qty">${q}</td><td data-l="${V?"Price excl. VAT":"Price"}">${p==null?'<span class="dhint">on request</span>':m(p)}</td>${V?`<td data-l="VAT per unit">${p==null?"":m(r2(p*V))}</td><td data-l="Price incl. VAT">${p==null?"":m(r2(p*(1+V)))}</td>`:""}<td data-l="${V?"Total excl. VAT":"Total"}">${t==null?"":m(t)}</td></tr>`;}).join("");
     const more=anyNull?" + lines on request":"",vat=r2(tot*V);
-    sec.querySelector("#dotf").innerHTML=V?`<tr><td colspan="3">Subtotal</td><td>${m(tot)}${more}</td></tr><tr><td colspan="3">VAT ${Math.round(V*100)}%</td><td>${m(vat)}</td></tr><tr><td colspan="3"><b>Total</b></td><td><b>${m(r2(tot+vat))}</b>${more}</td></tr>`
+    sec.querySelector("#dotf").innerHTML=V?`<tr><td colspan="5">Subtotal excl. VAT</td><td>${m(tot)}${more}</td></tr><tr><td colspan="5">VAT ${Math.round(V*100)}%</td><td>${m(vat)}</td></tr><tr><td colspan="5"><b>Total incl. VAT</b></td><td><b>${m(r2(tot+vat))}</b>${more}</td></tr>`
       :`<tr><td colspan="3">Total</td><td>${m(tot)}${more}</td></tr>`;};
   paint();
   const ci=app.querySelector("#citems");if(ci)ci.addEventListener("change",()=>setTimeout(paint,0));
@@ -651,7 +651,7 @@ async function cart(app){
   const deliverTo=()=>as.value==="other"?ad.value.trim():ADDR[+as.value][1];
   f.addEventListener("submit",async ev=>{
     ev.preventDefault();const st=f.querySelector("#o_st"),btn=f.querySelector("#o_go");st.classList.remove("show");
-    let first=null;["o_cn","o_ph","o_ad"].forEach(id=>{const el=f.querySelector("#"+id),bad=id==="o_ad"?!deliverTo():!el.value.trim();el.classList.toggle("invalid",bad);if(bad&&!first)first=el;});if(first){first.focus();return;}
+    let first=null;["o_po","o_rd","o_cn","o_ph","o_ad"].forEach(id=>{const el=f.querySelector("#"+id),bad=id==="o_ad"?!deliverTo():!el.value.trim();el.classList.toggle("invalid",bad);if(bad&&!first)first=el;});if(first){first.focus();return;}
     // one line per part and condition (the same part may be ordered new and remanufactured)
     const lines=[];ok.forEach(l=>{const q=qty(l),ex=lines.find(x=>x.pn===l.i.no&&x.cond===l.cond);if(ex)ex.qty+=q;else lines.push({pn:l.i.no,qty:q,cond:l.cond});});
     btn.disabled=true;btn.textContent="Sending…";
