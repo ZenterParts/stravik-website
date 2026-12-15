@@ -123,7 +123,7 @@ function hq(d){
   const D=H.data,stores=D.stores,reg=stores.filter(s=>s.registered).length;
   app.innerHTML=head((D.network&&D.network.name||NAME)+" head office","Every order your stores send to Stravik, the parts they order, your prices and the launch dates.",FOR())+
   `<section class="ab-stats" aria-label="Your network in numbers"><div class="wrap" id="abstats"></div></section>
-   <div class="wrap ab-dash">
+   <div class="sv-wm" aria-hidden="true"></div><div class="wrap ab-dash">
      <div class="ab-tabs" role="tablist">${tabs().map(x=>`<button type="button" role="tab" data-tab="${x[0]}" aria-selected="${x[0]===H.tab}">${esc(x[1])}</button>`).join("")}</div>
      <div id="abpane"></div>
      <p class="dhint ab-foot">Signed in as ${esc(d.email)}. <button type="button" class="linkbtn" id="about">Sign out</button></p>
@@ -256,7 +256,7 @@ function panePrices(){
   const all=[].concat(...Array.from(H.sug.values()),...Array.from(H.dirty.values()));
   const brands=Array.from(new Set(all.map(x=>String(x.b||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
   P().innerHTML=!rows.length?empty("No price list yet","Your prices appear here as soon as the South African range is priced for your account."):
-   `<div class="sv-wm" aria-hidden="true"></div><div class="ab-filters"><label class="grow">Search<input id="ptext" type="search" placeholder="Part number, SAB number or description" value="${esc(H.ptext||"")}"></label>
+   `<div class="ab-filters"><label class="grow">Search<input id="ptext" type="search" placeholder="Part number, SAB number or description" value="${esc(H.ptext||"")}"></label>
       <button type="button" class="btn line small" id="pall">${H.ranges.size===by.size?"Close all ranges":"Open all ranges"}</button>
       <button type="button" class="btn line small" id="pdl">Download price list</button><button type="button" class="btn line small" id="pup">Upload suggested prices</button><input type="file" id="pfile" accept=".xlsx" hidden></div>
     <p class="ab-lead">Tell us where a price should be. Type a price excl. VAT next to a part and the brand you compared it with. You can add up to ${MAXC} brands per part with “+ Add brand”. Or download the list, fill in the “Suggested price” and “Brand” columns (1 to ${MAXC}) and upload it. We use your prices to check ours against the market; they do not change a price.</p>
@@ -264,8 +264,8 @@ function panePrices(){
     ${Array.from(by.keys()).sort().map(rg=>{const list=by.get(rg).filter(hit),open=q?list.length>0:H.ranges.has(rg),exp=list.map(r=>r.exp).filter(Boolean).sort()[0],n=list.filter(r=>hasSug(r.pn)).length;
       if(q&&!list.length)return "";
       return `<details class="ab-range" data-range="${esc(rg)}"${open?" open":""}><summary><b>${esc(rg)}</b><span>${num(list.length)} ${list.length===1?"part":"parts"}</span>${exp&&!list.some(r=>r.avail>0)?`<span>Expected ${esc(monthOf(exp))}</span>`:""}${n?`<span class="ab-pill ok">${num(n)} suggested</span>`:""}</summary>
-        ${open?`<div class="ab-scroll"><table class="ab-table prices"><thead><tr><th>Part</th><th>SAB no.</th><th>Description</th><th class="n">Available</th><th class="n">Price excl. VAT</th><th class="n">VAT ${vatPct}%</th><th class="n">Price incl. VAT</th><th>Your suggested prices excl. VAT, and the brand compared</th></tr></thead><tbody>${list.map(r=>{const d=H.dirty.has(r.pn),l=filled(listOf(r.pn)),ps=l.length?l:[{p:"",b:""}];
-          return `<tr data-pn="${esc(r.pn)}"><td class="no"><a href="/part/${esc(r.pn)}/">${esc(r.pn)}</a></td><td>${esc(r.sab||"")}</td><td>${esc(r.desc||"")}</td><td class="n">${r.avail>0?num(r.avail):`<span class="ab-dim">${r.order?(r.exp?"Coming soon, "+esc(monthOf(r.exp)):"Coming soon"):"0"}</span>`}</td><td class="n">${esc(money(r.price))}</td><td class="n">${esc(money(r.vat))}</td><td class="n">${esc(money(r.incl))}</td><td class="ab-pairs">${ps.map(x=>pairHtml(r.pn,x,d)).join("")}<button type="button" class="linkbtn ab-more"${ps.length>=MAXC?" hidden":""}>+ Add brand</button></td></tr>`;}).join("")}</tbody></table></div>`:""}</details>`;}).join("")}
+        ${open?`<div class="ab-scroll"><table class="ab-table prices"><thead><tr><th>Part</th><th>SAB no.</th><th>Description</th><th class="n">Price excl. VAT</th><th class="n">VAT ${vatPct}%</th><th class="n">Price incl. VAT</th><th>Your suggested prices excl. VAT, and the brand compared</th><th class="n">Available</th></tr></thead><tbody>${list.map(r=>{const d=H.dirty.has(r.pn),l=filled(listOf(r.pn)),ps=l.length?l:[{p:"",b:""}];
+          return `<tr data-pn="${esc(r.pn)}"><td class="no"><a href="/part/${esc(r.pn)}/">${esc(r.pn)}</a></td><td>${esc(r.sab||"")}</td><td>${esc(r.desc||"")}</td><td class="n">${esc(money(r.price))}</td><td class="n">${esc(money(r.vat))}</td><td class="n">${esc(money(r.incl))}</td><td class="ab-pairs">${ps.map(x=>pairHtml(r.pn,x,d)).join("")}<button type="button" class="linkbtn ab-more"${ps.length>=MAXC?" hidden":""}>+ Add brand</button></td><td class="n">${r.avail>0?num(r.avail):`<span class="ab-dim">${r.order?(r.exp?"Coming soon, "+esc(monthOf(r.exp)):"Coming soon"):"0"}</span>`}</td></tr>`;}).join("")}</tbody></table></div>`:""}</details>`;}).join("")}
     <div class="ab-save" id="psave"${H.dirty.size?"":" hidden"}><span id="pcount"></span><button type="button" class="btn gold" id="pgo">Save suggested prices</button><button type="button" class="linkbtn" id="pundo">Undo changes</button></div>`;
   if(!rows.length)return;
   const paintSave=()=>{const b=P().querySelector("#psave");b.hidden=!H.dirty.size;P().querySelector("#pcount").textContent=H.dirty.size+(H.dirty.size===1?" part changed":" parts changed")+", not saved";};
@@ -337,9 +337,9 @@ function paneAllStar(){
 function paneLaunch(){
   const rs=H.data.ranges;
   P().innerHTML=!rs.length?empty("No launch dates yet","The ranges for South Africa appear here once their stock is on order."):
-   `<p class="ab-lead">The Stravik ranges for South Africa, in the order they land. Dates are when stock is expected at the warehouse in Kempton Park.</p>
+   `<p class="ab-lead">The Stravik ranges for South Africa, in the order they land. Expected is the month stock is due at the warehouse in Kempton Park.</p>
     <div class="ab-scroll"><table class="ab-table"><thead><tr><th>Range</th><th class="n">Parts</th><th class="n">Units on order</th><th class="n">Units in stock</th><th>Expected</th></tr></thead><tbody>${rs.map(r=>
-      `<tr><td><b>${esc(r.range)}</b></td><td class="n">${num(r.parts)}</td><td class="n">${num(r.on_order)}</td><td class="n">${num(r.available)}</td><td>${r.parts_in_stock>0?`<span class="ab-pill ok">In stock</span>`:esc(r.expected?day(r.expected):"To be confirmed")}</td></tr>`).join("")}</tbody>
+      `<tr><td><b>${esc(r.range)}</b></td><td class="n">${num(r.parts)}</td><td class="n">${num(r.on_order)}</td><td class="n">${num(r.available)}</td><td>${r.parts_in_stock>0?`<span class="ab-pill ok">In stock</span>`:esc(r.expected?monthOf(r.expected):"To be confirmed")}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td><b>All ranges</b></td><td class="n"><b>${num(rs.reduce((a,r)=>a+r.parts,0))}</b></td><td class="n"><b>${num(rs.reduce((a,r)=>a+Number(r.on_order),0))}</b></td><td class="n"><b>${num(rs.reduce((a,r)=>a+Number(r.available),0))}</b></td><td></td></tr></tfoot></table></div>
     <p><a class="btn line" href="/">Open the catalogue</a></p>`;
 }
