@@ -1708,6 +1708,19 @@ function gsResults(d,list,q,max,v){
 // old steering & suspension product pages now live in the catalogue
 const OLD_SS={"ball-joints":"ball-joints","tie-rod-ends":"tie-rod-ends","control-arms":"control-arms","wishbone-arms":"control-arms","trailing-arms":"control-arms","sway-bar-links":"stabiliser-links","anti-roll-bar-drop-links":"stabiliser-links","stabilizer-bar":"stabiliser-links","bushings":"bushes","sway-bar-bushings":"bushes","subframe-bushings":"bushes","engine-cradle-bushings":"bushes","strut-mount-top-mount":"strut-mounts","strut-bearing-mount":"strut-mounts","track-rod-drag-link":"drag-links","steering-rack":"rack-ends","steering-gear-box":"other-steering-parts","struts":"","springs":"","coilover-assembly":"","spring-seat":"","air-suspension-valve":"","bump-stop-jounce-bumper":"","steering-column":"","steering-shaft-intermediate-shaft":"inner-shafts","steering-pump":"","power-steering-reservoir":"","power-steering-hose":"","electronic-power-steering-eps-motor":"","radius-rods":"","panhard-rod":"","lateral-links":"","camber-kit":""};
 
+function authLinkError(p){
+  try{if(location.search)history.replaceState(history.state,"",location.pathname+location.hash);}catch(e){}
+  const used=p.get("error_code")==="otp_expired";
+  document.title=(used?"This link has expired":"That link didn't work")+" | Stravik";
+  app.innerHTML=`<div class="pagehead"><div class="wrap"><h1>${used?"This link has expired":"That link didn't work"}</h1>
+    <p>${used?"The links in our emails work once, and only for a limited time.":esc(p.get("error_description")||"Please try again.")}</p></div></div>
+    <section class="block"><div class="wrap" style="max-width:760px">
+      <p>If you have just confirmed your email address, it is confirmed: sign in with your email and password.</p>
+      <p>Otherwise sign in, or register again, and we'll send you a new link. To set a new password, choose "Forgot your password?" on the sign-in page.</p>
+      <p style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn gold" href="#/dealer">Sign in</a><a class="btn line" href="#/dealer?m=n">Register with us</a></p>
+    </div></section>`;
+  window.scrollTo(0,0);
+}
 function notFound(){app.innerHTML=`<div class="pagehead"><div class="wrap"><h1>Page not found</h1><p>That page doesn't exist. <a href="#/products" style="color:var(--gold-deep)">Browse our products</a> or <a href="#/" style="color:var(--gold-deep)">go to the home page</a>.</p></div></div>`;}
 
 // old battery catalogue links (#/batteries, #/batteries/<type>?q=…) open the battery e-catalogue page
@@ -1736,6 +1749,8 @@ function catNote(){const G=window.StravikGate;if(!G||!G.note)return;
   app.insertAdjacentHTML("afterbegin",G.note(st));}
 function route(){
   const raw=location.hash.replace(/^#/,"")||"/";
+  // a link from our emails that failed (Supabase sends back #error=...&error_code=...): say what happened
+  if(/^error=|(^|&)error_code=/.test(raw)){authLinkError(new URLSearchParams(raw));return;}
   const [path,qs]=raw.split("?");const params=new URLSearchParams(qs||"");
   const parts=path.split("/").filter(Boolean);
   const G=window.StravikGate;
