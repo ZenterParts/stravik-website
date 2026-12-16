@@ -158,7 +158,9 @@ function vehicleMatch(ix,mk,mo,yr){
 function numScore(c,vals){let best=0,hit="";vals.forEach(v=>{const k=fclean(v);if(!k)return;const s=k===c?3:k.startsWith(c)?2:(c.length>=4&&k.includes(c))?1:0;if(s>best){best=s;hit=v;}});return [best,hit];}
 function searchAll(q){
   q=pnRenamed(q)||q;   // renumbered parts: an old Stravik number finds the part under its new number
-  return Promise.all([loadSS(),loadFilters(),loadSA(),loadBR(),loadBAT(),loadGS(),loadStd()]).then(([ss,fl,sa,br,bt,gs,stdR])=>{
+  // a number is also looked up in Supabase (assets/gate.js, StravikData.find), so visitors find parts by OE or cross-reference number
+  const c0=fclean(q),nf=c0.length>=3&&/\d/.test(q)&&window.StravikData&&StravikData.find?StravikData.find(q).catch(()=>[]):Promise.resolve([]);
+  return Promise.all([loadSS(),loadFilters(),loadSA(),loadBR(),loadBAT(),loadGS(),loadStd(),nf]).then(([ss,fl,sa,br,bt,gs,stdR,hits])=>{
     const c=fclean(q),num=c.length>=3&&/\d/.test(q);let mode="text",S=[],F=[],A=[],B=[],T=[],G=[],std=[];
     if(num){
       ss.items.forEach(i=>{const f=[["Stravik number",[i.pn]],["OE number",i.oe]];let b=[0,"",""];f.forEach(([lab,v])=>{const r=numScore(c,v);if(r[0]>b[0])b=[r[0],r[1],lab];});if(b[0])S.push({i,score:b[0],on:b[2]+" "+b[1]});});
@@ -168,6 +170,9 @@ function searchAll(q){
       bt.items.forEach(i=>{const f=[["Stravik number",[i.pn]],["SAB number",i.sab]];let b=[0,"",""];f.forEach(([lab,v])=>{const r=numScore(c,v);if(r[0]>b[0])b=[r[0],r[1],lab];});if(b[0]>=2)T.push({i,score:b[0],on:b[2]+" "+b[1]});});
       gs.items.forEach(i=>{const f=[["Stravik number",[i.pn]],["OE number",i.oe],["Cross-reference",i.xr]];let b=[0,"",""];f.forEach(([lab,v])=>{const r=numScore(c,v);if(r[0]>b[0])b=[r[0],r[1],lab];});if(b[0])G.push({i,score:b[0],on:b[2]+" "+b[1]});});
       std=stdR.map(r=>({id:r.id,c:r.c,d:r.d,list:r.d.items.map(i=>{const f=[["Stravik number",[i.pn]],["OE number",i.oe],["Cross-reference",i.xr]];let b=[0,"",""];f.forEach(([lab,v])=>{const x=numScore(c,v);if(x[0]>b[0])b=[x[0],x[1],lab];});return b[0]?{i,score:b[0],on:b[2]+" "+b[1],hit:b[1]}:null;}).filter(Boolean)}));
+      if(hits&&hits.length){const H=new Map(hits.map(h=>[String(h.pn).toUpperCase(),h]));
+        const add=(arr,items)=>{const have=new Set(arr.map(x=>x.i.pn));(items||[]).forEach(i=>{const h=H.get(String(i.pn||"").toUpperCase());if(h&&!have.has(i.pn))arr.push({i,score:h.num?3:2,on:h.via+" "+(h.num||q),hit:h.num||""});});};
+        add(S,ss.items);add(F,fl.items);add(A,sa.items);add(B,br.items);add(T,bt.items);add(G,gs.items);std.forEach(r=>add(r.list,r.d.items));}
       if(S.length||F.length||A.length||B.length||T.length||G.length||std.some(r=>r.list.length))mode="number";
     }
     if(mode==="text"){const w=lc(q).split(/\s+/).filter(Boolean);std=stdR.map(r=>({id:r.id,c:r.c,d:r.d,list:r.d.items.filter(i=>w.every(t=>i.text.includes(t))).map(i=>({i,score:0}))}));S=ss.items.filter(i=>ssmatch(i,q)).map(i=>({i,score:0}));F=fl.items.filter(i=>fmatch(i,q)).map(i=>({i,score:0}));A=sa.items.filter(i=>samatch(i,q)).map(i=>({i,score:0}));B=br.items.filter(i=>brmatch(i,q)).map(i=>({i,score:0}));T=bt.items.filter(i=>batmatch(i,q)).map(i=>({i,score:0}));G=gs.items.filter(i=>gsmatch(i,q)).map(i=>({i,score:0}));}

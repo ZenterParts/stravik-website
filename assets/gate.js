@@ -74,7 +74,7 @@
 
   // the note on catalogue pages for visitors who don't see the OE and cross-reference numbers
   var NOTE_TXT={
-    none:["You're seeing the public catalogue.","Registered Stravik customers also see OE and cross-reference numbers, can search by them, and see their prices.",[["Register with us","/#/dealer?m=new"],["Sign in","/#/dealer"]]],
+    none:["You're seeing the public catalogue.","Registered Stravik customers also see the OE and cross-reference numbers of every part, and their prices.",[["Register with us","/#/dealer?m=new"],["Sign in","/#/dealer"]]],
     register:["You're seeing the public catalogue.","Register your business to see OE and cross-reference numbers and your prices.",[["Register your business","/#/dealer/register"]]],
     pending:["Your registration is with our team.","OE and cross-reference numbers and your prices appear here once your account is approved.",[["View your account","/#/dealer"]]],
     changes:["We need a few changes to your registration.","OE and cross-reference numbers and your prices appear here once your account is approved.",[["Update your registration","/#/dealer/register"]]],
@@ -135,6 +135,20 @@
       .then(function(r){if(!r.ok)throw new Error("Status "+r.status);return r.json();});
   }
   var fileJson=function(url){return fetch(url,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Status "+r.status);return r.json();});};
+  // the full catalogues of a signed-in customer or staff member, kept in the browser for an hour (per account)
+  var FULL="stravik-full-v1",FULL_AGE=36e5;
+  function sub(t){try{var p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(p+"===".slice((p.length+3)%4))).sub||"";}catch(e){return "";}}
+  function fullCached(url,get){
+    if(!window.caches)return get();
+    return token().then(function(t){
+      var who=t&&sub(t);if(!who)return get();
+      var key=location.origin+"/__full"+String(url).split("?")[0]+"?who="+encodeURIComponent(who);
+      return caches.open(FULL).then(function(c){return c.match(key).then(function(r){
+        if(r&&Date.now()-(+r.headers.get("x-at")||0)<FULL_AGE)return r.json();
+        return get().then(function(j){c.put(key,new Response(JSON.stringify(j),{headers:{"Content-Type":"application/json","x-at":String(Date.now())}})).catch(function(){});return j;});
+      });},function(){return get();});
+    },function(){return get();});
+  }
   var loadedOk=null;   // whether this page loaded its catalogue data as an approved customer (true) or as a visitor (false)
   function load(url){
     var f=RPC[String(url).split("?")[0]];
@@ -142,11 +156,16 @@
     return wait.then(function(){
       var ok=state()==="ok";if(loadedOk===null)loadedOk=ok;
       if(!f||!ok)return fileJson(url);
-      return rpc(f[0],f[1]).then(function(j){if(!j||typeof j!=="object")throw new Error("empty");return j;})
+      return fullCached(url,function(){return rpc(f[0],f[1]).then(function(j){if(!j||typeof j!=="object")throw new Error("empty");return j;});})
         .catch(function(){return fileJson(url);});
     });
   }
-  window.StravikData={load:load,rpc:rpc};
+  // number search for everyone (Find a part): which website parts carry an OE or cross-reference number
+  function find(q){
+    return fetch(SB+"/rest/v1/rpc/stravik_number_search",{method:"POST",headers:{apikey:ANON,Authorization:"Bearer "+ANON,"Content-Type":"application/json"},body:JSON.stringify({p_q:String(q||"")})})
+      .then(function(r){if(!r.ok)throw new Error("Status "+r.status);return r.json();}).then(function(a){return Array.isArray(a)?a:[];});
+  }
+  window.StravikData={load:load,rpc:rpc,find:find};
   // a visitor's search found nothing: say that OE and cross-reference search is for registered customers
   var NR_SEL=".noresults,.sc-empty";
   function nrNote(root){
@@ -154,7 +173,7 @@
     Array.prototype.forEach.call((root||document).querySelectorAll(NR_SEL),function(el){
       if(el.querySelector(".sv-nr"))return;
       var t=NOTE_TXT[st]||NOTE_TXT.none;
-      el.insertAdjacentHTML("beforeend",'<p class="sv-nr">Searching by OE or cross-reference number? That search is for registered Stravik customers. '+
+      el.insertAdjacentHTML("beforeend",'<p class="sv-nr">Registered Stravik customers also see the OE and cross-reference numbers of every part. '+
         t[2].map(function(b){return '<a href="'+b[1]+'">'+esc(b[0])+'</a>';}).join(" · ")+'</p>');
     });
   }
@@ -164,6 +183,7 @@
   });
   // signed in or out after a catalogue was loaded: load the page again, so the numbers appear or go
   document.addEventListener("stravik-prices",function(){
+    var s0=state();if(s0!=="ok"&&s0!=="wait"&&window.caches)caches.delete(FULL).catch(function(){});   // signed out: forget the full catalogues
     if(loadedOk===null)return;var st=state();if(st==="wait")return;
     if((st==="ok")!==loadedOk){loadedOk=null;location.reload();}
   });
