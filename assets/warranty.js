@@ -36,34 +36,47 @@ const list=fetch("/batteries.json").then(r=>r.json()).then(d=>{const T={};(d.typ
   (d.parts||[]).forEach((p,ix)=>{BAT[p[0]]={pn:p[0],ix,t:p[1],ser:p[2]||"",box:p[4]||"",desc:(T[p[1]]||"Battery")+" 12V "+p[5]+"Ah "+p[6]+"A (EN)"};});}).catch(()=>{BAT=null;});
 const startStopBattery=b=>!!b&&(b.t==="EFB"||b.t==="AGM"||/start-stop/i.test(b.ser));
 
-// ---------- battery: the Stravik battery number from the label, then the store's PO number for this sale
-let SN={ok:false};
+// ---------- battery: one form for every market. The country of sale decides what identifies the battery:
+// South Africa, for battery numbers whose labels carry a serial (public.stravik_serial_parts): the serial number, one registration each;
+// everywhere else: the Stravik battery number and the store's PO number for the sale.
+// The QR code on a South Africa label opens ?s=<serial no.>: country, battery number and serial are filled in and locked.
+let SN={ok:false},B=null,SERV=null,SP=null,LOCK=false,SRC="typed",snSeq=0;
 const P=new URLSearchParams(location.search),q=P.get("pn"),qs=P.get("s");
-// South Africa container 1: each battery has its own QR code (?s=<serial no.>) and is registered by serial, once
-let SER=null,SRC="qr",snSeq=0;
 const isSerial=v=>/^SV[A-Z0-9]{6}\d{4}[A-Z0-9]{5}$/.test(v);
-async function checkSn(){const el=$("w_snmsg"),seq=++snSeq;SN={ok:false};el.classList.remove("bad");el.textContent="Checking…";
-  try{const j=await rpc("stravik_serial_check",{p_serial:SER});await list;if(seq!==snSeq)return;
-    if(!j.found){el.classList.add("bad");el.textContent="We can't find serial number "+SER+". Check it against the label on the battery, or contact info@zenterparts.com with a photo of the label.";}
+const needSn=()=>LOCK||($("w_country").value==="South Africa"&&(!B||!SP||SP[B.pn]!=null));
+function sync(){const c=$("w_country").value,ns=needSn();show($("w_snrow"),ns);show($("w_porow"),!ns&&!!c);
+  if(ns&&!LOCK&&B&&SP&&SP[B.pn]&&!$("w_sn").value)$("w_sn").value=SP[B.pn];
+  SN=ns?(SERV&&(!B||SERV.pn===B.pn)?{ok:true,sn:SERV.sn,pn:SERV.pn,b:BAT&&BAT[SERV.pn]}:{ok:false}):(B?{ok:true,pn:B.pn,b:B.b}:{ok:false});
+  vehicles();tests();}
+function setB(pn){const el=$("w_pnmsg"),b=BAT&&BAT[pn];el.classList.remove("bad");B=b?{pn:b.pn,b}:null;
+  if(b){if($("w_pn").value!==b.pn)$("w_pn").value=b.pn;el.innerHTML=`<b>Stravik ${esc(b.desc)}</b>, battery ${esc(b.pn)}${b.ser?", "+esc(b.ser):""}`;}return !!b;}
+function checkPn(){if(LOCK)return;const el=$("w_pnmsg"),raw=$("w_pn").value,v=clean(raw);
+  if(isSerial(v)){$("w_country").value="South Africa";$("w_country").dispatchEvent(new Event("change"));$("w_pn").value=v.slice(0,8);$("w_sn").value=raw.trim().toUpperCase();setB(v.slice(0,8));checkSn();return;}
+  if(v.length<6){B=null;el.classList.remove("bad");el.textContent="";sync();return;}
+  if(!BAT){B=null;el.classList.add("bad");el.textContent="The battery list couldn't be loaded. Check your connection and reload the page.";sync();return;}
+  if(!setB(v)){el.classList.add("bad");el.textContent="We can't find Stravik battery number "+raw.trim()+". Check it against the battery label (for example SVGDK021).";}
+  else if($("w_sn").value&&clean($("w_sn").value).slice(0,8)!==B.pn){$("w_sn").value="";SERV=null;$("w_snmsg").textContent="";}
+  sync();}
+async function checkSn(){const el=$("w_snmsg"),raw=$("w_sn").value.trim(),seq=++snSeq;SERV=null;el.classList.remove("bad");
+  if(!isSerial(clean(raw))){el.textContent="";sync();return;}
+  el.textContent="Checking…";
+  try{const j=await rpc("stravik_serial_check",{p_serial:raw});await list;if(seq!==snSeq)return;
+    if(!j.found){el.classList.add("bad");el.textContent="We can't find serial number "+raw+". Check it against the label on the battery, or contact info@zenterparts.com with a photo of the label.";}
     else if(j.registered){el.classList.add("bad");el.textContent="This battery was already registered"+(j.registered_on?" on "+dmy(j.registered_on):"")+". Each battery can be registered once.";}
     else if(j.void){el.classList.add("bad");el.textContent="This serial number can't be registered. Contact info@zenterparts.com.";}
-    else{const b=BAT&&BAT[j.app_pn||j.pn];SN={ok:true,sn:j.serial||SER,pn:j.pn,b};if(j.serial){SER=j.serial;$("w_sn").value=j.serial;}
-      el.innerHTML=`<b>Stravik ${esc(b?b.desc:j.pn)}</b>, battery ${esc(j.pn)}${b&&b.ser?", "+esc(b.ser):""}`;}
+    else if(B&&!LOCK&&j.pn!==B.pn){el.classList.add("bad");el.textContent="This serial number is for battery "+j.pn+", not "+B.pn+". Check both against the label.";}
+    else{SERV={sn:j.serial||raw,pn:j.pn};if(j.serial)$("w_sn").value=j.serial;if(!B||LOCK)setB(j.pn)||($("w_pn").value=j.pn);el.textContent="";}
   }catch(e){if(seq===snSeq){el.classList.add("bad");el.textContent="The serial number couldn't be checked. Check your connection and try again.";}}
-  vehicles();tests();}
-function serialMode(v,src){SER=String(v).toUpperCase().trim().slice(0,30);SRC=src;$("w_sn").value=SER;show($("w_snrow"),true);show($("w_pnrow"),false);show($("w_porow"),false);checkSn();}
-if(qs)serialMode(qs,"qr");
-function checkPn(){if(SER)return;const el=$("w_pnmsg"),v=clean($("w_pn").value);SN={ok:false};el.classList.remove("bad");
-  if(isSerial(v)){serialMode($("w_pn").value,"typed");return;}
-  if(v.length<6){el.textContent="";vehicles();tests();return;}
-  if(!BAT){el.classList.add("bad");el.textContent="The battery list couldn't be loaded. Check your connection and reload the page.";vehicles();tests();return;}
-  const b=BAT[v];
-  if(!b){el.classList.add("bad");el.textContent="We can't find Stravik battery number "+$("w_pn").value.trim()+". Check it against the battery label (for example SVGDK021).";vehicles();tests();return;}
-  SN={ok:true,pn:b.pn,b};if($("w_pn").value!==b.pn)$("w_pn").value=b.pn;
-  el.innerHTML=`<b>Stravik ${esc(b.desc)}</b>, battery ${esc(b.pn)}${b.ser?", "+esc(b.ser):""}`;vehicles();tests();}
+  sync();}
+const lock=el=>{el.readOnly=true;el.setAttribute("aria-readonly","true");el.classList.add("locked");};
+if(qs){LOCK=true;SRC="qr";$("w_country").value="South Africa";$("w_sn").value=String(qs).toUpperCase().trim().slice(0,30);$("w_pn").value=clean(qs).slice(0,8);lock($("w_sn"));lock($("w_pn"));checkSn();}
+rpc("stravik_serial_parts",{}).then(j=>{SP=j&&typeof j==="object"?j:null;}).catch(()=>{SP=null;}).then(()=>list).then(sync);
 list.then(()=>{if(BAT){const dl=$("w_pnlist");Object.keys(BAT).sort().forEach(k=>dl.appendChild(new Option(k+" · "+BAT[k].desc,k)));}
-  if(q&&!$("w_pn").value)$("w_pn").value=String(q).toUpperCase().slice(0,12);if($("w_pn").value)checkPn();});
-{let t=0;$("w_pn").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>list.then(checkPn),300);});$("w_pn").addEventListener("change",()=>list.then(checkPn));}
+  if(!qs&&q&&!$("w_pn").value)$("w_pn").value=String(q).toUpperCase().slice(0,12);if(!qs){if($("w_pn").value)checkPn();else sync();}});
+{let t=0;$("w_pn").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>list.then(checkPn),300);});$("w_pn").addEventListener("change",()=>list.then(checkPn));
+  let u=0;$("w_sn").addEventListener("input",()=>{if(LOCK)return;SRC="typed";clearTimeout(u);u=setTimeout(checkSn,400);});
+  $("w_sn").addEventListener("focus",()=>{if(!LOCK)setTimeout(()=>{const n=$("w_sn").value.length;try{$("w_sn").setSelectionRange(n,n);}catch(e){}},0);});
+  $("w_country").addEventListener("change",()=>list.then(sync));}
 
 // ---------- replacement under warranty
 f.querySelectorAll("input[name=w_rep]").forEach(r=>r.addEventListener("change",()=>show($("w_reprow"),radio("w_rep")==="yes")));
@@ -159,8 +172,9 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   const bad=(el,cond)=>{const box=el.closest(".wtaxi,.wok");(box||el).classList.toggle("invalid",cond);if(cond&&!first)first=el;};
   const req=(id,ok)=>bad($(id),!ok);
   const needRadio=n=>{const el=f.querySelector("input[name="+n+"]");if(!el.closest(".wtaxi").hidden)bad(el,!radio(n));};
-  await list;if(!SN.ok){if(SER)await checkSn();else checkPn();}
-  if(SER)req("w_sn",SN.ok);else{req("w_pn",SN.ok);req("w_po",clean($("w_po").value).length>=2);}
+  await list;req("w_country",!!$("w_country").value);
+  if(needSn()){if(!SN.ok)await checkSn();req("w_pn",!!B||SN.ok);req("w_sn",SN.ok);}
+  else{if(!SN.ok)checkPn();req("w_pn",SN.ok);if($("w_country").value)req("w_po",clean($("w_po").value).length>=2);}
   needRadio("w_rep");if(radio("w_rep")==="yes")req("w_repref",clean($("w_repref").value).length>=6);
   req("w_seller",$("w_seller").value.trim().length>=2);
   req("w_inv",clean($("w_inv").value).length>=1);
@@ -180,7 +194,7 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   bad($("w_ok"),!$("w_ok").checked);
   if(first){first.scrollIntoView({block:"center",behavior:"smooth"});if(first.focus)first.focus({preventScroll:true});return;}
   const v=id=>$(id).value.trim(),mv=listed();
-  const payload={...(SER?{serial:SN.sn,serial_source:SRC}:{pn:SN.pn,po_no:v("w_po")}),replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
+  const payload={...(SN.sn?{serial:SN.sn,serial_source:SRC}:{pn:SN.pn,po_no:v("w_po")}),replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
     seller:v("w_seller"),invoice_no:v("w_inv"),invoice_date:idate,fitted_at:fat.toISOString(),
     name:v("w_name"),phone:v("w_phone"),email:em,use_type:radio("w_use"),
     vehicle_make:mv?MAKES[mv[0]]:v("w_make"),vehicle_model:mv?mv[1]:v("w_model"),vehicle_years:mv?mv[2]||"":"",vehicle_year:v("w_year"),
