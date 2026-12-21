@@ -59,8 +59,8 @@ const fatRange=()=>{const n=new Date();$("w_fat").max=localDT(n);$("w_fat").min=
 
 // ---------- use and market
 function useHint(){const za=$("w_country").value==="South Africa";
-  $("w_usehint").textContent=za?"South Africa: Platinum, 24 months free replacement for every use. Claims are rejected for the wrong application (for example a car battery in a truck, machine or cycling use), excessive use or abnormal wear and tear."
-    :"Taxi and commercial use have their own warranty periods (policy section 3). Commercial cover also ends at 100,000 km or 1,500 engine hours.";}
+  $("w_usehint").textContent=za?"South Africa: 24 months free replacement."
+    :"Taxi and commercial use have their own warranty periods.";}
 $("w_country").addEventListener("change",useHint);useHint();
 f.querySelector("input[name=w_odou][value=km]").checked=true;
 
