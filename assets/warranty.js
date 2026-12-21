@@ -110,15 +110,31 @@ async function stampPhoto(file,key,taken){const img=await decode(file),W=img.wid
   x.drawImage(img,0,0,w,h);x.fillStyle="#0b203d";x.fillRect(0,h,w,bar);x.fillStyle="#fff";x.font=Math.round(bar*0.5)+"px sans-serif";x.textBaseline="middle";
   x.fillText("Stravik fitment | "+PHN[key]+" | "+stamp(taken)+(SN.ok?" | "+SN.pn+($("w_po").value.trim()?" PO "+$("w_po").value.trim():""):""),Math.round(bar*0.4),h+bar/2);
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.85));}
-PHK.forEach(key=>{const inp=$("w_ph_"+key),msg=$("w_ph_"+key+"_msg"),hint=msg.textContent;
-  inp.addEventListener("change",async()=>{msg.classList.remove("bad");delete PHS[key];const fl=inp.files[0];if(!fl){msg.textContent=hint;return;}
-    const n=Date.now(),taken=new Date(fl.lastModified&&fl.lastModified<=n+60e3?fl.lastModified:n);
-    if(!/^image\//.test(fl.type||"image/jpeg")){msg.classList.add("bad");msg.textContent="This file is not a photo. Take the photo with the camera.";inp.value="";return;}
-    if(n-taken>30*60e3){msg.classList.add("bad");msg.textContent="This photo was taken on "+stamp(taken)+". Take it now, with the camera, at this fitment.";inp.value="";return;}
-    msg.textContent="Preparing the photo…";
-    try{const blob=await stampPhoto(fl,key,taken);PHS[key]={blob,taken,id:null};
+// live camera only: the photo is a frame from the camera, taken on the page. There is no file input, so nothing can be picked from the gallery.
+function camera(title){return new Promise((res,rej)=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){rej(new Error("nocam"));return;}
+  let stream=null;const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px";
+  ov.innerHTML='<p style="color:#fff;margin:0;font-weight:600;text-align:center"></p><video playsinline muted autoplay style="width:100%;max-width:900px;max-height:68vh;border-radius:8px;background:#111;object-fit:contain"></video><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn gold" data-a="shot" disabled>Take photo</button><button type="button" class="btn line" data-a="x" style="color:#fff;border-color:#fff">Cancel</button></div>';
+  ov.querySelector("p").textContent=title;document.body.appendChild(ov);
+  const v=ov.querySelector("video"),shot=ov.querySelector("[data-a=shot]");
+  const close=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());ov.remove();};
+  ov.querySelector("[data-a=x]").onclick=()=>{close();res(null);};
+  shot.onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
+    c.toBlob(b=>{close();b?res(b):rej(new Error("encode"));},"image/jpeg",0.92);};
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}})
+    .then(s=>{stream=s;v.srcObject=s;v.onloadedmetadata=()=>{v.play().catch(()=>{});shot.disabled=false;};})
+    .catch(e=>{close();rej(e);});});}
+PHK.forEach(key=>{const btn=$("w_ph_"+key),msg=$("w_ph_"+key+"_msg"),hint=msg.textContent;
+  btn.addEventListener("click",async()=>{msg.classList.remove("bad");
+    let shot=null;try{shot=await camera(PHN[key]);}
+    catch(e){msg.classList.add("bad");msg.textContent=e&&(e.name==="NotAllowedError"||e.name==="SecurityError")?"The camera is blocked. Allow camera access for stravikparts.com in the browser settings, then take the photo."
+      :"The camera couldn't be opened. Use a phone with a camera and open this page in Chrome or Safari. Photos can't be chosen from the gallery.";return;}
+    if(!shot)return;
+    const taken=new Date();delete PHS[key];msg.textContent="Preparing the photo…";
+    try{const blob=await stampPhoto(shot,key,taken);PHS[key]={blob,taken,id:null};btn.textContent="Retake photo";btn.classList.remove("invalid");
       msg.innerHTML=`<img src="${URL.createObjectURL(blob)}" alt="" style="display:block;max-width:180px;max-height:120px;border-radius:4px;margin:4px 0">Taken ${esc(stamp(taken))}.`;}
-    catch(e){msg.classList.add("bad");msg.textContent="This photo couldn't be read. Take it again with the camera.";inp.value="";}});});
+    catch(e){btn.textContent="Take photo";msg.classList.add("bad");msg.textContent="This photo couldn't be read. Take it again with the camera.";}});});
 async function upload(key){const p=PHS[key];if(p.id)return p.id;
   const id=(crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)))+".jpg";
   const r=await fetch(SB_URL+"/storage/v1/object/stravik-warranty-invoices/"+id,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"image/jpeg","x-upsert":"false"},body:p.blob});
