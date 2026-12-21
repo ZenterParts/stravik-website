@@ -1,12 +1,13 @@
 // Stravik battery fitment and warranty registration, warranty policy V1.1 (/warranty/battery/).
-// Opened from the QR code on each battery (?s=<serial no.>: the serial is filled in and locked) or from a battery page (?pn=<Stravik no.>).
-// The serial decides the battery (public.stravik_serial_check). The vehicle is chosen from the application list of that battery
-// (batteries.json; a regional number such as the South Africa SVS... numbers uses the list of the part it is the same as, app_pn).
+// Opened from the "Register your battery warranty" box on /batteries/ (the QR code on every battery label opens /batteries/), or from a
+// battery page (?pn=<Stravik no.>: the battery number is filled in). The battery is the Stravik battery number from the label, checked
+// against batteries.json, and the store's PO number for the sale (one registration per battery number and PO for each seller).
+// The vehicle is chosen from the application list of that battery (batteries.json).
 // The fitment test follows policy 2.3: the form shows "do not fit" as soon as a result is outside the limits, and
 // public.stravik_fitment_register checks everything again. The photos (invoice, plate or VIN, each voltage reading, tester
 // connected, battery fitted) sit next to their fields and are taken live with the camera: each is
 // redrawn as a JPEG with the date and time stamped on it (which also drops the phone's location data) and uploaded to a private
-// folder only Stravik staff can open. The serial format is checked by the database, so a new serial format needs no change here.
+// folder only Stravik staff can open.
 (function(){
 const SB_URL="https://kyegujgvlsbttyrlibgn.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5ZWd1amd2bHNidHR5cmxpYmduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyNTQ4NjUsImV4cCI6MjEwNjgzMDg2NX0.qw8n7Y9l8zO-npZ4BDlqK9PvksRQpEVg6BxqEo_MnWs";
@@ -35,43 +36,19 @@ const list=fetch("/batteries.json").then(r=>r.json()).then(d=>{const T={};(d.typ
   (d.parts||[]).forEach((p,ix)=>{BAT[p[0]]={pn:p[0],ix,t:p[1],ser:p[2]||"",box:p[4]||"",desc:(T[p[1]]||"Battery")+" 12V "+p[5]+"Ah "+p[6]+"A (EN)"};});}).catch(()=>{BAT=null;});
 const startStopBattery=b=>!!b&&(b.t==="EFB"||b.t==="AGM"||/start-stop/i.test(b.ser));
 
-// ---------- serial number: from the QR code (?s=, or the scan button) or typed
-let SN={ok:false},snSeq=0,EXP=null,SRC="typed";
-const P=new URLSearchParams(location.search),qs=P.get("s"),q=P.get("pn");
-async function checkSn(){const el=$("w_snmsg"),v=clean($("w_sn").value),seq=++snSeq;SN={ok:false};el.classList.remove("bad");
-  if(v.length<8){el.textContent="";vehicles();tests();return;}
-  el.textContent="Checking…";
-  try{const j=await rpc("stravik_serial_check",{p_serial:$("w_sn").value});if(seq!==snSeq)return;
-    if(!j.found){el.classList.add("bad");el.textContent="We can't find serial number "+$("w_sn").value.trim()+". Check it against the label on the battery, or contact info@zenterparts.com with a photo of the label.";vehicles();return;}
-    await list;if(seq!==snSeq)return;
-    if(EXP&&j.pn!==EXP&&j.app_pn!==EXP){el.classList.add("bad");el.innerHTML=`<b>This serial number is for ${esc(j.pn)}, not ${esc(EXP)}.</b> Check it against the label on the battery.`;vehicles();return;}
-    if(j.registered){el.classList.add("bad");el.innerHTML="This battery was already registered"+(j.registered_on?" on "+esc(dmy(j.registered_on)):"")+". Each battery can be registered once. Contact <a href=\"mailto:info@zenterparts.com\">info@zenterparts.com</a> if this is wrong.";vehicles();return;}
-    if(j.void){el.classList.add("bad");el.innerHTML="This serial number can't be registered. Contact <a href=\"mailto:info@zenterparts.com\">info@zenterparts.com</a>.";vehicles();return;}
-    const b=BAT&&BAT[j.app_pn||j.pn];SN={ok:true,sn:j.serial||$("w_sn").value.trim(),pn:j.pn,made:j.made,b};
-    if(j.serial&&j.serial!==$("w_sn").value)$("w_sn").value=j.serial;
-    el.innerHTML=`<b>Stravik ${esc(b?b.desc:j.pn)}</b>, battery ${esc(j.pn)}${b&&b.ser?", "+esc(b.ser):""}, batch ${esc(ym(j.made))}`;
-  }catch(e){if(seq===snSeq){el.classList.add("bad");el.textContent="The serial number couldn't be checked. Check your connection and try again.";}}
-  vehicles();tests();}
-function lockSerial(v){const el=$("w_sn");el.value=v;el.readOnly=true;el.setAttribute("aria-readonly","true");el.classList.add("locked");SRC="qr";
-  $("w_snhelp").innerHTML="Filled in from the QR code on the battery. Scanned the wrong battery? Scan the QR code on the battery you are fitting.";}
-if(qs){lockSerial(String(qs).toUpperCase().slice(0,30));checkSn();}
-else{let t=0;$("w_sn").addEventListener("input",()=>{SRC="typed";clearTimeout(t);t=setTimeout(checkSn,400);});$("w_sn").addEventListener("blur",()=>{clearTimeout(t);checkSn();});
-  list.then(()=>{const b=BAT&&BAT[clean(q)];if(b){EXP=b.pn;const d=document.createElement("div");d.className="wbat";d.style.margin="0 0 10px";d.innerHTML=`Battery: <b>${esc(b.pn)}</b>, ${esc(b.desc)}`;$("w_snrow").insertBefore(d,$("w_snrow").firstChild);}});}
-// scan button: phones whose browser can read QR codes (BarcodeDetector); elsewhere the phone camera app opens the QR link
-if(!qs&&"BarcodeDetector" in window&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const btn=$("w_scan");btn.hidden=false;
-  btn.addEventListener("click",async()=>{let stream=null,stop=false;const ov=document.createElement("div");
-    ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px";
-    ov.innerHTML='<video playsinline muted style="width:100%;max-width:480px;border-radius:8px"></video><p style="color:#fff;margin:0">Point the camera at the QR code on the battery.</p><button type="button" class="btn line" style="color:#fff;border-color:#fff">Close</button>';
-    document.body.appendChild(ov);const close=()=>{stop=true;if(stream)stream.getTracks().forEach(t=>t.stop());ov.remove();};ov.querySelector("button").onclick=close;
-    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const v=ov.querySelector("video");v.srcObject=stream;await v.play();
-      const det=new BarcodeDetector({formats:["qr_code"]});
-      while(!stop){const codes=await det.detect(v).catch(()=>[]);if(codes.length){const raw=codes[0].rawValue||"";let s=null,pn=null;
-          try{const u=new URL(raw);s=u.searchParams.get("s");pn=u.searchParams.get("pn");}catch(e){s=clean(raw).length>=8?raw:null;}
-          close();if(s){lockSerial(String(s).toUpperCase().slice(0,30));checkSn();}
-          else{const el=$("w_snmsg");el.classList.add("bad");el.textContent=pn?"This QR code is for the battery model, not this battery. Enter the serial number printed on the battery.":"This QR code is not a Stravik battery serial.";}
-          return;}
-        await new Promise(r=>setTimeout(r,250));}
-    }catch(e){close();const el=$("w_snmsg");el.classList.add("bad");el.textContent="The camera couldn't be opened. Scan the QR code with the phone camera app, or enter the serial number.";}});}
+// ---------- battery: the Stravik battery number from the label, then the store's PO number for this sale
+let SN={ok:false};
+const P=new URLSearchParams(location.search),q=P.get("pn");
+function checkPn(){const el=$("w_pnmsg"),v=clean($("w_pn").value);SN={ok:false};el.classList.remove("bad");
+  if(v.length<6){el.textContent="";vehicles();tests();return;}
+  if(!BAT){el.classList.add("bad");el.textContent="The battery list couldn't be loaded. Check your connection and reload the page.";vehicles();tests();return;}
+  const b=BAT[v];
+  if(!b){el.classList.add("bad");el.textContent="We can't find Stravik battery number "+$("w_pn").value.trim()+". Check it against the battery label (for example SVGDK021).";vehicles();tests();return;}
+  SN={ok:true,pn:b.pn,b};if($("w_pn").value!==b.pn)$("w_pn").value=b.pn;
+  el.innerHTML=`<b>Stravik ${esc(b.desc)}</b>, battery ${esc(b.pn)}${b.ser?", "+esc(b.ser):""}`;vehicles();tests();}
+list.then(()=>{if(BAT){const dl=$("w_pnlist");Object.keys(BAT).sort().forEach(k=>dl.appendChild(new Option(k+" · "+BAT[k].desc,k)));}
+  if(q&&!$("w_pn").value)$("w_pn").value=String(q).toUpperCase().slice(0,12);if($("w_pn").value)checkPn();});
+{let t=0;$("w_pn").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>list.then(checkPn),300);});$("w_pn").addEventListener("change",()=>list.then(checkPn));}
 
 // ---------- replacement under warranty
 f.querySelectorAll("input[name=w_rep]").forEach(r=>r.addEventListener("change",()=>show($("w_reprow"),radio("w_rep")==="yes")));
@@ -93,7 +70,7 @@ function vehicles(){const mk=$("w_make"),md=$("w_model"),yr=$("w_year"),b=SN.ok&
   VL=b?VEH.map((v,i)=>[i,(v[5]||[]).includes(b.ix)?0:(v[6]||[]).includes(b.ix)?1:-1]).filter(x=>x[1]>=0):[];
   const keep=mk.value;mk.innerHTML='<option value="">Choose…</option>';md.innerHTML='<option value="">Choose…</option>';yr.innerHTML='<option value="">Choose…</option>';
   [mk,md,yr].forEach(s=>s.disabled=true);
-  if(!SN.ok){msg.textContent="Choose the vehicle from the Stravik application list for this battery. Scan or enter the serial number first.";return;}
+  if(!SN.ok){msg.textContent="Choose the vehicle from the Stravik application list for this battery. Enter the Stravik battery number first.";return;}
   if(!VL.length){msg.innerHTML=`No vehicles are listed for battery ${esc(SN.pn)}. Fit only the battery listed for the vehicle: contact <a href="mailto:info@zenterparts.com">info@zenterparts.com</a> before fitting.`;return;}
   msg.textContent="Vehicles listed for battery "+SN.pn+" in the Stravik application list. Vehicle not in the list: do not fit, select the correct battery.";
   const makes=[...new Set(VL.map(x=>MAKES[VEH[x[0]][0]]))].sort();makes.forEach(m=>mk.add(new Option(m,m)));mk.disabled=false;
@@ -131,7 +108,7 @@ async function decode(file){if(window.createImageBitmap){try{return await create
 async function stampPhoto(file,key,taken){const img=await decode(file),W=img.width,H=img.height,sc=Math.min(1,2000/Math.max(W,H)),w=Math.round(W*sc),h=Math.round(H*sc);
   const c=document.createElement("canvas"),bar=Math.max(28,Math.round(w*0.035));c.width=w;c.height=h+bar;const x=c.getContext("2d");
   x.drawImage(img,0,0,w,h);x.fillStyle="#0b203d";x.fillRect(0,h,w,bar);x.fillStyle="#fff";x.font=Math.round(bar*0.5)+"px sans-serif";x.textBaseline="middle";
-  x.fillText("Stravik fitment | "+PHN[key]+" | "+stamp(taken)+(SN.ok?" | "+SN.sn:""),Math.round(bar*0.4),h+bar/2);
+  x.fillText("Stravik fitment | "+PHN[key]+" | "+stamp(taken)+(SN.ok?" | "+SN.pn+($("w_po").value.trim()?" PO "+$("w_po").value.trim():""):""),Math.round(bar*0.4),h+bar/2);
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.85));}
 PHK.forEach(key=>{const inp=$("w_ph_"+key),msg=$("w_ph_"+key+"_msg"),hint=msg.textContent;
   inp.addEventListener("change",async()=>{msg.classList.remove("bad");delete PHS[key];const fl=inp.files[0];if(!fl){msg.textContent=hint;return;}
@@ -161,8 +138,8 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   const bad=(el,cond)=>{const box=el.closest(".wtaxi,.wok");(box||el).classList.toggle("invalid",cond);if(cond&&!first)first=el;};
   const req=(id,ok)=>bad($(id),!ok);
   const needRadio=n=>{const el=f.querySelector("input[name="+n+"]");if(!el.closest(".wtaxi").hidden)bad(el,!radio(n));};
-  if(!SN.ok&&clean($("w_sn").value).length>=8)await checkSn();
-  req("w_sn",SN.ok);
+  await list;if(!SN.ok)checkPn();
+  req("w_pn",SN.ok);req("w_po",clean($("w_po").value).length>=2);
   needRadio("w_rep");if(radio("w_rep")==="yes")req("w_repref",clean($("w_repref").value).length>=6);
   req("w_seller",$("w_seller").value.trim().length>=2);
   req("w_inv",clean($("w_inv").value).length>=1);
@@ -181,7 +158,7 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   bad($("w_ok"),!$("w_ok").checked);
   if(first){first.scrollIntoView({block:"center",behavior:"smooth"});if(first.focus)first.focus({preventScroll:true});return;}
   const v=id=>$(id).value.trim(),mv=VEH[+$("w_model").value];
-  const payload={serial:SN.sn,serial_source:SRC,replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
+  const payload={pn:SN.pn,po_no:v("w_po"),replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
     seller:v("w_seller"),invoice_no:v("w_inv"),invoice_date:idate,fitted_at:fat.toISOString(),
     name:v("w_name"),phone:v("w_phone"),email:em,use_type:radio("w_use"),
     vehicle_make:MAKES[mv[0]],vehicle_model:mv[1],vehicle_years:mv[2]||"",vehicle_year:$("w_year").value,
@@ -193,11 +170,11 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
     payload.photos=photos;payload.photo_times=photo_times;btn.textContent="Registering…";
     const j=await rpc("stravik_fitment_register",{payload});
     const b=SN.b,cov=cover(j),wa=payload.phone.replace(/\D/g,"").replace(/^00/,"");
-    const text=["Stravik battery warranty","Registration number: "+j.ref,"Battery: "+j.pn+(b?" "+b.desc:"")+", serial "+j.serial,"Fitted: "+stamp(fat),
+    const text=["Stravik battery warranty","Registration number: "+j.ref,"Battery: "+j.pn+(b?" "+b.desc:""),"PO number: "+j.po_no,"Fitted: "+stamp(fat),
       "Cover: "+cov+(j.replaces?" (replacement of "+j.replaces+": the remaining cover of the original battery)":""),
       "Claims: return the battery with the warranty card to the point of sale or the fitment centre within 30 days of the problem appearing.","Terms: "+SITE+"/warranty/battery/terms/"].join("\n");
     f.querySelectorAll(":scope > div:not(.ready), :scope > p").forEach(el=>el.hidden=true);
-    ready.innerHTML=`<b>Fitment registered.</b><br>Registration number <b>${esc(j.ref)}</b> for Stravik ${esc(j.pn)}${b?" ("+esc(b.desc)+")":""}, serial ${esc(j.serial)}.<br>`+
+    ready.innerHTML=`<b>Fitment registered.</b><br>Registration number <b>${esc(j.ref)}</b> for Stravik ${esc(j.pn)}${b?" ("+esc(b.desc)+")":""}, PO ${esc(j.po_no)}.<br>`+
       `Cover: <b>${esc(cov)}</b>${j.replaces?`, the remaining cover of ${esc(j.replaces)}`:""}.<br>`+
       `Send the registration number to the customer on WhatsApp, and hand over the completed warranty card.`+
       `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><a class="btn gold" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn line" href="/warranty/battery/">Register another fitment</a></div>`;

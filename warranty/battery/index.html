@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battery fitment and warranty registration | Stravik</title>
-<meta name="description" content="Register a Stravik battery fitment for warranty: serial number, seller, vehicle, the tester results at fitment and the fitment photos.">
+<meta name="description" content="Register a Stravik battery fitment for warranty: Stravik battery number, PO number, seller, vehicle, the tester results at fitment and the fitment photos.">
 <link rel="canonical" href="https://stravikparts.com/warranty/battery/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/icons/stravik-32.png" type="image/png" sizes="32x32">
@@ -16,15 +16,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stravik">
 <meta property="og:title" content="Battery fitment and warranty registration | Stravik">
-<meta property="og:description" content="Register a Stravik battery fitment for warranty: serial number, seller, vehicle, the tester results at fitment and the fitment photos.">
+<meta property="og:description" content="Register a Stravik battery fitment for warranty: Stravik battery number, PO number, seller, vehicle, the tester results at fitment and the fitment photos.">
 <meta property="og:url" content="https://stravikparts.com/warranty/battery/">
 <meta property="og:image" content="https://stravikparts.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Battery fitment and warranty registration","url":"https://stravikparts.com/warranty/battery/","description":"Register a Stravik battery fitment for warranty: serial number, seller, vehicle, the tester results at fitment and the fitment photos."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Battery fitment and warranty registration","url":"https://stravikparts.com/warranty/battery/","description":"Register a Stravik battery fitment for warranty: Stravik battery number, PO number, seller, vehicle, the tester results at fitment and the fitment photos."}</script>
 <!-- fonts --><link rel="preload" href="/assets/fonts/InstrumentSans-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/SairaSemiCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css"><!-- /fonts -->
-<link rel="stylesheet" href="/assets/site.css?v=f3c31d1a69">
+<link rel="stylesheet" href="/assets/site.css?v=0902d5c080">
 </head>
 <body>
 <header class="site">
@@ -51,9 +51,10 @@
 <section class="block"><div class="wrap wform">
 <form class="enq" id="wf" novalidate>
 <div class="full wsep" style="margin-top:-14px"><h2>Battery</h2></div>
-<div class="full" id="w_snrow"><label for="w_sn">Serial number</label><input id="w_sn" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SVPDH003-2611-7K3M9" maxlength="24"><div class="err">Scan the QR code on the battery, or enter the serial number printed next to it.</div><div class="wbat" id="w_snmsg" aria-live="polite"></div><p class="wsub" id="w_snhelp">Scan the QR code on the battery with the phone camera: it opens this page with the serial number filled in. <button type="button" class="btn line" id="w_scan" hidden style="margin-left:6px;padding:6px 12px">Scan the QR code</button></p></div>
+<div class="full" id="w_pnrow"><label for="w_pn">Stravik battery number</label><input id="w_pn" required list="w_pnlist" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="for example SVGDK021" maxlength="12"><datalist id="w_pnlist"></datalist><div class="err">Enter the Stravik battery number printed on the battery label.</div><div class="wbat" id="w_pnmsg" aria-live="polite"></div><p class="wsub">Printed in large letters on the battery label, next to the barcode.</p></div>
+<div class="full" id="w_porow"><label for="w_po">PO number</label><input id="w_po" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Your PO number for this battery"><div class="err">Enter the PO number you created for the sale of this battery.</div><p class="wsub">The store creates a PO for each battery it sells. Enter that PO number here: each battery is registered once, with its own PO number.</p></div>
 <div class="full wtaxi" id="w_rep_row"><span class="wq">Is this battery a warranty replacement?</span><label><input type="radio" name="w_rep" value="no"> No, a new sale</label><label><input type="radio" name="w_rep" value="yes"> Yes, it replaces a battery under warranty</label><div class="err">Choose one.</div></div>
-<div class="full" id="w_reprow" hidden><label for="w_repref">Registration number or serial number of the original battery</label><input id="w_repref" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="SW-261120-AB12 or SVPDH003-2611-7K3M9"><div class="err">Enter the registration number or serial number of the battery it replaces.</div><p class="wsub">The replacement carries only the remaining cover of the original battery, from the original fitment date. Example: 24 months of cover, the original fails at month 8: the replacement is covered for the remaining 16 months.</p></div>
+<div class="full" id="w_reprow" hidden><label for="w_repref">Registration number of the original battery</label><input id="w_repref" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="for example SW-261120-AB12"><div class="err">Enter the registration number of the battery it replaces.</div><p class="wsub">The replacement carries only the remaining cover of the original battery, from the original fitment date. Example: 24 months of cover, the original fails at month 8: the replacement is covered for the remaining 16 months.</p></div>
 <div class="full wsep"><h2>Sale</h2></div>
 <div><label for="w_country">Country of sale</label><select id="w_country" required><option selected>South Africa</option><option>Namibia</option><option>Botswana</option><option>Lesotho</option><option>Eswatini</option><option>Zimbabwe</option><option>Zambia</option><option>Mozambique</option><option>Malawi</option><option>Angola</option><option>Kenya</option><option>Tanzania</option><option>Uganda</option><option>Rwanda</option><option>Ethiopia</option><option>DR Congo</option><option>Ghana</option><option>Nigeria</option><option>Cameroon</option><option>Senegal</option><option>Côte d'Ivoire</option><option>Morocco</option><option>Algeria</option><option>Tunisia</option><option>Libya</option><option>Egypt</option><option>Mauritania</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Oman</option><option>Qatar</option><option>Kuwait</option><option>Bahrain</option><option>Jordan</option><option>Iraq</option><option>Mauritius</option><option>Madagascar</option><option>Réunion</option><option>Seychelles</option><option>Comoros</option><option>Mayotte</option><option>Other</option></select><div class="err">Choose the country.</div></div>
 <div><label for="w_city">City or town <span class="opt">(optional)</span></label><input id="w_city" autocomplete="address-level2" maxlength="80"></div>
@@ -68,7 +69,7 @@
 <div><label for="w_email">Email <span class="opt">(optional)</span></label><input id="w_email" type="email" autocomplete="email" maxlength="160"><div class="err">Check the email address, or leave it empty.</div></div>
 <div class="full wtaxi" id="w_use_row"><span class="wq">How is the vehicle used?</span><label><input type="radio" name="w_use" value="private"> Private</label><label><input type="radio" name="w_use" value="taxi"> Taxi, minibus taxi or ride-hailing</label><label><input type="radio" name="w_use" value="commercial"> Commercial (delivery, fleet, trucks, buses, plant)</label><div class="err">Choose one.</div></div>
 <p class="full wsub" id="w_usehint" style="margin-top:-8px"></p>
-<div class="full wsep"><h2>Vehicle</h2><p class="wsub" id="w_vehhelp">Choose the vehicle from the Stravik application list for this battery. Scan or enter the serial number first.</p></div>
+<div class="full wsep"><h2>Vehicle</h2><p class="wsub" id="w_vehhelp">Choose the vehicle from the Stravik application list for this battery. Enter the Stravik battery number first.</p></div>
 <div><label for="w_make">Make</label><select id="w_make" required disabled><option value="">Choose…</option></select><div class="err">Choose the make.</div></div>
 <div><label for="w_model">Model</label><select id="w_model" required disabled><option value="">Choose…</option></select><div class="err">Choose the model.</div></div>
 <div><label for="w_year">Year</label><select id="w_year" required disabled><option value="">Choose…</option></select><div class="err">Choose the year.</div></div>
@@ -108,6 +109,6 @@
 <script src="/assets/catalog.js?v=e559b2f9fc"></script>
 <script src="/assets/common.js?v=add0769cd9"></script>
 <script src="/assets/dealer.js?v=b7ac201765"></script>
-<script src="/assets/warranty.js?v=3e059fa674"></script>
+<script src="/assets/warranty.js?v=eb9e6e06e4"></script>
 </body>
 </html>
