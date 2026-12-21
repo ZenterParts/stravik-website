@@ -16,18 +16,22 @@
   ];
   var SEARCH = {
     stravik_filters_full: ['sv_pn', 'description', 'website_description', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes', 'vehicles', 'source_inquiry'],
-    stravik_steering_suspension_full: ['sv_pn', 'description', 'position', 'ctr_number', 'old_ctr_numbers', 'oe_numbers', 'vehicle_makes'],
-    stravik_shock_absorbers_full: ['sv_pn', 'description', 'position', 'external_no', 'oe_numbers', 'vehicle_makes'],
-    stravik_brakes_full: ['sv_pn', 'description', 'type', 'position', 'size', 'external_no', 'wva_numbers', 'oe_numbers', 'vehicle_makes'],
+    stravik_steering_suspension_full: ['sv_pn', 'description', 'position', 'ctr_number', 'old_ctr_numbers', 'oe_numbers', 'supplier_pn', 'vehicle_makes'],
+    stravik_shock_absorbers_full: ['sv_pn', 'description', 'position', 'external_no', 'oe_numbers', 'supplier_pn', 'vehicle_makes'],
+    stravik_brakes_full: ['sv_pn', 'description', 'type', 'position', 'size', 'external_no', 'wva_numbers', 'oe_numbers', 'supplier_pn', 'vehicle_makes'],
     stravik_batteries_full: ['sv_pn', 'description', 'type', 'series', 'case_size', 'capacity', 'cca', 'sab_numbers', 'origin', 'prefix', 'vehicle_makes', 'supplier_pn'],
-    stravik_gas_springs_full: ['sv_pn', 'description', 'type', 'position', 'extended_length', 'stroke', 'force', 'lucas_pn', 'oe_numbers', 'cross_references', 'vehicle_makes'],
-    stravik_ignition_coils_full: ['sv_pn', 'description', 'type', 'connector', 'ignition_module', 'vehicle_type', 'lucas_pn', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
-    stravik_bulbs_full: ['sv_pn', 'description', 'type', 'bulb', 'bulb_type', 'range', 'voltage', 'wattage', 'base', 'lucas_pn', 'supplier_pn'],
-    stravik_horns_full: ['sv_pn', 'description', 'horn_type', 'voltage', 'tone', 'size', 'lucas_pn', 'cross_references'],
-    stravik_wiper_blades_full: ['sv_pn', 'description', 'type', 'blade_type', 'tier', 'size', 'length', 'lucas_pn', 'old_lucas_numbers', 'oe_numbers', 'cross_references', 'supplier_pn'],
-    stravik_water_pumps_full: ['sv_pn', 'description', 'type', 'drive', 'housing', 'voltage', 'lucas_pn', 'oe_numbers', 'cross_references', 'vehicle_makes'],
-    stravik_alternators_full: ['sv_pn', 'description', 'type', 'voltage', 'current', 'pulley', 'component', 'lucas_pn', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
-    stravik_starters_full: ['sv_pn', 'description', 'type', 'voltage', 'power', 'teeth', 'code', 'lucas_pn', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes']
+    stravik_gas_springs_full: ['sv_pn', 'description', 'type', 'position', 'extended_length', 'stroke', 'force', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_ignition_coils_full: ['sv_pn', 'description', 'type', 'connector', 'ignition_module', 'vehicle_type', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_bulbs_full: ['sv_pn', 'description', 'type', 'bulb', 'bulb_type', 'range', 'voltage', 'wattage', 'base', 'supplier_pn'],
+    stravik_horns_full: ['sv_pn', 'description', 'horn_type', 'voltage', 'tone', 'size', 'cross_references', 'supplier_pn'],
+    stravik_wiper_blades_full: ['sv_pn', 'description', 'type', 'blade_type', 'tier', 'size', 'length', 'oe_numbers', 'cross_references', 'supplier_pn'],
+    stravik_water_pumps_full: ['sv_pn', 'description', 'type', 'drive', 'housing', 'voltage', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_alternators_full: ['sv_pn', 'description', 'type', 'voltage', 'current', 'pulley', 'component', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_starters_full: ['sv_pn', 'description', 'type', 'voltage', 'power', 'teeth', 'code', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_spark_plugs_full: ['sv_pn', 'description', 'type', 'plug_type', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_clutch_kits_full: ['sv_pn', 'description', 'type', 'kit_type', 'transmission', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_radiators_full: ['sv_pn', 'description', 'type', 'core_size', 'supplier_description', 'oe_numbers', 'supplier_pn', 'vehicle_makes'],
+    stravik_wheel_bearing_kits_full: ['sv_pn', 'description', 'type', 'oe_numbers', 'supplier_pn', 'vehicle_makes']
   };
   // Stravik part numbers: SV… (filters, steering & suspension, shock absorbers, brakes, batteries) or a 4-character prefix
   // including the S + 4 digits (gas springs SBGS0001, ignition coils SEIC0001, alternators SLAL0001, bulbs SLBH0001, wipers SWCS0001, water pumps SCWP0001 …);
@@ -64,7 +68,7 @@
     if (A.pr_without) q = q.is('fob_usd', null);
     var types = L.typesOf(c.subcategory_key).filter(function (t) { return A['ty_' + t.code]; }).map(function (t) { return t.name; });
     if (types.length) q = q.in('type', types);
-    var s = L.orSearch(SEARCH[c.view_name] || ['sv_pn', 'description', 'oe_numbers'], S.text); if (s) q = q.or(s);
+    var s = L.orSearch(SEARCH[c.view_name] || ['sv_pn', 'description', 'oe_numbers', 'supplier_pn'], S.text); if (s) q = q.or(s);
     return q.order('sv_pn');
   }
 
@@ -74,7 +78,7 @@
     var c = cat(); S.range = c.subcategory_key;
     L.cp({ crumbs: [['Parts & prices', BASE], [c.name]],
       buttons: '<button type="button" class="btn editor-only" id="ptNew">New</button><button type="button" class="btn ghost" id="ptXls">Download</button>' });
-    L.searchBar({ placeholder: 'Search Stravik no., description, OE, CTR or cross-reference number…', text: S.text, filters: filtersFor(c), active: S.active, onChange: function (s) { S.text = s.text; S.active = s.active; S.offset = 0; load(); } });
+    L.searchBar({ placeholder: 'Search Stravik no., supplier no., description, OE, CTR or cross-reference number…', text: S.text, filters: filtersFor(c), active: S.active, onChange: function (s) { S.text = s.text; S.active = s.active; S.offset = 0; load(); } });
     $('ptNew').onclick = function () { addPart(); };
     $('ptXls').onclick = exportRange;
     if (!S.counts) { try { S.counts = {}; L.must(await sb.from('stravik_category_overview').select('subcategory_key,item_count').eq('status', 'live')).forEach(function (x) { S.counts[x.subcategory_key] = x.item_count; }); } catch (e) { S.counts = null; } }
