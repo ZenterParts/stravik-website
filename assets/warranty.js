@@ -1,7 +1,7 @@
 // Stravik battery fitment and warranty registration, warranty policy V1.1 (/warranty/battery/).
 // Opened from the "Register your battery warranty" box on /batteries/ (the QR code on every battery label opens /batteries/), or from a
 // battery page (?pn=<Stravik no.>: the battery number is filled in). The battery is the Stravik battery number from the label, checked
-// against batteries.json, and the store's PO number for the sale (one registration per battery number and PO for each seller).
+// against batteries.json, and the store's invoice reference for the sale (one registration per battery number and invoice reference for each seller).
 // The vehicle is chosen from the application list of that battery (batteries.json).
 // The fitment test follows policy 2.3: the form shows "do not fit" as soon as a result is outside the limits, and
 // public.stravik_fitment_register checks everything again. The photos (invoice, plate or VIN, each voltage reading, tester
@@ -38,7 +38,7 @@ const startStopBattery=b=>!!b&&(b.t==="EFB"||b.t==="AGM"||/start-stop/i.test(b.s
 
 // ---------- battery: one form for every market. The country of sale decides what identifies the battery:
 // South Africa, for battery numbers whose labels carry a serial (public.stravik_serial_parts): the serial number, one registration each;
-// everywhere else: the Stravik battery number and the store's PO number for the sale.
+// everywhere else: the Stravik battery number and the store's invoice reference for the sale (box w_po, saved as po_no and invoice_no).
 // The QR code on a South Africa label opens ?s=<serial no.>: country, battery number and serial are filled in and locked.
 let SN={ok:false},B=null,SERV=null,SP=null,LOCK=false,SRC="typed",snSeq=0;
 const P=new URLSearchParams(location.search),q=P.get("pn"),qs=P.get("s");
@@ -46,7 +46,7 @@ const isSerial=v=>/^SV[A-Z0-9]{6}\d{4}[A-Z0-9]{5}$/.test(v);
 let ROW=null;   // battery numbers shipped to every country except South Africa
 const needSn=()=>LOCK||$("w_country").value==="South Africa";
 const allowed=pn=>{const c=$("w_country").value;if(LOCK||!c)return true;return c==="South Africa"?(!SP||SP[pn]!=null):(!ROW||!ROW.length||ROW.includes(pn));};
-function sync(){const c=$("w_country").value,ns=needSn();show($("w_snrow"),ns);show($("w_porow"),!ns&&!!c);
+function sync(){const c=$("w_country").value,ns=needSn();show($("w_snrow"),ns);show($("w_porow"),!ns&&!!c);show($("w_invrow"),ns);
   if(BAT){const dl=$("w_pnlist"),ks=Object.keys(BAT).filter(k=>c?allowed(k):(!ROW||!ROW.length||ROW.includes(k)||(SP&&SP[k]!=null))).sort().join("|");
     if(dl.dataset.k!==ks){dl.dataset.k=ks;dl.innerHTML="";ks.split("|").filter(Boolean).forEach(k=>dl.appendChild(new Option(k+" · "+BAT[k].desc,k)));}}
   const ok=!B||allowed(B.pn);
@@ -133,7 +133,7 @@ async function decode(file){if(window.createImageBitmap){try{return await create
 async function stampPhoto(file,key,taken){const img=await decode(file),W=img.width,H=img.height,sc=Math.min(1,2000/Math.max(W,H)),w=Math.round(W*sc),h=Math.round(H*sc);
   const c=document.createElement("canvas"),bar=Math.max(28,Math.round(w*0.035));c.width=w;c.height=h+bar;const x=c.getContext("2d");
   x.drawImage(img,0,0,w,h);x.fillStyle="#0b203d";x.fillRect(0,h,w,bar);x.fillStyle="#fff";x.font=Math.round(bar*0.5)+"px sans-serif";x.textBaseline="middle";
-  x.fillText("Stravik fitment | "+PHN[key]+" | "+stamp(taken)+(SN.ok?" | "+(SN.sn||SN.pn+($("w_po").value.trim()?" PO "+$("w_po").value.trim():"")):""),Math.round(bar*0.4),h+bar/2);
+  x.fillText("Stravik fitment | "+PHN[key]+" | "+stamp(taken)+(SN.ok?" | "+(SN.sn||SN.pn+($("w_po").value.trim()?" inv "+$("w_po").value.trim():"")):""),Math.round(bar*0.4),h+bar/2);
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.85));}
 // live camera only: the photo is a frame from the camera, taken on the page. There is no file input, so nothing can be picked from the gallery.
 function camera(title){return new Promise((res,rej)=>{
@@ -184,7 +184,7 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   else{if(!SN.ok)checkPn();req("w_pn",SN.ok);if($("w_country").value)req("w_po",clean($("w_po").value).length>=2);}
   needRadio("w_rep");if(radio("w_rep")==="yes")req("w_repref",clean($("w_repref").value).length>=6);
   req("w_seller",$("w_seller").value.trim().length>=2);
-  req("w_inv",clean($("w_inv").value).length>=1);
+  if(needSn())req("w_inv",clean($("w_inv").value).length>=1);
   const idate=$("w_idate").value;req("w_idate",!!idate&&idate<=ymd(new Date()));
   fatRange();const fv=$("w_fat").value,fat=fv?new Date(fv):null;req("w_fat",!!fat&&fat<=new Date(Date.now()+10*60e3)&&fat>=new Date(Date.now()-24*3600e3));
   req("w_name",$("w_name").value.trim().length>=2);req("w_phone",$("w_phone").value.replace(/\D/g,"").length>=8);
@@ -202,7 +202,7 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   if(first){first.scrollIntoView({block:"center",behavior:"smooth"});if(first.focus)first.focus({preventScroll:true});return;}
   const v=id=>$(id).value.trim(),mv=listed();
   const payload={...(SN.sn?{serial:SN.sn,serial_source:SRC}:{pn:SN.pn,po_no:v("w_po")}),replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
-    seller:v("w_seller"),invoice_no:v("w_inv"),invoice_date:idate,fitted_at:fat.toISOString(),
+    seller:v("w_seller"),invoice_no:needSn()?v("w_inv"):v("w_po"),invoice_date:idate,fitted_at:fat.toISOString(),
     name:v("w_name"),phone:v("w_phone"),email:em,use_type:radio("w_use"),
     vehicle_make:mv?MAKES[mv[0]]:v("w_make"),vehicle_model:mv?mv[1]:v("w_model"),vehicle_years:mv?mv[2]||"":"",vehicle_year:v("w_year"),
     reg_no:v("w_reg"),chassis_no:v("w_vin"),odometer:$("w_odo").value.replace(/[\s,.]/g,""),odometer_unit:radio("w_odou"),
@@ -213,11 +213,11 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
     payload.photos=photos;payload.photo_times=photo_times;btn.textContent="Registering…";
     const j=await rpc("stravik_fitment_register",{payload});
     const b=SN.b,cov=cover(j),wa=payload.phone.replace(/\D/g,"").replace(/^00/,"");
-    const text=["Stravik battery warranty","Registration number: "+j.ref,"Battery: "+j.pn+(b?" "+b.desc:""),j.serial?"Serial number: "+j.serial:"PO number: "+j.po_no,"Fitted: "+stamp(fat),
+    const text=["Stravik battery warranty","Registration number: "+j.ref,"Battery: "+j.pn+(b?" "+b.desc:""),j.serial?"Serial number: "+j.serial:"Invoice reference: "+j.po_no,"Fitted: "+stamp(fat),
       "Cover: "+cov+(j.replaces?" (replacement of "+j.replaces+": the remaining cover of the original battery)":""),
       "Claims: return the battery with the warranty card to the point of sale or the fitment centre within 30 days of the problem appearing.","Terms: "+SITE+"/warranty/battery/terms/"].join("\n");
     f.querySelectorAll(":scope > div:not(.ready), :scope > p").forEach(el=>el.hidden=true);
-    ready.innerHTML=`<b>Fitment registered.</b><br>Registration number <b>${esc(j.ref)}</b> for Stravik ${esc(j.pn)}${b?" ("+esc(b.desc)+")":""}, ${j.serial?"serial "+esc(j.serial):"PO "+esc(j.po_no)}.<br>`+
+    ready.innerHTML=`<b>Fitment registered.</b><br>Registration number <b>${esc(j.ref)}</b> for Stravik ${esc(j.pn)}${b?" ("+esc(b.desc)+")":""}, ${j.serial?"serial "+esc(j.serial):"invoice "+esc(j.po_no)}.<br>`+
       `Cover: <b>${esc(cov)}</b>${j.replaces?`, the remaining cover of ${esc(j.replaces)}`:""}.<br>`+
       `Send the registration number to the customer on WhatsApp, and hand over the completed warranty card.`+
       `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><a class="btn gold" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn line" href="/warranty/battery/">Register another fitment</a></div>`;
