@@ -43,10 +43,16 @@ const startStopBattery=b=>!!b&&(b.t==="EFB"||b.t==="AGM"||/start-stop/i.test(b.s
 let SN={ok:false},B=null,SERV=null,SP=null,LOCK=false,SRC="typed",snSeq=0;
 const P=new URLSearchParams(location.search),q=P.get("pn"),qs=P.get("s");
 const isSerial=v=>/^SV[A-Z0-9]{6}\d{4}[A-Z0-9]{5}$/.test(v);
-const needSn=()=>LOCK||($("w_country").value==="South Africa"&&(!B||!SP||SP[B.pn]!=null));
+let ROW=null;   // battery numbers shipped to every country except South Africa
+const needSn=()=>LOCK||$("w_country").value==="South Africa";
+const allowed=pn=>{const c=$("w_country").value;if(LOCK||!c)return true;return c==="South Africa"?(!SP||SP[pn]!=null):(!ROW||!ROW.length||ROW.includes(pn));};
 function sync(){const c=$("w_country").value,ns=needSn();show($("w_snrow"),ns);show($("w_porow"),!ns&&!!c);
-  if(ns&&!LOCK&&B&&SP&&SP[B.pn]&&!$("w_sn").value)$("w_sn").value=SP[B.pn];
-  SN=ns?(SERV&&(!B||SERV.pn===B.pn)?{ok:true,sn:SERV.sn,pn:SERV.pn,b:BAT&&BAT[SERV.pn]}:{ok:false}):(B?{ok:true,pn:B.pn,b:B.b}:{ok:false});
+  if(BAT){const dl=$("w_pnlist"),ks=Object.keys(BAT).filter(k=>c?allowed(k):(!ROW||!ROW.length||ROW.includes(k)||(SP&&SP[k]!=null))).sort().join("|");
+    if(dl.dataset.k!==ks){dl.dataset.k=ks;dl.innerHTML="";ks.split("|").filter(Boolean).forEach(k=>dl.appendChild(new Option(k+" · "+BAT[k].desc,k)));}}
+  const ok=!B||allowed(B.pn);
+  if(B&&!LOCK){const el=$("w_pnmsg");if(ok)setB(B.pn);else{el.classList.add("bad");el.textContent="Battery "+B.pn+" is not sold in "+c+". Check the number on the battery label.";}}
+  if(ns&&!LOCK&&ok&&B&&SP&&SP[B.pn]&&!$("w_sn").value)$("w_sn").value=SP[B.pn];
+  SN=!ok?{ok:false}:ns?(SERV&&(!B||SERV.pn===B.pn)?{ok:true,sn:SERV.sn,pn:SERV.pn,b:BAT&&BAT[SERV.pn]}:{ok:false}):(B?{ok:true,pn:B.pn,b:B.b}:{ok:false});
   vehicles();tests();}
 function setB(pn){const el=$("w_pnmsg"),b=BAT&&BAT[pn];el.classList.remove("bad");B=b?{pn:b.pn,b}:null;
   if(b){if($("w_pn").value!==b.pn)$("w_pn").value=b.pn;el.innerHTML=`<b>Stravik ${esc(b.desc)}</b>, battery ${esc(b.pn)}${b.ser?", "+esc(b.ser):""}`;}return !!b;}
@@ -70,8 +76,9 @@ async function checkSn(){const el=$("w_snmsg"),raw=$("w_sn").value.trim(),seq=++
   sync();}
 const lock=el=>{el.readOnly=true;el.setAttribute("aria-readonly","true");el.classList.add("locked");};
 if(qs){LOCK=true;SRC="qr";$("w_country").value="South Africa";$("w_sn").value=String(qs).toUpperCase().trim().slice(0,30);$("w_pn").value=clean(qs).slice(0,8);lock($("w_sn"));lock($("w_pn"));checkSn();}
-rpc("stravik_serial_parts",{}).then(j=>{SP=j&&typeof j==="object"?j:null;}).catch(()=>{SP=null;}).then(()=>list).then(sync);
-list.then(()=>{if(BAT){const dl=$("w_pnlist");Object.keys(BAT).sort().forEach(k=>dl.appendChild(new Option(k+" · "+BAT[k].desc,k)));}
+Promise.all([rpc("stravik_serial_parts",{}).then(j=>{SP=j&&typeof j==="object"?j:null;}).catch(()=>{SP=null;}),
+  rpc("stravik_shipped_parts",{}).then(j=>{ROW=Array.isArray(j)?j:null;}).catch(()=>{ROW=null;})]).then(()=>list).then(sync);
+list.then(()=>{
   if(!qs&&q&&!$("w_pn").value)$("w_pn").value=String(q).toUpperCase().slice(0,12);if(!qs){if($("w_pn").value)checkPn();else sync();}});
 {let t=0;$("w_pn").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>list.then(checkPn),300);});$("w_pn").addEventListener("change",()=>list.then(checkPn));
   let u=0;$("w_sn").addEventListener("input",()=>{if(LOCK)return;SRC="typed";clearTimeout(u);u=setTimeout(checkSn,400);});
@@ -173,7 +180,7 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   const req=(id,ok)=>bad($(id),!ok);
   const needRadio=n=>{const el=f.querySelector("input[name="+n+"]");if(!el.closest(".wtaxi").hidden)bad(el,!radio(n));};
   await list;req("w_country",!!$("w_country").value);
-  if(needSn()){if(!SN.ok)await checkSn();req("w_pn",!!B||SN.ok);req("w_sn",SN.ok);}
+  if(needSn()){if(!SN.ok)await checkSn();req("w_pn",(!!B&&allowed(B.pn))||SN.ok);req("w_sn",SN.ok);}
   else{if(!SN.ok)checkPn();req("w_pn",SN.ok);if($("w_country").value)req("w_po",clean($("w_po").value).length>=2);}
   needRadio("w_rep");if(radio("w_rep")==="yes")req("w_repref",clean($("w_repref").value).length>=6);
   req("w_seller",$("w_seller").value.trim().length>=2);
