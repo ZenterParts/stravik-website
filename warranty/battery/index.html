@@ -51,7 +51,8 @@
 <section class="block"><div class="wrap wform">
 <form class="enq" id="wf" novalidate>
 <div class="full wsep" style="margin-top:-14px"><h2>Battery</h2></div>
-<div class="full" id="w_pnrow"><label for="w_pn">Stravik battery number</label><input id="w_pn" required list="w_pnlist" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="for example SVGDK021" maxlength="12"><datalist id="w_pnlist"></datalist><div class="err">Enter the Stravik battery number printed on the battery label.</div><div class="wbat" id="w_pnmsg" aria-live="polite"></div></div>
+<div class="full" id="w_snrow" hidden><label for="w_sn">Serial number</label><input id="w_sn" readonly aria-readonly="true" class="locked" autocomplete="off" maxlength="30"><div class="err">This serial number can't be registered.</div><div class="wbat" id="w_snmsg" aria-live="polite"></div></div>
+<div class="full" id="w_pnrow"><label for="w_pn">Stravik battery number</label><input id="w_pn" required list="w_pnlist" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="for example SVGDK021" maxlength="24"><datalist id="w_pnlist"></datalist><div class="err">Enter the Stravik battery number printed on the battery label.</div><div class="wbat" id="w_pnmsg" aria-live="polite"></div></div>
 <div class="full" id="w_porow"><label for="w_po">PO number</label><input id="w_po" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Your PO number for this battery"><div class="err">Enter the PO number you created for the sale of this battery.</div></div>
 <div class="full wtaxi" id="w_rep_row"><span class="wq">Is this battery a warranty replacement?</span><label><input type="radio" name="w_rep" value="no"> No, a new sale</label><label><input type="radio" name="w_rep" value="yes"> Yes, it replaces a battery under warranty</label><div class="err">Choose one.</div></div>
 <div class="full" id="w_reprow" hidden><label for="w_repref">Registration number of the original battery</label><input id="w_repref" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="for example SW-261120-AB12"><div class="err">Enter the registration number of the battery it replaces.</div><p class="wsub">The replacement carries only the remaining cover of the original battery.</p></div>
@@ -109,6 +110,6 @@
 <script src="/assets/catalog.js?v=e559b2f9fc"></script>
 <script src="/assets/common.js?v=add0769cd9"></script>
 <script src="/assets/dealer.js?v=b7ac201765"></script>
-<script src="/assets/warranty.js?v=3a4010f126"></script>
+<script src="/assets/warranty.js?v=f0791608bf"></script>
 </body>
 </html>

@@ -38,8 +38,23 @@ const startStopBattery=b=>!!b&&(b.t==="EFB"||b.t==="AGM"||/start-stop/i.test(b.s
 
 // ---------- battery: the Stravik battery number from the label, then the store's PO number for this sale
 let SN={ok:false};
-const P=new URLSearchParams(location.search),q=P.get("pn");
-function checkPn(){const el=$("w_pnmsg"),v=clean($("w_pn").value);SN={ok:false};el.classList.remove("bad");
+const P=new URLSearchParams(location.search),q=P.get("pn"),qs=P.get("s");
+// South Africa container 1: each battery has its own QR code (?s=<serial no.>) and is registered by serial, once
+let SER=null,SRC="qr",snSeq=0;
+const isSerial=v=>/^SV[A-Z0-9]{6}\d{4}[A-Z0-9]{5}$/.test(v);
+async function checkSn(){const el=$("w_snmsg"),seq=++snSeq;SN={ok:false};el.classList.remove("bad");el.textContent="Checking…";
+  try{const j=await rpc("stravik_serial_check",{p_serial:SER});await list;if(seq!==snSeq)return;
+    if(!j.found){el.classList.add("bad");el.textContent="We can't find serial number "+SER+". Check it against the label on the battery, or contact info@zenterparts.com with a photo of the label.";}
+    else if(j.registered){el.classList.add("bad");el.textContent="This battery was already registered"+(j.registered_on?" on "+dmy(j.registered_on):"")+". Each battery can be registered once.";}
+    else if(j.void){el.classList.add("bad");el.textContent="This serial number can't be registered. Contact info@zenterparts.com.";}
+    else{const b=BAT&&BAT[j.app_pn||j.pn];SN={ok:true,sn:j.serial||SER,pn:j.pn,b};if(j.serial){SER=j.serial;$("w_sn").value=j.serial;}
+      el.innerHTML=`<b>Stravik ${esc(b?b.desc:j.pn)}</b>, battery ${esc(j.pn)}${b&&b.ser?", "+esc(b.ser):""}`;}
+  }catch(e){if(seq===snSeq){el.classList.add("bad");el.textContent="The serial number couldn't be checked. Check your connection and try again.";}}
+  vehicles();tests();}
+function serialMode(v,src){SER=String(v).toUpperCase().trim().slice(0,30);SRC=src;$("w_sn").value=SER;show($("w_snrow"),true);show($("w_pnrow"),false);show($("w_porow"),false);checkSn();}
+if(qs)serialMode(qs,"qr");
+function checkPn(){if(SER)return;const el=$("w_pnmsg"),v=clean($("w_pn").value);SN={ok:false};el.classList.remove("bad");
+  if(isSerial(v)){serialMode($("w_pn").value,"typed");return;}
   if(v.length<6){el.textContent="";vehicles();tests();return;}
   if(!BAT){el.classList.add("bad");el.textContent="The battery list couldn't be loaded. Check your connection and reload the page.";vehicles();tests();return;}
   const b=BAT[v];
@@ -98,7 +113,7 @@ async function decode(file){if(window.createImageBitmap){try{return await create
 async function stampPhoto(file,key,taken){const img=await decode(file),W=img.width,H=img.height,sc=Math.min(1,2000/Math.max(W,H)),w=Math.round(W*sc),h=Math.round(H*sc);
   const c=document.createElement("canvas"),bar=Math.max(28,Math.round(w*0.035));c.width=w;c.height=h+bar;const x=c.getContext("2d");
   x.drawImage(img,0,0,w,h);x.fillStyle="#0b203d";x.fillRect(0,h,w,bar);x.fillStyle="#fff";x.font=Math.round(bar*0.5)+"px sans-serif";x.textBaseline="middle";
-  x.fillText("Stravik fitment | "+PHN[key]+" | "+stamp(taken)+(SN.ok?" | "+SN.pn+($("w_po").value.trim()?" PO "+$("w_po").value.trim():""):""),Math.round(bar*0.4),h+bar/2);
+  x.fillText("Stravik fitment | "+PHN[key]+" | "+stamp(taken)+(SN.ok?" | "+(SN.sn||SN.pn+($("w_po").value.trim()?" PO "+$("w_po").value.trim():"")):""),Math.round(bar*0.4),h+bar/2);
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("encode")),"image/jpeg",0.85));}
 // live camera only: the photo is a frame from the camera, taken on the page. There is no file input, so nothing can be picked from the gallery.
 function camera(title){return new Promise((res,rej)=>{
@@ -144,8 +159,8 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   const bad=(el,cond)=>{const box=el.closest(".wtaxi,.wok");(box||el).classList.toggle("invalid",cond);if(cond&&!first)first=el;};
   const req=(id,ok)=>bad($(id),!ok);
   const needRadio=n=>{const el=f.querySelector("input[name="+n+"]");if(!el.closest(".wtaxi").hidden)bad(el,!radio(n));};
-  await list;if(!SN.ok)checkPn();
-  req("w_pn",SN.ok);req("w_po",clean($("w_po").value).length>=2);
+  await list;if(!SN.ok){if(SER)await checkSn();else checkPn();}
+  if(SER)req("w_sn",SN.ok);else{req("w_pn",SN.ok);req("w_po",clean($("w_po").value).length>=2);}
   needRadio("w_rep");if(radio("w_rep")==="yes")req("w_repref",clean($("w_repref").value).length>=6);
   req("w_seller",$("w_seller").value.trim().length>=2);
   req("w_inv",clean($("w_inv").value).length>=1);
@@ -165,7 +180,7 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   bad($("w_ok"),!$("w_ok").checked);
   if(first){first.scrollIntoView({block:"center",behavior:"smooth"});if(first.focus)first.focus({preventScroll:true});return;}
   const v=id=>$(id).value.trim(),mv=listed();
-  const payload={pn:SN.pn,po_no:v("w_po"),replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
+  const payload={...(SER?{serial:SN.sn,serial_source:SRC}:{pn:SN.pn,po_no:v("w_po")}),replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
     seller:v("w_seller"),invoice_no:v("w_inv"),invoice_date:idate,fitted_at:fat.toISOString(),
     name:v("w_name"),phone:v("w_phone"),email:em,use_type:radio("w_use"),
     vehicle_make:mv?MAKES[mv[0]]:v("w_make"),vehicle_model:mv?mv[1]:v("w_model"),vehicle_years:mv?mv[2]||"":"",vehicle_year:v("w_year"),
@@ -177,11 +192,11 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
     payload.photos=photos;payload.photo_times=photo_times;btn.textContent="Registering…";
     const j=await rpc("stravik_fitment_register",{payload});
     const b=SN.b,cov=cover(j),wa=payload.phone.replace(/\D/g,"").replace(/^00/,"");
-    const text=["Stravik battery warranty","Registration number: "+j.ref,"Battery: "+j.pn+(b?" "+b.desc:""),"PO number: "+j.po_no,"Fitted: "+stamp(fat),
+    const text=["Stravik battery warranty","Registration number: "+j.ref,"Battery: "+j.pn+(b?" "+b.desc:""),j.serial?"Serial number: "+j.serial:"PO number: "+j.po_no,"Fitted: "+stamp(fat),
       "Cover: "+cov+(j.replaces?" (replacement of "+j.replaces+": the remaining cover of the original battery)":""),
       "Claims: return the battery with the warranty card to the point of sale or the fitment centre within 30 days of the problem appearing.","Terms: "+SITE+"/warranty/battery/terms/"].join("\n");
     f.querySelectorAll(":scope > div:not(.ready), :scope > p").forEach(el=>el.hidden=true);
-    ready.innerHTML=`<b>Fitment registered.</b><br>Registration number <b>${esc(j.ref)}</b> for Stravik ${esc(j.pn)}${b?" ("+esc(b.desc)+")":""}, PO ${esc(j.po_no)}.<br>`+
+    ready.innerHTML=`<b>Fitment registered.</b><br>Registration number <b>${esc(j.ref)}</b> for Stravik ${esc(j.pn)}${b?" ("+esc(b.desc)+")":""}, ${j.serial?"serial "+esc(j.serial):"PO "+esc(j.po_no)}.<br>`+
       `Cover: <b>${esc(cov)}</b>${j.replaces?`, the remaining cover of ${esc(j.replaces)}`:""}.<br>`+
       `Send the registration number to the customer on WhatsApp, and hand over the completed warranty card.`+
       `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><a class="btn gold" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a><a class="btn line" href="/warranty/battery/">Register another fitment</a></div>`;

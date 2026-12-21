@@ -382,6 +382,7 @@ ${cantFind}`;
 // /warranty/battery/: from the "Register your battery warranty" box on /batteries/ (the QR code on every battery label opens /batteries/).
 // /warranty/battery/?pn=<Stravik no.>: from the warranty block on each battery page, with the battery number filled in.
 // The battery is identified by its Stravik battery number and the store's PO number for that sale (labels carry no serial number).
+// /warranty/battery/?s=<serial no.>: South Africa container 1 only, whose labels carry a QR code for each battery: registered by serial.
 // The fitter registers the fitment at the vehicle, within 24 hours (policy 2): seller and invoice, fitter, customer (WhatsApp),
 // vehicle from the application list of this battery, the tester results (policy 2.3) and the 5 photos taken live with the camera.
 // The form (assets/warranty.js) saves with public.stravik_fitment_register; staff see the registrations in the admin Warranty app.
@@ -396,7 +397,8 @@ ${cantFind}`;
 <section class="block"><div class="wrap wform">
 <form class="enq" id="wf" novalidate>
 <div class="full wsep" style="margin-top:-14px"><h2>Battery</h2></div>
-<div class="full" id="w_pnrow"><label for="w_pn">Stravik battery number</label><input id="w_pn" required list="w_pnlist" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="for example SVGDK021" maxlength="12"><datalist id="w_pnlist"></datalist><div class="err">Enter the Stravik battery number printed on the battery label.</div><div class="wbat" id="w_pnmsg" aria-live="polite"></div></div>
+<div class="full" id="w_snrow" hidden><label for="w_sn">Serial number</label><input id="w_sn" readonly aria-readonly="true" class="locked" autocomplete="off" maxlength="30"><div class="err">This serial number can't be registered.</div><div class="wbat" id="w_snmsg" aria-live="polite"></div></div>
+<div class="full" id="w_pnrow"><label for="w_pn">Stravik battery number</label><input id="w_pn" required list="w_pnlist" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="for example SVGDK021" maxlength="24"><datalist id="w_pnlist"></datalist><div class="err">Enter the Stravik battery number printed on the battery label.</div><div class="wbat" id="w_pnmsg" aria-live="polite"></div></div>
 <div class="full" id="w_porow"><label for="w_po">PO number</label><input id="w_po" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Your PO number for this battery"><div class="err">Enter the PO number you created for the sale of this battery.</div></div>
 ${radios("w_rep", [["no", "No, a new sale"], ["yes", "Yes, it replaces a battery under warranty"]], "Is this battery a warranty replacement?")}
 <div class="full" id="w_reprow" hidden><label for="w_repref">Registration number of the original battery</label><input id="w_repref" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="for example SW-261120-AB12"><div class="err">Enter the registration number of the battery it replaces.</div><p class="wsub">The replacement carries only the remaining cover of the original battery.</p></div>
