@@ -64,25 +64,15 @@ function useHint(){const za=$("w_country").value==="South Africa";
 $("w_country").addEventListener("change",useHint);useHint();
 f.querySelector("input[name=w_odou][value=km]").checked=true;
 
-// ---------- vehicle from the application list of the battery
-let VL=[];   // vehicles that list this battery: [index in VEH, 0 recommended / 1 alternative]
-function vehicles(){const mk=$("w_make"),md=$("w_model"),yr=$("w_year"),b=SN.ok&&SN.b,msg=$("w_vehhelp");
-  VL=b?VEH.map((v,i)=>[i,(v[5]||[]).includes(b.ix)?0:(v[6]||[]).includes(b.ix)?1:-1]).filter(x=>x[1]>=0):[];
-  const keep=mk.value;mk.innerHTML='<option value="">Choose…</option>';md.innerHTML='<option value="">Choose…</option>';yr.innerHTML='<option value="">Choose…</option>';
-  [mk,md,yr].forEach(s=>s.disabled=true);
-  if(!SN.ok){msg.textContent="Choose the vehicle from the Stravik application list for this battery. Enter the Stravik battery number first.";return;}
-  if(!VL.length){msg.innerHTML=`No vehicles are listed for battery ${esc(SN.pn)}. Fit only the battery listed for the vehicle: contact <a href="mailto:info@zenterparts.com">info@zenterparts.com</a> before fitting.`;return;}
-  msg.textContent="Vehicles listed for battery "+SN.pn+" in the Stravik application list. Vehicle not in the list: do not fit, select the correct battery.";
-  const makes=[...new Set(VL.map(x=>MAKES[VEH[x[0]][0]]))].sort();makes.forEach(m=>mk.add(new Option(m,m)));mk.disabled=false;
-  if(makes.includes(keep)){mk.value=keep;models();}}
-function models(){const md=$("w_model"),m=$("w_make").value;md.innerHTML='<option value="">Choose…</option>';$("w_year").innerHTML='<option value="">Choose…</option>';$("w_year").disabled=true;
-  VL.filter(x=>MAKES[VEH[x[0]][0]]===m).sort((a,b)=>VEH[a[0]][1].localeCompare(VEH[b[0]][1])).forEach(x=>{const v=VEH[x[0]];md.add(new Option(v[1]+(v[2]?" ("+v[2]+")":"")+(x[1]?", alternative fit":""),String(x[0])));});
-  md.disabled=!m;}
-function years(){const yr=$("w_year"),v=VEH[+$("w_model").value];yr.innerHTML='<option value="">Choose…</option>';if(!$("w_model").value||!v){yr.disabled=true;return;}
-  const cur=new Date().getFullYear(),y=String(v[2]||""),m=y.match(/(\d{4})\s*(?:-\s*(\d{2,4}))?/);let a=1980,b=cur+1;
-  if(m){a=+m[1];if(m[2])b=m[2].length===2?+(m[1].slice(0,2)+m[2])+(+m[2]<+m[1].slice(2)?100:0):+m[2];}
-  b=Math.min(Math.max(b,a),cur+1);for(let k=b;k>=a;k--)yr.add(new Option(String(k),String(k)));yr.disabled=false;}
-$("w_make").addEventListener("change",models);$("w_model").addEventListener("change",years);
+// ---------- vehicle: typed in. The Stravik application list only suggests makes and models; a vehicle that is not in the list
+// for this battery can still be registered (the database flags it for staff).
+const lc=s=>String(s||"").trim().toLowerCase();
+function vehicles(){const dl=$("w_makelist");dl.innerHTML="";MAKES.slice().sort((a,b)=>a.localeCompare(b)).forEach(m=>dl.appendChild(new Option(m,m)));models();}
+function models(){const dl=$("w_modellist"),m=lc($("w_make").value);dl.innerHTML="";if(!m)return;
+  [...new Set(VEH.filter(v=>lc(MAKES[v[0]])===m).map(v=>v[1]))].sort((a,b)=>a.localeCompare(b)).forEach(n=>dl.appendChild(new Option(n,n)));}
+function listed(){const b=SN.ok&&SN.b,m=lc($("w_make").value),d=lc($("w_model").value);if(!b||!m||!d)return null;
+  return VEH.find(v=>lc(MAKES[v[0]])===m&&lc(v[1])===d&&((v[5]||[]).includes(b.ix)||(v[6]||[]).includes(b.ix)))||null;}
+$("w_make").addEventListener("input",models);list.then(vehicles);
 
 // ---------- fitment test, policy 2.3: "do not fit" as soon as a result is outside the limits
 function tests(){const tt=radio("w_tt"),T=tt==="tester";
@@ -164,7 +154,8 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   req("w_name",$("w_name").value.trim().length>=2);req("w_phone",$("w_phone").value.replace(/\D/g,"").length>=8);
   const em=$("w_email").value.trim();req("w_email",!em||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));
   needRadio("w_use");
-  ["w_make","w_model","w_year"].forEach(id=>req(id,!!$(id).value));
+  req("w_make",$("w_make").value.trim().length>=2);req("w_model",$("w_model").value.trim().length>=1);
+  {const y=+$("w_year").value;req("w_year",/^\d{4}$/.test($("w_year").value.trim())&&y>=1950&&y<=new Date().getFullYear()+1);}
   req("w_reg",clean($("w_reg").value).length>=2||clean($("w_vin").value).length>=5);
   req("w_odo",/^\d+$/.test($("w_odo").value.replace(/[\s,.]/g,"")));needRadio("w_odou");
   needRadio("w_tt");
@@ -173,11 +164,11 @@ f.addEventListener("submit",async ev=>{ev.preventDefault();
   PHK.forEach(k=>req("w_ph_"+k,!!PHS[k]));
   bad($("w_ok"),!$("w_ok").checked);
   if(first){first.scrollIntoView({block:"center",behavior:"smooth"});if(first.focus)first.focus({preventScroll:true});return;}
-  const v=id=>$(id).value.trim(),mv=VEH[+$("w_model").value];
+  const v=id=>$(id).value.trim(),mv=listed();
   const payload={pn:SN.pn,po_no:v("w_po"),replaces:radio("w_rep")==="yes"?v("w_repref"):"",country:$("w_country").value,city:v("w_city"),
     seller:v("w_seller"),invoice_no:v("w_inv"),invoice_date:idate,fitted_at:fat.toISOString(),
     name:v("w_name"),phone:v("w_phone"),email:em,use_type:radio("w_use"),
-    vehicle_make:MAKES[mv[0]],vehicle_model:mv[1],vehicle_years:mv[2]||"",vehicle_year:$("w_year").value,
+    vehicle_make:mv?MAKES[mv[0]]:v("w_make"),vehicle_model:mv?mv[1]:v("w_model"),vehicle_years:mv?mv[2]||"":"",vehicle_year:v("w_year"),
     reg_no:v("w_reg"),chassis_no:v("w_vin"),odometer:$("w_odo").value.replace(/[\s,.]/g,""),odometer_unit:radio("w_odou"),
     tester_type:radio("w_tt"),ocv:String(numv("w_ocv")),cranking_voltage:String(numv("w_crank")),charging_voltage:String(numv("w_volt")),
     bms:radio("w_bms"),terms:"accepted",botcheck:$("w_bot").value,page:location.pathname+location.search};

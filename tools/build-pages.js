@@ -414,10 +414,10 @@ ${radios("w_rep", [["no", "No, a new sale"], ["yes", "Yes, it replaces a battery
 <div><label for="w_email">Email <span class="opt">(optional)</span></label><input id="w_email" type="email" autocomplete="email" maxlength="160"><div class="err">Check the email address, or leave it empty.</div></div>
 ${radios("w_use", [["private", "Private"], ["taxi", "Taxi, minibus taxi or ride-hailing"], ["commercial", "Commercial (delivery, fleet, trucks, buses, plant)"]], "How is the vehicle used?")}
 <p class="full wsub" id="w_usehint" style="margin-top:-8px"></p>
-<div class="full wsep"><h2>Vehicle</h2><p class="wsub" id="w_vehhelp">Choose the vehicle from the Stravik application list for this battery. Enter the Stravik battery number first.</p></div>
-<div><label for="w_make">Make</label><select id="w_make" required disabled><option value="">Choose…</option></select><div class="err">Choose the make.</div></div>
-<div><label for="w_model">Model</label><select id="w_model" required disabled><option value="">Choose…</option></select><div class="err">Choose the model.</div></div>
-<div><label for="w_year">Year</label><select id="w_year" required disabled><option value="">Choose…</option></select><div class="err">Choose the year.</div></div>
+<div class="full wsep"><h2>Vehicle</h2></div>
+<div><label for="w_make">Make</label><input id="w_make" required list="w_makelist" autocomplete="off" maxlength="80" placeholder="for example Toyota"><datalist id="w_makelist"></datalist><div class="err">Enter the make.</div></div>
+<div><label for="w_model">Model</label><input id="w_model" required list="w_modellist" autocomplete="off" maxlength="200" placeholder="for example Corolla 1.6"><datalist id="w_modellist"></datalist><div class="err">Enter the model.</div></div>
+<div><label for="w_year">Year</label><input id="w_year" required type="text" inputmode="numeric" maxlength="4" placeholder="for example 2018"><div class="err">Enter the year of the vehicle.</div></div>
 <div><label for="w_odo">Odometer reading</label><input id="w_odo" required type="text" inputmode="numeric" maxlength="9"><div class="err">Enter the odometer reading.</div></div>
 ${radios("w_odou", [["km", "Kilometres"], ["hours", "Engine hours"]], "Odometer unit")}
 <div class="full wbat" id="w_appmsg" aria-live="polite" hidden></div>
