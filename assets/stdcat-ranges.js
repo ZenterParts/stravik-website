@@ -129,14 +129,15 @@ const GAS={
   filters:[{k:"Fitting",h:"Fitting",any:"All fittings",order:GS_TYPES.map(t=>t[1].replace(/ gas spring$/i,""))},
     {k:"Rod Ø",h:"Rod Ø",any:"Any",sort:"num"},{k:"Body Ø",h:"Body Ø",any:"Any",sort:"num"}],
   facts:d=>[[d.n.items,"gas springs"],[d.n.apps,"vehicle applications"],[d.n.makes,"vehicle makes"]],
-  title1:i=>i.s["Fitting"]+" gas spring",
+  title1:i=>"Gas spring"+(i.s["Position"]?", "+i.s["Position"]:""),
+  erp:i=>i.erp,   // under the part number and in the cart
   specLine:s=>join([s["Extended length"]&&s["Extended length"]+" long",s["Stroke"]&&s["Stroke"]+" stroke",s["Force"]]),
-  specs:[["Fitting","Fitting"],["Position","Position"],["Extended length","Extended length"],["Stroke","Stroke"],["Force","Force"],["Rod Ø","Rod Ø"],["Body Ø","Body Ø"]],
+  specs:[["Position","Fitting position"],["Extended length","Extended length"],["Stroke","Stroke"],["Force","Force"],["Rod Ø","Rod Ø"],["Body Ø","Body Ø"]],
   adapt(raw){const M=makes();
     const parts=raw.parts.map(p=>{const [pn,t,len,stroke,force,rod,body,pos,oe,xr,apps]=p,s={"Fitting":gsShort(t)};
-      if(pos)s["Position"]=pos;if(len)s["Extended length"]=len+" mm";if(stroke)s["Stroke"]=stroke+" mm";if(force)s["Force"]=force+" N";
+      if(pos)s["Position"]=gsPos(pos);if(len)s["Extended length"]=len+" mm";if(stroke)s["Stroke"]=stroke+" mm";if(force)s["Force"]=force+" N";
       if(rod)s["Rod Ø"]=rod+" mm";if(body)s["Body Ø"]=body+" mm";
-      return {pn,t,d:"",s,oe:oe||[],xr:xr||[],ap:(apps||[]).map(a=>[M.add(raw.makes[a[0]]),a[1]||null,years(a[2])])};});
+      return {pn,t,d:"",erp:gsErp({pos,len,stroke,rod,force}),s,oe:oe||[],xr:xr||[],ap:(apps||[]).map(a=>[M.add(raw.makes[a[0]]),a[1]||null,years(a[2])])};});
     return {makes:M.list,parts};}
 };
 

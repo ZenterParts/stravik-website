@@ -445,7 +445,7 @@ function page(app,id,params){
       const okv=v=>v&&v!=="Not specified";
       const specs=specRows(i,c);
       const groups={};i.apps.slice().sort((a,b)=>a.mk.localeCompare(b.mk)||a.mo.localeCompare(b.mo)||a.y0-b.y0).forEach(a=>{(groups[a.mk]=groups[a.mk]||[]).push(a);});
-      det.innerHTML=`<div class="sc-dhead"><div><h2>${esc(i.pn)}${condTags(i)}</h2><div class="sc-kind">${esc(c.title1?c.title1(i):i.d||c.kind)}</div>${i.k?`<div class="sc-cnote">${esc(condText(i))}</div>`:""}<a class="sc-plink" href="${esc(partHref(i,c))}">Part page →</a></div><button class="sc-close" type="button" id="scClose">Close</button></div>
+      det.innerHTML=`<div class="sc-dhead"><div><h2>${esc(i.pn)}${condTags(i)}</h2><div class="sc-kind">${esc(c.erp?c.erp(i):c.title1?c.title1(i):i.d||c.kind)}</div>${i.k?`<div class="sc-cnote">${esc(condText(i))}</div>`:""}<a class="sc-plink" href="${esc(partHref(i,c))}">Part page →</a></div><button class="sc-close" type="button" id="scClose">Close</button></div>
         ${i.ph?`<div class="sc-photo"><img src="${esc(i.ph)}" alt="${esc(i.pn)}"></div>`:""}
         <div class="sc-dcart">${cartBtn(i,c,"sc-addcart")}</div>
         ${specs.length||i.yrs?`<div class="sc-dsec"><h3>Specification</h3><dl class="sc-specs">${specs.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join("")}${i.yrs?`<dt>Model years</dt><dd>${esc(i.yrs)}</dd>`:""}</dl></div>`:""}
@@ -507,7 +507,7 @@ function specRows(i,c){
   const keys=c.specs?c.specs.filter(x=>okv(i.s[x[0]])):Object.keys(i.s).filter(k=>okv(i.s[k])).map(k=>[k,k]);
   return keys.map(x=>{const v=val(x[0]);return [x[1],v===null?two(x[0],x[2]):x[2]?x[2](v,i.s):v];});
 }
-const cartItem=(i,c,k)=>{k=k||conds(i)[0];const t=title1(i,c),w=i.k?(k==="R"?"Remanufactured ":"New ")+t.charAt(0).toLowerCase()+t.slice(1):t;
+const cartItem=(i,c,k)=>{k=k||conds(i)[0];const t=c.erp?c.erp(i):title1(i,c),w=i.k?(k==="R"?"Remanufactured ":"New ")+t.charAt(0).toLowerCase()+t.slice(1):t;
   const it={key:cartKey(i,k),no:i.pn,cat:c.cat,desc:w+(i.k?" ("+k+")":"")+(c.rowLine?", "+c.rowLine(i):""),link:partHref(i,c),kind:"std"};
   if(i.k)it.cond=k;   // "N" or "R": priced and ordered as its own line
   return it;};
