@@ -130,7 +130,7 @@ const GAS={
     {k:"Rod Ø",h:"Rod Ø",any:"Any",sort:"num"},{k:"Body Ø",h:"Body Ø",any:"Any",sort:"num"}],
   facts:d=>[[d.n.items,"gas springs"],[d.n.apps,"vehicle applications"],[d.n.makes,"vehicle makes"]],
   title1:i=>"Gas spring"+(i.s["Position"]?", "+i.s["Position"]:""),
-  erp:i=>i.erp,   // under the part number and in the cart
+  erp:i=>i.erp,   // under the part number (list and panel) and in the cart
   specLine:s=>join([s["Extended length"]&&s["Extended length"]+" long",s["Stroke"]&&s["Stroke"]+" stroke",s["Force"]]),
   specs:[["Position","Fitting position"],["Extended length","Extended length"],["Stroke","Stroke"],["Force","Force"],["Rod Ø","Rod Ø"],["Body Ø","Body Ø"]],
   adapt(raw){const M=makes();

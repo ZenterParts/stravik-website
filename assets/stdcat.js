@@ -427,7 +427,7 @@ function page(app,id,params){
       const inCart=window.STV&&conds(i).some(k=>STV.Cart.has(cartKey(i,k)));
       return `<li><button class="sc-row" type="button" data-pn="${esc(i.pn)}" aria-current="false">
         ${i.ph?`<span class="sc-tile"><img src="${esc(i.ph)}" alt="" loading="lazy"></span>`:""}
-        <span class="sc-rmain"><span class="sc-pn">${esc(i.pn)}${condTags(i)}${inCart?`<span class="sc-incart">In cart</span>`:""}</span><span class="sc-mk">${esc(c.rowLine?c.rowLine(i):makesText(i))}</span><span class="sc-spec">${esc(c.specLine(i.s))}</span>${h}</span>
+        <span class="sc-rmain"><span class="sc-pn">${esc(i.pn)}${condTags(i)}${inCart?`<span class="sc-incart">In cart</span>`:""}</span>${c.erp?`<span class="sc-mk sc-erp">${esc(c.erp(i))}</span>`:`<span class="sc-mk">${esc(c.rowLine?c.rowLine(i):makesText(i))}</span><span class="sc-spec">${esc(c.specLine(i.s))}</span>`}${h}</span>
         <span class="sc-yr">${esc(c.rowRight?c.rowRight(i):i.yrs)}<span class="sc-price" data-price-pn="${esc(i.pn)}"${conds(i)[0]==="R"?' data-price-cond="R"':""}></span></span></button></li>`;
     }
     function paint(){

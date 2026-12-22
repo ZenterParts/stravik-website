@@ -141,3 +141,6 @@ body.sc-wide header.site .wrap,body.sc-wide footer.site .wrap{width:min(1280px,1
 .sc-dhead h2 .sc-cond{font-size:14px;vertical-align:10px;padding:4px 6px 3px}
 .sc-cnote{font-size:13px;color:var(--muted,#5b6475);margin-top:4px}
 .fpn .sc-cond{vertical-align:1px;font-size:11px}
+
+/* ERP description in the list: shown in full, also on a phone */
+.sc-row .sc-mk.sc-erp{white-space:normal;overflow:visible;text-overflow:clip}
