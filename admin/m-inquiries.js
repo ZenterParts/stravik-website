@@ -67,7 +67,7 @@
     try {
       var h = L.must(await sb.from('stravik_inquiries').select('*').eq('ref', ref).single());
       var got = await Promise.all([L.fetchAll(function () { return sb.from('stravik_inquiry_lines').select('*').eq('ref', ref).order('line'); }), sb.rpc('stravik_price_me'), sb.rpc('stravik_inquiry_prices', { p_ref: ref })]);
-      var lines = got[0], me = L.must(got[1]) || { sees_costs: false, regions: [], tiers: [] }, ip = L.must(got[2]);
+      var lines = await L.fitPos(got[0]), me = L.must(got[1]) || { sees_costs: false, regions: [], tiers: [] }, ip = L.must(got[2]);
       if (me.band) L.BAND = { lo: Number(me.band.lo), hi: Number(me.band.hi), step: Number(me.band.step) };
       P = { me: me, region: ip.region, tier: ip.tier, access: !!ip.access, costs: !!me.sees_costs, rows: {} };
       (ip.rows || []).forEach(function (x) { P.rows[x.item_id] = x; });
@@ -157,7 +157,7 @@
     var ed = L.isEditor(), MAX = 1500, costs = P && P.costs, priced = P && P.region && P.access;
     var shown = lines.filter(function (l) { return f === 'all' || (f === 'att' && l.flag) || (f === 'nf' && l.flag === 'Not found') || (f === 'sev' && /^Several/.test(l.flag || '')) || (f === 'np' && /^No .*price/.test(l.flag || '')) || (f === 'ok' && !l.flag); });
     if (!shown.length) return '<p class="muted">No lines.</p>';
-    return '<div class="o-list"><table class="grid"><thead><tr><th>#</th><th>Requested</th><th>Matched as</th><th>Stravik PN</th><th>Description</th><th>Type</th><th class="num">Qty</th>' +
+    return '<div class="o-list"><table class="grid"><thead><tr><th>#</th><th>Requested</th><th>Matched as</th><th>Stravik PN</th><th>Description</th><th>' + L.typeHead(shown) + '</th><th class="num">Qty</th>' +
       (costs ? '<th class="num">FOB USD</th><th class="num">Line FOB USD</th><th class="num">Sales price USD</th>' : '') +
       (priced ? '<th class="num">' + (bandOn() ? 'Recommended' : 'Tier price') + '</th>' + (bandOn() ? '<th>Move</th>' : '') + '<th class="num">Quoted</th><th class="num">Line total</th>' + (costs ? '<th class="num">GP</th>' : '') : '') +
       '<th class="num">Available</th><th>Note</th></tr></thead><tbody>' +
@@ -191,7 +191,7 @@
     var cc = Array.isArray(h.customer_columns) && h.customer_columns.length ? h.customer_columns.map(String) : null, W = cc ? cc.length : 0;
     var pad = function (o) { var a = []; for (var i = 0; i < W; i++) a.push(o && o[i] != null ? String(o[i]) : ''); return a; };
     var result = function (l) { return l.sv_pn ? 'Found' : (l.candidates && l.candidates.length ? l.candidates.length + ' possible parts' : 'Not found'); };
-    var head = (cc || []).concat(['#', 'Requested', 'Result', 'Matched as', 'Stravik PN', 'Description', 'Range', 'Type', 'Status', 'Qty']);
+    var head = (cc || []).concat(['#', 'Requested', 'Result', 'Matched as', 'Stravik PN', 'Description', 'Range', L.typeHead(lines), 'Status', 'Qty']);
     var w = (cc || []).map(function (x) { return Math.min(30, Math.max(12, x.length + 2)); }).concat([6, 18, 16, 30, 16, 50, 18, 18, 8, 8]);
     if (costs) { head.push('FOB USD', 'Line FOB USD', 'Sales price USD', 'Line sales USD'); w.push(10, 12, 12, 12); }
     var band = bandOn();

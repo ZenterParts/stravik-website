@@ -20,7 +20,7 @@
     stravik_shock_absorbers_full: ['sv_pn', 'description', 'position', 'external_no', 'oe_numbers', 'supplier_pn', 'vehicle_makes'],
     stravik_brakes_full: ['sv_pn', 'description', 'type', 'position', 'size', 'external_no', 'wva_numbers', 'oe_numbers', 'supplier_pn', 'vehicle_makes'],
     stravik_batteries_full: ['sv_pn', 'description', 'type', 'series', 'case_size', 'capacity', 'cca', 'sab_numbers', 'origin', 'prefix', 'vehicle_makes', 'supplier_pn'],
-    stravik_gas_springs_full: ['sv_pn', 'description', 'type', 'position', 'extended_length', 'stroke', 'force', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
+    stravik_gas_springs_full: ['sv_pn', 'description', 'position', 'extended_length', 'stroke', 'force', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
     stravik_ignition_coils_full: ['sv_pn', 'description', 'type', 'connector', 'ignition_module', 'vehicle_type', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
     stravik_bulbs_full: ['sv_pn', 'description', 'type', 'bulb', 'bulb_type', 'range', 'voltage', 'wattage', 'base', 'supplier_pn'],
     stravik_horns_full: ['sv_pn', 'description', 'horn_type', 'voltage', 'tone', 'size', 'cross_references', 'supplier_pn'],
@@ -57,6 +57,7 @@
 
   function cat() { return L.cat(S.range) || L.CATS[0]; }
   function filtersFor(c) {
+    if (c.subcategory_key === L.GAS) return BASE_FILTERS;   // gas springs: fitting position (searchable), no type
     return BASE_FILTERS.concat(L.typesOf(c.subcategory_key).map(function (t) { return { key: 'ty_' + t.code, label: t.name_plural || t.name, group: 'Type' }; }));
   }
   function query(c, opts) {
@@ -87,24 +88,26 @@
     }).join('') + '</nav><div id="ptList"></div></div>');
     load();
   }
-  function cols(rows) { return Object.keys(rows[0]); }
+  function cols(rows) { var g = S.range === L.GAS; return Object.keys(rows[0]).filter(function (k) { return !(g && k === 'type'); }); }
+  function tidy(rows) { if (S.range === L.GAS) rows.forEach(function (r) { r.position = L.gasPos(r.position); }); return rows; }
+  function colLabel(k) { return S.range === L.GAS && k === 'position' ? 'Fitting position' : L.label(k); }
   async function load() {
     var c = cat();
     try {
-      var res = await query(c, { count: 'exact' }).range(S.offset, S.offset + L.PAGE - 1), rows = L.must(res);
+      var res = await query(c, { count: 'exact' }).range(S.offset, S.offset + L.PAGE - 1), rows = tidy(L.must(res));
       L.pager(S.offset, res.count || 0, function (o) { S.offset = o; load(); });
       if (!rows.length) { $('ptList').innerHTML = L.empty('No parts', 'Nothing matches the search and filters.'); return; }
-      $('ptList').innerHTML = L.listView(cols(rows).map(function (k) { return { key: k, label: L.label(k), num: L.NUMCOLS.test(k) || L.PCTCOLS.test(k), render: L.NUMCOLS.test(k) || L.PCTCOLS.test(k) ? function (r) { return L.cell(k, r[k]).replace(/^<td[^>]*>|<\/td>$/g, ''); } : null }; }),
+      $('ptList').innerHTML = L.listView(cols(rows).map(function (k) { return { key: k, label: colLabel(k), num: L.NUMCOLS.test(k) || L.PCTCOLS.test(k), render: L.NUMCOLS.test(k) || L.PCTCOLS.test(k) ? function (r) { return L.cell(k, r[k]).replace(/^<td[^>]*>|<\/td>$/g, ''); } : null }; }),
         rows, function (r) { return L.href('parts', ['p', r.sv_pn]); });
     } catch (e) { L.fail(e); }
   }
   async function exportRange() {
     var c = cat(); L.toast('Preparing ' + c.name + '…');
     try {
-      var rows = await L.fetchAll(function () { return query(c); });
+      var rows = tidy(await L.fetchAll(function () { return query(c); }));
       if (!rows.length) return L.toast('Nothing to download');
       var k = cols(rows);
-      await L.saveXlsx([{ name: c.name, head: k.map(L.label), rows: rows.map(function (r) { return k.map(function (x) { var v = r[x]; return v == null ? '' : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : (L.NUMCOLS.test(x) || L.PCTCOLS.test(x)) ? Number(v) : v; }); }) }],
+      await L.saveXlsx([{ name: c.name, head: k.map(colLabel), rows: rows.map(function (r) { return k.map(function (x) { var v = r[x]; return v == null ? '' : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : (L.NUMCOLS.test(x) || L.PCTCOLS.test(x)) ? Number(v) : v; }); }) }],
         'Stravik_' + c.name.replace(/[^A-Za-z0-9]+/g, '_') + '_' + L.today() + '.xlsx');
     } catch (e) { L.fail(e); }
   }
@@ -161,7 +164,7 @@
       }
       var pr = L.must(r[1]) || {}, pl = L.must(r[2]) || {}, specs = L.must(r[3]), oe = L.must(r[4]), comp = L.must(r[5]),
         apps = L.must(r[6]), appCount = r[6].count || apps.length, pack = L.must(r[7]) || {}, stock = L.must(r[8]), ed = L.isEditor();
-      var orig = { specs: specs, oe: oe, comp: comp }, c = L.cat(p.subcategory) || { name: p.subcategory }, ty = L.type(p.part_type);
+      var orig = { specs: specs, oe: oe, comp: comp }, c = L.cat(p.subcategory) || { name: p.subcategory }, ty = L.type(p.part_type), gas = p.subcategory === L.GAS;
       var avail = stock.reduce(function (s, x) { return s + Number(x.qty_on_hand) - Number(x.qty_reserved); }, 0);
       var ean = p.barcode && L.ean13Valid && L.ean13Valid(p.barcode) ? L.ean13Svg(p.barcode, 24) : '';
       var typeSel = '<select id="p_part_type"' + (ed ? '' : ' disabled') + '><option value="">—</option>' + L.typesOf(p.subcategory).map(function (t) { return '<option value="' + esc(t.code) + '"' + (t.code === p.part_type ? ' selected' : '') + '>' + esc(t.name) + ' (' + esc(t.code) + ')</option>'; }).join('') + '</select>';
@@ -193,8 +196,8 @@
           if (!confirm('Set ' + pn + ' to ' + s + '?' + (s === 'Inactive' ? ' It stays in the database but is removed from the website.' : ''))) return;
           try { L.must(await sb.from('stravik_parts').update({ status: s }).eq('sv_pn', pn)); L.toast(pn + ' is now ' + s.toLowerCase()); partForm(pn); } catch (e) { L.fail(e); } } },
         sheet: '<div class="o-title"><h1 class="mono">' + esc(p.sv_pn) + '</h1>' + L.pill(p.status, p.status === 'Proposed' ? 'New' : p.status) + (p.on_website ? L.pill('Website') : L.pill('Not on website', 'warn')) + '</div>' +
-          '<div class="o-subtitle">' + esc(p.short_desc) + ' · ' + esc(c.name) + (ty ? ' · ' + esc(ty.name) : '') + (p.source_inquiry ? ' · created for inquiry <b>' + esc(p.source_inquiry) + '</b>' : '') + (p.updated_by ? ' · last changed ' + esc(L.dt(p.updated_at)) + ' by ' + esc(p.updated_by) : '') + '</div>' +
-          '<div class="o-groups">' + L.group('General', [['Type', typeSel]].concat(GEN.map(function (f) { return [f[1], inp('p_' + f[0], p[f[0]]) + (f[0] === 'barcode' && ean ? '<div style="margin-top:6px">' + ean + '</div>' : '')]; })).concat([
+          '<div class="o-subtitle">' + esc(p.short_desc) + ' · ' + esc(c.name) + (ty && !gas ? ' · ' + esc(ty.name) : '') + (p.source_inquiry ? ' · created for inquiry <b>' + esc(p.source_inquiry) + '</b>' : '') + (p.updated_by ? ' · last changed ' + esc(L.dt(p.updated_at)) + ' by ' + esc(p.updated_by) : '') + '</div>' +
+          '<div class="o-groups">' + L.group('General', [gas ? ['Fitting position', esc(L.gasPos((specs.find(function (s) { return s.attribute === 'Position'; }) || {}).value)) + '<span hidden>' + typeSel + '</span>'] : ['Type', typeSel]].concat(GEN.map(function (f) { return [f[1], inp('p_' + f[0], p[f[0]]) + (f[0] === 'barcode' && ean ? '<div style="margin-top:6px">' + ean + '</div>' : '')]; })).concat([
             ['Show on the Stravik website', '<label class="check" style="margin:0"><input type="checkbox" id="p_on_website"' + (p.on_website ? ' checked' : '') + (ed ? '' : ' disabled') + '> ' + (p.on_website ? 'Yes' : 'No') + '</label>']])) +
           L.group('Price', [['FOB USD', money4(pl.fob_usd)], ['Landed cost USD', money4(pl.landed_cost)], ['Sales price USD', '<b>' + L.money(pl.sales_price) + '</b>'], ['GCC USD', L.money(pl.price_gcc)], ['Available stock', L.qty(avail)]]) + '</div>' +
           L.notebook(tabs, 'specs')

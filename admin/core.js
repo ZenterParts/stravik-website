@@ -304,6 +304,21 @@ window.LS = (function () {
     });
     return { rows: rows, best: per.map(function (g) { return g.best; }) };
   };
+  // Gas springs have no "Type": the supplier (Ironstamp) gives a fitting position, saved as the spec "Position". In lists with a
+  // Type column their fitting position is shown instead; the type code only groups them for the website filter.
+  L.GAS = 'Gas Springs';
+  L.gasPos = function (v) { return String(v || '').replace(/\b([LR])h\b/g, '$1H').replace(/\s*,\s*/g, '/'); };
+  L.fitPos = async function (rows) {
+    var gs = rows.filter(function (r) { return r.subcategory === L.GAS && r.sv_pn; }); if (!gs.length) return rows;
+    var pos = {}, pns = Array.from(new Set(gs.map(function (r) { return r.sv_pn; })));
+    for (var ch of L.chunks(pns, 200)) L.must(await sb.from('stravik_specs').select('sv_pn,value').eq('attribute', 'Position').in('sv_pn', ch)).forEach(function (x) { pos[x.sv_pn] = L.gasPos(x.value); });
+    gs.forEach(function (r) { r.part_type = pos[r.sv_pn] || ''; });
+    return rows;
+  };
+  L.typeHead = function (rows) {
+    var w = rows.filter(function (r) { return r.subcategory; }), g = w.filter(function (r) { return r.subcategory === L.GAS; }).length;
+    return !g ? 'Type' : g === w.length ? 'Fitting position' : 'Type / fitting position';
+  };
   L.lookupNumbers = async function (terms, onProgress) {   // bulk matching in the database, 250 per call, 4 in parallel
     var parts = L.chunks(terms, 250), out = new Array(parts.length), done = 0, next = 0;
     async function worker() {
@@ -315,7 +330,7 @@ window.LS = (function () {
       }
     }
     await Promise.all([worker(), worker(), worker(), worker()]);
-    return [].concat.apply([], out);
+    return L.fitPos([].concat.apply([], out));
   };
 
   // =====================================================================

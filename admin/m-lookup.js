@@ -53,7 +53,7 @@
       L.chip(c.Found.toLocaleString() + ' found', 'good' + (f === 'Found' ? ' on' : ''), 'Found') +
       L.chip(c['Several matches'].toLocaleString() + ' several possible parts', f === 'Several matches' ? 'on' : '', 'Several matches') +
       L.chip(c['Not found'].toLocaleString() + ' not found', 'warn' + (f === 'Not found' ? ' on' : ''), 'Not found') + '</div>' +
-      '<div class="o-list"><table class="grid"><thead><tr><th>#</th><th>Searched</th><th class="num">Qty</th><th>Result</th><th>Stravik PN</th><th>Matched as</th><th>Description</th><th>Range</th><th>Type</th><th>Status</th><th class="num">FOB USD</th><th class="num">Sales price USD</th><th class="num">Available</th></tr></thead><tbody>' +
+      '<div class="o-list"><table class="grid"><thead><tr><th>#</th><th>Searched</th><th class="num">Qty</th><th>Result</th><th>Stravik PN</th><th>Matched as</th><th>Description</th><th>Range</th><th>' + L.typeHead(S.rows) + '</th><th>Status</th><th class="num">FOB USD</th><th class="num">Sales price USD</th><th class="num">Available</th></tr></thead><tbody>' +
       rows.slice(0, SHOW).map(function (r) {
         var first = r.ord !== prev; prev = r.ord;
         var it = S.items[r.ord - 1] || {};
@@ -76,7 +76,7 @@
   async function excel() {
     L.toast('Preparing the download…');
     var makes = await makesFor(S.rows);
-    var RES = ['Result', 'Stravik PN', 'Matched as', 'Stravik description', 'Range', 'Type', 'Status', 'FOB USD', 'Line FOB USD', 'Sales price USD', 'Available', 'Vehicle makes (Stravik catalogue)'];
+    var RES = ['Result', 'Stravik PN', 'Matched as', 'Stravik description', 'Range', L.typeHead(S.rows), 'Status', 'FOB USD', 'Line FOB USD', 'Sales price USD', 'Available', 'Vehicle makes (Stravik catalogue)'];
     var RW = [16, 16, 34, 46, 18, 18, 8, 10, 12, 12, 10, 36];
     var byOrd = {}; S.rows.forEach(function (r) { (byOrd[r.ord] = byOrd[r.ord] || []).push(r); });
     var fob = function (r) { return r.fob_usd == null ? '' : Number(r.fob_usd); };
