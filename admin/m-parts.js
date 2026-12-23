@@ -142,6 +142,11 @@
       (pr.updated_at ? '<p class="muted small">Last changed ' + esc(L.dt(pr.updated_at)) + (pr.updated_by ? ' by ' + esc(pr.updated_by) : '') + '</p>' : '') + '</div></div>';
   }
 
+  // spark plug vehicles: the description holds the engine version and that vehicle's plug gap ("1.6 16V, gap 0.8 mm"), also read by the website.
+  // Here they are shown and typed as two fields.
+  function plugVeh(d) { var m = /^(?:(.*), )?gap ([0-9.]+) mm$/.exec(d || ''); return m ? { ver: m[1] || '', gap: m[2] + ' mm' } : { ver: d || '', gap: '' }; }
+  function plugDesc(ver, gap) { var g = String(gap || '').replace(/gap|mm/gi, '').replace(',', '.').trim(); return [ver, g ? 'gap ' + g + ' mm' : ''].filter(Boolean).join(', ') || null; }
+
   async function partForm(pn) {
     try {
       var r = await Promise.all([
@@ -164,7 +169,7 @@
       }
       var pr = L.must(r[1]) || {}, pl = L.must(r[2]) || {}, specs = L.must(r[3]), oe = L.must(r[4]), comp = L.must(r[5]),
         apps = L.must(r[6]), appCount = r[6].count || apps.length, pack = L.must(r[7]) || {}, stock = L.must(r[8]), ed = L.isEditor();
-      var orig = { specs: specs, oe: oe, comp: comp }, c = L.cat(p.subcategory) || { name: p.subcategory }, ty = L.type(p.part_type), gas = p.subcategory === L.GAS;
+      var orig = { specs: specs, oe: oe, comp: comp }, c = L.cat(p.subcategory) || { name: p.subcategory }, ty = L.type(p.part_type), gas = p.subcategory === L.GAS, plug = p.subcategory === 'Spark Plugs';
       var avail = stock.reduce(function (s, x) { return s + Number(x.qty_on_hand) - Number(x.qty_reserved); }, 0);
       var ean = p.barcode && L.ean13Valid && L.ean13Valid(p.barcode) ? L.ean13Svg(p.barcode, 24) : '';
       var typeSel = '<select id="p_part_type"' + (ed ? '' : ' disabled') + '><option value="">—</option>' + L.typesOf(p.subcategory).map(function (t) { return '<option value="' + esc(t.code) + '"' + (t.code === p.part_type ? ' selected' : '') + '>' + esc(t.name) + ' (' + esc(t.code) + ')</option>'; }).join('') + '</select>';
@@ -174,9 +179,9 @@
       tabs.push({ key: 'comp', label: 'Cross references <span class="muted">(' + comp.length + ')</span>', html: rowsHtml('comp', comp) });
       tabs.push({ key: 'veh', label: 'Vehicles <span class="muted">(' + appCount + ')</span>', html:
         (appCount > apps.length ? '<p class="muted small">First ' + apps.length + ' of ' + appCount + ' shown.</p>' : '') +
-        '<div class="o-list"><table class="grid" id="appsTable"><thead><tr><th>Make</th><th>Model</th><th>Model / engine code</th><th>Engine</th><th>Years</th><th>Position</th><th>Details</th><th class="editor-only"></th></tr></thead><tbody>' +
-        apps.map(function (a) { return '<tr><td>' + esc(a.make) + '</td><td>' + esc(a.model) + '</td><td>' + esc(a.model_code) + '</td><td>' + esc(a.engine_code) + '</td><td>' + esc(a.years) + '</td><td>' + esc(a.position) + '</td><td class="clip">' + esc(a.description) + '</td><td class="editor-only"><button class="link" data-delapp="' + a.id + '">Remove</button></td></tr>'; }).join('') +
-        '</tbody></table></div><div class="editor-only"><div class="o-group-title" style="margin-top:14px">Add a vehicle</div><div class="cols2" id="newApp">' + [['make', 'Make'], ['model', 'Model'], ['model_code', 'Model / engine code'], ['engine_code', 'Engine'], ['years', 'Years'], ['position', 'Position'], ['description', 'Details']].map(function (f) { return '<label>' + f[1] + '<input data-f="' + f[0] + '"></label>'; }).join('') +
+        '<div class="o-list"><table class="grid" id="appsTable"><thead><tr><th>Make</th><th>Model</th>' + (plug ? '<th>Model code</th><th>Engine size / version</th><th>Engine code</th><th>Years</th><th>Plug gap</th>' : '<th>Model / engine code</th><th>Engine</th><th>Years</th><th>Position</th><th>Details</th>') + '<th class="editor-only"></th></tr></thead><tbody>' +
+        apps.map(function (a) { var v = plug ? plugVeh(a.description) : null; return '<tr><td>' + esc(a.make) + '</td><td>' + esc(a.model) + '</td><td>' + esc(a.model_code) + '</td>' + (plug ? '<td>' + esc(v.ver) + '</td><td>' + esc(a.engine_code) + '</td><td>' + esc(a.years) + '</td><td>' + esc(v.gap) + '</td>' : '<td>' + esc(a.engine_code) + '</td><td>' + esc(a.years) + '</td><td>' + esc(a.position) + '</td><td class="clip">' + esc(a.description) + '</td>') + '<td class="editor-only"><button class="link" data-delapp="' + a.id + '">Remove</button></td></tr>'; }).join('') +
+        '</tbody></table></div><div class="editor-only"><div class="o-group-title" style="margin-top:14px">Add a vehicle</div><div class="cols2" id="newApp">' + (plug ? [['make', 'Make'], ['model', 'Model'], ['model_code', 'Model code'], ['version', 'Engine size / version'], ['engine_code', 'Engine code'], ['years', 'Years'], ['gap', 'Plug gap (mm)']] : [['make', 'Make'], ['model', 'Model'], ['model_code', 'Model / engine code'], ['engine_code', 'Engine'], ['years', 'Years'], ['position', 'Position'], ['description', 'Details']]).map(function (f) { return '<label>' + f[1] + '<input data-f="' + f[0] + '"></label>'; }).join('') +
         '</div><div class="o-footer"><button type="button" class="btn ghost" id="addApp">Add vehicle</button></div></div>' });
       tabs.push({ key: 'price', label: 'Prices', html: pricesTab(pr, pl, ed, p.subcategory) });
       tabs.push({ key: 'pack', label: 'Packaging', html: '<div class="o-groups">' + L.group('', PACK.slice(0, 6).map(function (f) { return [f[1], inp('k_' + f[0], pack[f[0]], f[2] ? ' inputmode="decimal"' : '')]; })) + L.group('', PACK.slice(6).map(function (f) { return [f[1], inp('k_' + f[0], pack[f[0]], f[2] ? ' inputmode="decimal"' : '')]; })) + '</div>' });
@@ -209,6 +214,7 @@
         var o = { sv_pn: pn, source: 'manual' }, any = false;
         $('newApp').querySelectorAll('[data-f]').forEach(function (i) { var v = i.value.trim(); o[i.dataset.f] = v || null; if (v) any = true; });
         if (!any) return L.toast('Fill in at least the make');
+        if (plug) { o.description = plugDesc(o.version, o.gap); delete o.version; delete o.gap; }
         try { L.must(await sb.from('stravik_applications').insert(o)); L.toast('Vehicle added'); partForm(pn); } catch (e) { L.fail(e); }
       };
       $('appsTable').onclick = async function (e) {
