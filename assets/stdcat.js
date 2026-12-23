@@ -215,6 +215,8 @@ function prep(d,c){
     i.apps=(i.ap||[]).map(a=>{const mk=makes[a[0]],[mo,eng]=tidyModel(mk,a[1]),[y0,y1,yl]=years(a[2]),o={mk,mo,eng,y0,y1,yl,any:!a[1]};
       if(a.length>3){   // version, body, engine code, kW and chassis code known (e.g. "2.0 TDI, Estate", "CNHA", "103")
         let v=a[3]||"",b="";const k=v.lastIndexOf(", ");if(k>0&&!v.slice(k).includes(")")){b=v.slice(k+2);v=v.slice(0,k);}
+        // spark plugs: the last piece is the plug gap for that vehicle, not a body style ("1.6 16V, gap 0.8 mm")
+        const gp=/^gap ([\d.]+ mm)$/.exec(b||v);if(gp){o.gap=gp[1];if(b)b="";else v="";}
         o.ver=v;o.body=b;o.ec=(a[4]||"").replace(/,(?=\S)/g,", ");o.kw=a[6]&&a[6]!=="0"?a[6]:"";o.code=a[7]||"";
         o.en=[v.replace(/\s*\([^)]*\)/g,"").trim(),o.kw?o.kw+" kW":""].filter(Boolean).join(" – ");}
       return o;});
@@ -289,7 +291,7 @@ function cartBtn(i,c,cls){
 function appsRich(i,st){
   const ex=i.apps.filter(a=>!a.any),mo=[...new Set(i.apps.filter(a=>a.any).map(a=>a.mk))].sort((a,b)=>a.localeCompare(b));
   const on=a=>(st.mk||(st.yr&&yrOk(st)))&&appOk(a,st);
-  const n=ex.length,kw=ex.some(a=>a.kw),cols=kw?4:3;
+  const n=ex.length,kw=ex.some(a=>a.kw),gap=ex.some(a=>a.gap),cols=3+(kw?1:0)+(gap?1:0);
   const g=new Map();
   ex.slice().sort((a,b)=>a.mk.localeCompare(b.mk)||a.mo.localeCompare(b.mo)||a.y0-b.y0||(a.ver||"").localeCompare(b.ver||"",undefined,{numeric:true}))
     .forEach(a=>{const k=a.mk+"\u0001"+a.mo+"\u0001"+(a.code||"");if(!g.has(k))g.set(k,[]);g.get(k).push(a);});
@@ -299,10 +301,10 @@ function appsRich(i,st){
   let lastMk="";
   const body=groups.map(rows=>{const a0=rows[0],mk=a0.mk!==lastMk?`<tbody class="sc-amk" data-mk="${esc(a0.mk)}"><tr class="sc-mkrow"><td colspan="${cols}">${esc(a0.mk)}</td></tr></tbody>`:"";lastMk=a0.mk;
     return `${mk}<tbody class="sc-ag" data-mk="${esc(a0.mk)}"><tr class="sc-morow"><td colspan="${cols}">${esc(a0.mo)}${a0.code?` <span>${esc(a0.code)}</span>`:""}</td></tr>`
-      +rows.map(a=>`<tr data-t="${esc(lc([a.mk,a.mo,a.code,a.ver,a.body,a.ec,a.kw,a.yl].join(" ")))}"${on(a)?' class="sc-on"':""}><td>${a.ver||a.eng?esc(a.ver||a.eng):a.ec?"":`<span class="sc-muted">All</span>`}${a.body?`<small>${esc(a.body)}</small>`:""}</td><td>${esc(a.ec||"")}</td>${kw?`<td>${esc(a.kw||"")}</td>`:""}<td>${esc(a.yl)}</td></tr>`).join("")+`</tbody>`;}).join("");
+      +rows.map(a=>`<tr data-t="${esc(lc([a.mk,a.mo,a.code,a.ver,a.body,a.ec,a.kw,a.yl,a.gap].join(" ")))}"${on(a)?' class="sc-on"':""}><td>${a.ver||a.eng?esc(a.ver||a.eng):a.ec?"":`<span class="sc-muted">All</span>`}${a.body?`<small>${esc(a.body)}</small>`:""}</td><td>${esc(a.ec||"")}</td>${kw?`<td>${esc(a.kw||"")}</td>`:""}<td>${esc(a.yl)}</td>${gap?`<td>${esc(a.gap||"")}</td>`:""}</tr>`).join("")+`</tbody>`;}).join("");
   return `<div class="sc-dsec"><h3>Vehicle fitment${n?` (${fmt(n)})`:""}</h3>
     ${n>12?`<label class="sr" for="scAf">Filter the vehicles</label><input class="sc-afilter" id="scAf" type="search" autocomplete="off" placeholder="Filter: model, engine code${kw?", kW":""} or year"><p class="sc-afnone sc-muted" hidden>No vehicle matches the filter.</p>`:""}
-    ${n?`<div class="sc-appwrap"><table class="sc-apps sc-apps4${kw?" sc-kw":""}"><thead><tr><th>Version</th><th>Engine</th>${kw?"<th>kW</th>":""}<th>Years</th></tr></thead>${body}</table></div>`:""}
+    ${n?`<div class="sc-appwrap"><table class="sc-apps sc-apps4${kw?" sc-kw":""}"><thead><tr>${gap?"<th>Engine size / version</th><th>Engine code</th>":"<th>Version</th><th>Engine</th>"}${kw?"<th>kW</th>":""}<th>Years</th>${gap?"<th>Plug gap</th>":""}</tr></thead>${body}</table></div>`:""}
     ${mo.length?`<p class="sc-mkonly">${n?"Also: ":""}${esc(mo.join(", "))}</p>`:""}
     ${!n&&!mo.length?`<p class="sc-muted">Vehicle list to follow. Ask us and we'll check the fitment.</p>`:""}</div>`;
 }

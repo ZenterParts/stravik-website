@@ -254,8 +254,8 @@ function drawList(app,data){
     let mk=null;const out=[];
     list.forEach(a=>{
       if(a[0]!==mk){mk=a[0];out.push('<tr class="sld-mk"><th colspan="3">'+esc(mk||"Other")+'</th></tr>');}
-      const extra=[a[6],a[7]].filter(Boolean).join(", "),grp=a[5]&&a[5]!=="Passenger Cars & SUVs"?a[5]:"";
-      out.push('<tr><td>'+esc(a[1]||a[0]||"")+(extra?"<span>"+esc(extra)+"</span>":"")+(grp?"<span>"+esc(grp)+"</span>":"")+'</td><td class="sld-yr">'+esc(a[2]||"")+'</td><td class="sld-fit">'+esc(a[3]||"")+(a[4]?'<em class="'+(/^alt/i.test(a[4])?"alt":"rec")+'">'+esc(a[4])+"</em>":"")+"</td></tr>");});
+      const extra=[a[6],a[7]].filter(Boolean).join(", "),g0=a[5]&&a[5]!=="Passenger Cars & SUVs"?a[5]:"",gm=/^(?:(.*), )?gap ([\d.]+ mm)$/.exec(g0),grp=gm?gm[1]||"":g0,gap=gm?gm[2]:"";   // spark plugs: "1.6 16V, gap 0.8 mm"
+      out.push('<tr><td>'+esc(a[1]||a[0]||"")+(extra?"<span>"+esc(extra)+"</span>":"")+(grp?"<span>"+esc(grp)+"</span>":"")+(gap?"<span>Plug gap "+esc(gap)+"</span>":"")+'</td><td class="sld-yr">'+esc(a[2]||"")+'</td><td class="sld-fit">'+esc(a[3]||"")+(a[4]?'<em class="'+(/^alt/i.test(a[4])?"alt":"rec")+'">'+esc(a[4])+"</em>":"")+"</td></tr>");});
     return (ws.length?'<p class="sld-n">'+num(list.length)+" of "+num(dapps.length)+"</p>":"")+'<table class="sld-tab"><thead><tr><th>Vehicle</th><th>Years</th><th>Fitment</th></tr></thead><tbody>'+out.join("")+"</tbody></table>";
   }
   function detHtml(d,r){

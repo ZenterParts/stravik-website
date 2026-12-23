@@ -646,13 +646,13 @@ const stdCounts = [];
       const specs = STD.specRows(i, c), cs = STD.conds(i);
       const rows = [["Stravik number", i.pn], ["Part", name]].concat(i.k ? [["Condition", STD.condText(i)]] : [], specs, [["Model years", i.yrs]]).filter(r => r[1]);
       const ex = i.apps.filter(a => !a.any), only = uniq(i.apps.filter(a => a.any).map(a => a.mk)).sort();
-      const rich = ex.some(a => a.ver || a.ec || a.code), kw = ex.some(a => a.kw);
+      const rich = ex.some(a => a.ver || a.ec || a.code), kw = ex.some(a => a.kw), gap = rich && ex.some(a => a.gap);
       const byMk = uniq(ex.map(a => a.mk)).sort((a, b) => a.localeCompare(b)).map(m => ({ m, apps: ex.filter(a => a.mk === m).sort((a, b) => a.mo.localeCompare(b.mo) || a.y0 - b.y0) }));
-      const ncol = rich ? 4 + (kw ? 1 : 0) : 2;
+      const ncol = rich ? 4 + (kw ? 1 : 0) + (gap ? 1 : 0) : 2;
       const appRow = a => rich
-        ? `<tr><td>${esc(a.mo)}${a.code ? ` <span class="mc">${esc(a.code)}</span>` : ""}</td><td>${esc(a.ver || a.eng || "")}${a.body ? `, ${esc(a.body)}` : ""}</td><td class="mc">${esc(a.ec || "")}</td>${kw ? `<td>${esc(a.kw || "")}</td>` : ""}<td class="yr">${esc(a.yl)}</td></tr>`
+        ? `<tr><td>${esc(a.mo)}${a.code ? ` <span class="mc">${esc(a.code)}</span>` : ""}</td><td>${esc(a.ver || a.eng || "")}${a.body ? `, ${esc(a.body)}` : ""}</td><td class="mc">${esc(a.ec || "")}</td>${kw ? `<td>${esc(a.kw || "")}</td>` : ""}<td class="yr">${esc(a.yl)}</td>${gap ? `<td class="yr">${esc(a.gap || "")}</td>` : ""}</tr>`
         : `<tr><td>${esc(a.mo)}${a.eng ? " " + esc(a.eng) : ""}</td><td class="yr">${esc(a.yl)}</td></tr>`;
-      const head = rich ? `<th>Model</th><th>Version</th><th>Engine</th>${kw ? "<th>kW</th>" : ""}<th>Years</th>` : `<th>Model and engine</th><th>Years</th>`;
+      const head = rich ? `<th>Model</th>${gap ? "<th>Engine size / version</th><th>Engine code</th>" : "<th>Version</th><th>Engine</th>"}${kw ? "<th>kW</th>" : ""}<th>Years</th>${gap ? "<th>Plug gap</th>" : ""}` : `<th>Model and engine</th><th>Years</th>`;
       const mks = uniq(i.apps.map(a => a.mk)), vh = uniq(ex.map(a => a.mo));
       const title = `Stravik ${i.pn} ${name}${mks.length ? " | " + list(mks.slice(0, 2), 2) : ""}`.slice(0, 120);
       const desc = `Stravik ${lt(name)} ${i.pn}.` + (sl(i) ? ` ${sl(i).charAt(0).toUpperCase() + sl(i).slice(1)}.` : "") + (mks.length ? ` Fits ${list(mks, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
@@ -667,7 +667,7 @@ ${buyBox(i.k === "NR" ? cs.map(k => [k === "R" ? "reman" : "new", STD.cartItem(i
 <div class="actions"><a class="btn line" href="/#/contact?part=${encodeURIComponent(c.one)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this part</a><a class="btn line" href="/#/${id}">More ${esc(c.many)}</a></div>
 </div></div>
 ${c.vehicles === false ? "" : `<section class="block paper"><div class="wrap"><h2 class="apph">Vehicles it fits<span>${ex.length} ${ex.length === 1 ? "application" : "applications"}, ${mks.length} ${mks.length === 1 ? "make" : "makes"}</span></h2>
-${ex.length ? `<div class="ftable-wrap"><table class="ctable apps"><thead><tr>${head}</tr></thead><tbody>${byMk.map(g => `<tr class="catrow"><td colspan="${ncol}">${esc(g.m)}</td></tr>` + g.apps.map(appRow).join("")).join("")}</tbody></table></div>` : ""}
+${ex.length ? `${gap ? "<style>@media(max-width:640px){.ctable.plug{display:table;table-layout:fixed;font-size:12.5px}.ctable.plug tbody{display:table-row-group}.ctable.plug tr{display:table-row}.ctable.plug td{display:table-cell;width:auto;padding:8px 5px;overflow-wrap:break-word}.ctable.plug th{padding:8px 5px;font-size:11.5px}.ctable.plug th:nth-child(1){width:26%}.ctable.plug th:nth-child(2){width:21%}.ctable.plug th:nth-child(3){width:16%}.ctable.plug th:nth-last-child(1){width:13%}.ctable.plug td.yr{white-space:normal}}</style>" : ""}<div class="ftable-wrap"><table class="ctable apps${gap ? " plug" : ""}"><thead><tr>${head}</tr></thead><tbody>${byMk.map(g => `<tr class="catrow"><td colspan="${ncol}">${esc(g.m)}</td></tr>` + g.apps.map(appRow).join("")).join("")}</tbody></table></div>` : ""}
 ${only.length ? `<p class="sib">${ex.length ? "Also: " : ""}${esc(only.join(", "))}</p>` : ""}
 ${!ex.length && !only.length ? `<p class="sib">Vehicle details to follow. Send us the OE number and we'll confirm the match.</p>` : ""}
 </div></section>`}
