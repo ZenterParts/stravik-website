@@ -24,7 +24,7 @@
     stravik_ignition_coils_full: ['sv_pn', 'description', 'type', 'connector', 'ignition_module', 'vehicle_type', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
     stravik_bulbs_full: ['sv_pn', 'description', 'type', 'bulb', 'bulb_type', 'range', 'voltage', 'wattage', 'base', 'supplier_pn'],
     stravik_horns_full: ['sv_pn', 'description', 'horn_type', 'voltage', 'tone', 'size', 'cross_references', 'supplier_pn'],
-    stravik_wiper_blades_full: ['sv_pn', 'description', 'type', 'blade_type', 'tier', 'size', 'length', 'oe_numbers', 'cross_references', 'supplier_pn'],
+    stravik_wiper_blades_full: ['sv_pn', 'supplier_skus', 'description', 'type', 'blade_type', 'tier', 'size', 'length', 'oe_numbers', 'cross_references', 'supplier_pn'],
     stravik_water_pumps_full: ['sv_pn', 'description', 'type', 'drive', 'housing', 'voltage', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
     stravik_alternators_full: ['sv_pn', 'description', 'type', 'voltage', 'current', 'pulley', 'component', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
     stravik_starters_full: ['sv_pn', 'description', 'type', 'voltage', 'power', 'teeth', 'code', 'oe_numbers', 'cross_references', 'supplier_pn', 'vehicle_makes'],
@@ -88,9 +88,13 @@
     }).join('') + '</nav><div id="ptList"></div></div>');
     load();
   }
-  function cols(rows) { var g = S.range === L.GAS; return Object.keys(rows[0]).filter(function (k) { return !(g && k === 'type'); }); }
+  function cols(rows) {
+    var g = S.range === L.GAS, k = Object.keys(rows[0]).filter(function (k) { return !(g && k === 'type'); }), i = k.indexOf('supplier_skus');
+    if (i > 1) k.splice(1, 0, k.splice(i, 1)[0]);   // supplier SKUs next to the Stravik number
+    return k;
+  }
   function tidy(rows) { if (S.range === L.GAS) rows.forEach(function (r) { r.position = L.gasPos(r.position); }); return rows; }
-  function colLabel(k) { return S.range === L.GAS && k === 'position' ? 'Fitting position' : L.label(k); }
+  function colLabel(k) { return k === 'supplier_skus' ? 'Supplier SKUs' : S.range === L.GAS && k === 'position' ? 'Fitting position' : L.label(k); }
   async function load() {
     var c = cat();
     try {
@@ -122,6 +126,12 @@
   function rowsHtml(key, items) { return '<div class="rows" id="rows-' + key + '">' + items.map(function (it) { return rowHtml(key, it); }).join('') + '</div><button type="button" class="btn ghost small editor-only" data-add="' + key + '" style="margin-top:10px">+ Add a line</button>' + (items.length ? '' : '<p class="muted small viewer-note">None recorded.</p>'); }
   function readRows(key) {
     return Array.from(document.querySelectorAll('#rows-' + key + ' .row')).map(function (r) { var o = { id: r.dataset.id ? Number(r.dataset.id) : null }; LISTS[key].cols.forEach(function (c) { o[c[0]] = r.querySelector('[data-f="' + c[0] + '"]').value.trim(); }); return o; });
+  }
+  // purchasing SKUs: one line per supplier; the cost column shows only when the database returns costs (cost access)
+  function skusTab(skus, costs) {
+    var cost = {}; costs.forEach(function (x) { cost[x.supplier_code] = x.exw_usd; });
+    return '<p class="muted small">Use the SKU on purchase orders, so each supplier has its own line. Sales and stock use the Stravik number.</p><div class="o-list"><table class="grid compact"><thead><tr><th>SKU</th><th>Supplier</th><th>Supplier PN</th><th>Origin</th><th class="num">MOQ</th><th class="num">Units / carton</th><th>Supplier barcode</th>' + (costs.length ? '<th class="num">EXW USD</th>' : '') + '</tr></thead><tbody>' +
+      skus.map(function (k) { return '<tr><td class="pn">' + esc(k.sku) + '</td><td>' + esc(k.supplier) + '</td><td>' + esc(k.supplier_pn || '') + '</td><td>' + esc(k.origin || '') + '</td><td class="num">' + (k.moq == null ? '' : L.qty(k.moq)) + '</td><td class="num">' + (k.units_per_carton == null ? '' : L.qty(k.units_per_carton)) + '</td><td>' + esc(k.supplier_barcode || '') + '</td>' + (costs.length ? '<td class="num">' + money4(cost[k.supplier_code]) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function pricesTab(pr, pl, ed, sub) {
     ed = false;   // prices are changed in the Pricing app
@@ -159,7 +169,9 @@
         sb.from('stravik_applications').select('*', { count: 'exact' }).eq('sv_pn', pn).order('seq', { nullsFirst: false }).order('make').order('model').limit(500),
         sb.from('stravik_packaging').select('*').eq('sv_pn', pn).maybeSingle(),
         sb.from('stravik_inventory').select('*').eq('sv_pn', pn).order('warehouse'),
-        sb.from('stravik_part_history').select('*', { count: 'exact' }).eq('sv_pn', pn).order('at', { ascending: false }).order('id', { ascending: false }).limit(300)
+        sb.from('stravik_part_history').select('*', { count: 'exact' }).eq('sv_pn', pn).order('at', { ascending: false }).order('id', { ascending: false }).limit(300),
+        sb.from('stravik_supplier_skus').select('*').eq('sv_pn', pn).order('supplier_code', { ascending: false }),
+        sb.from('stravik_supplier_sku_costs').select('supplier_code,exw_usd').eq('sv_pn', pn)
       ]);
       var p = L.must(r[0]);
       if (!p) {
@@ -173,7 +185,8 @@
       var avail = stock.reduce(function (s, x) { return s + Number(x.qty_on_hand) - Number(x.qty_reserved); }, 0);
       var ean = p.barcode && L.ean13Valid && L.ean13Valid(p.barcode) ? L.ean13Svg(p.barcode, 24) : '';
       var typeSel = '<select id="p_part_type"' + (ed ? '' : ' disabled') + '><option value="">—</option>' + L.typesOf(p.subcategory).map(function (t) { return '<option value="' + esc(t.code) + '"' + (t.code === p.part_type ? ' selected' : '') + '>' + esc(t.name) + ' (' + esc(t.code) + ')</option>'; }).join('') + '</select>';
-      var tabs = [];
+      var tabs = [], skus = r[10].data || [];
+      if (skus.length) tabs.push({ key: 'skus', label: 'Supplier SKUs <span class="muted">(' + skus.length + ')</span>', html: skusTab(skus, r[11].data || []) });
       tabs.push({ key: 'specs', label: 'Specifications <span class="muted">(' + specs.length + ')</span>', html: rowsHtml('specs', specs) });
       tabs.push({ key: 'oe', label: 'OE numbers <span class="muted">(' + oe.length + ')</span>', html: rowsHtml('oe', oe) });
       tabs.push({ key: 'comp', label: 'Cross references <span class="muted">(' + comp.length + ')</span>', html: rowsHtml('comp', comp) });
@@ -205,7 +218,7 @@
           '<div class="o-groups">' + L.group('General', [gas ? ['Fitting position', esc(L.gasPos((specs.find(function (s) { return s.attribute === 'Position'; }) || {}).value)) + '<span hidden>' + typeSel + '</span>'] : ['Type', typeSel]].concat(GEN.map(function (f) { return [f[1], inp('p_' + f[0], p[f[0]]) + (f[0] === 'barcode' && ean ? '<div style="margin-top:6px">' + ean + '</div>' : '')]; })).concat([
             ['Show on the Stravik website', '<label class="check" style="margin:0"><input type="checkbox" id="p_on_website"' + (p.on_website ? ' checked' : '') + (ed ? '' : ' disabled') + '> ' + (p.on_website ? 'Yes' : 'No') + '</label>']])) +
           L.group('Price', [['FOB USD', money4(pl.fob_usd)], ['Landed cost USD', money4(pl.landed_cost)], ['Sales price USD', '<b>' + L.money(pl.sales_price) + '</b>'], ['GCC USD', L.money(pl.price_gcc)], ['Available stock', L.qty(avail)]]) + '</div>' +
-          L.notebook(tabs, 'specs')
+          L.notebook(tabs, tabs[0].key)
       });
       $('content').querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { var k = b.dataset.add; $('rows-' + k).insertAdjacentHTML('beforeend', rowHtml(k, {})); $('rows-' + k).lastElementChild.querySelector('input').focus(); }; });
       if (!ed) return;
