@@ -284,6 +284,19 @@ function famPaint(){
   if(st==="all")document.dispatchEvent(new Event("stravik-fams"));
 }
 document.addEventListener("stravik-ranges",famPaint);
+// Season's greeting: banner under the film, and a small link to it in the header on wide screens. Off by itself after SEASON_END.
+const SEASON_END=Date.parse("2027-01-11T00:00:00+04:00");
+const seasonBanner=()=>Date.now()>=SEASON_END?"":`<section class="season" id="season" aria-label="Season's greetings">
+    <img src="/assets/img/season-2026-1200.webp" srcset="/assets/img/season-2026-1200.webp 1200w, /assets/img/season-2026-2400.webp 2400w" sizes="(max-width: 900px) 100vw, 1200px" width="2400" height="1000" alt="Zenter Parts. Merry Christmas and a Happy New Year. Thank you for your trust in 2026. Beyond Limits, Beyond Borders.">
+  </section>`;
+function seasonChip(){
+  const bn=app.querySelector(".season"),bar=document.querySelector("header.site .wrap"),nav=bar&&bar.querySelector("nav.main");
+  if(!bn||!nav||bar.querySelector(".season-chip"))return;
+  const b=document.createElement("button");b.type="button";b.className="season-chip";
+  b.innerHTML='<img src="/assets/img/season-2026-tree.webp" width="38" height="38" alt=""><span>Merry Christmas and a Happy New Year</span>';
+  b.addEventListener("click",()=>{const t=app.querySelector(".season");if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});});
+  nav.before(b);
+}
 function home(){
   const st=famsNow=famState();
   app.innerHTML=`
@@ -292,6 +305,7 @@ function home(){
     <button type="button" class="hfplay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Play film</span></button>
     <button type="button" class="hfsound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="off" d="m22 9-6 6M16 9l6 6"/></svg><span>Sound on</span></button>
   </section>
+  ${seasonBanner()}
   <section class="hero hcopy">
     <div class="wrap"><div class="copy">
       <h1><span>Stop sure.</span><span>Steer true.</span><span>Ride steady.</span></h1>
@@ -314,6 +328,7 @@ function home(){
     <div class="head" data-famhead${st==="wait"?' style="visibility:hidden"':st==="mine"?' style="margin-bottom:0"':""}>${st==="mine"?MINE_HEAD:FAM_HEAD}</div>
     <div class="fams fams5" data-fams${st==="mine"?' style="display:none"':""}>${famGrid(st)}</div>
   </div></section>`;
+  seasonChip();
   const hv=app.querySelector(".hvideo");
   if(hv){const still=matchMedia("(prefers-reduced-motion: reduce)").matches,cn=navigator.connection,save=!!(cn&&cn.saveData),slow=!!(cn&&/(^|-)(2g|3g)$/.test(cn.effectiveType||"")),phone=matchMedia("(max-width: 900px)").matches;
     const sb=app.querySelector(".hfsound"),pb=app.querySelector(".hfplay");
