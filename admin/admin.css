@@ -169,6 +169,8 @@ svg.ean{height:34px; width:auto; display:block;}
 .o-launcher{max-width:900px; margin:30px auto; text-align:center;}
 .o-launcher-head img{display:block; margin:0 auto; width:auto; height:auto; max-height:46px; max-width:100%;}
 .o-launcher-head p{color:var(--sv-grey); margin:12px 0 34px;}
+.o-appgroup{margin-bottom:34px;}
+.o-appgroup h2{margin:0 0 14px; padding:0 0 8px 8px; border-bottom:1px solid #d9d9d9; font-size:1.05rem; font-weight:700; text-align:left; color:var(--sv-ink);}
 .o-apps{display:grid; grid-template-columns:repeat(auto-fill, minmax(130px,1fr)); gap:28px 18px;}
 .o-app{display:flex; flex-direction:column; align-items:center; gap:10px; text-decoration:none; color:var(--sv-ink); padding:8px; border-radius:10px;}
 .o-app:hover .o-app-icon{transform:translateY(-2px); box-shadow:0 10px 22px rgba(0,0,0,.16);}

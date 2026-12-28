@@ -513,13 +513,26 @@ window.LS = (function () {
   // =====================================================================
   // home: the app launcher
   // =====================================================================
+  var HOME_GROUPS = [
+    ['Products and stock', ['parts', 'lookup', 'partno', 'barcodes', 'inventory']],
+    ['Sales and customers', ['inquiries', 'pricing', 'orders', 'dealers', 'networks', 'allstar']],
+    ['Service and support', ['visits', 'myvisits', 'warranty', 'training']]];
+  function tile(a) {
+    return '<a class="o-app" data-app="' + esc(a.key) + '" href="' + L.href(a.key) + '"><span class="o-app-icon" style="background:' + a.color + '">' + icon(a, 40) + '</span><span class="o-app-name">' + esc(a.name) + '</span></a>';
+  }
   function home() {
     setNav(null); $('cp').hidden = true;
+    var mine = L.apps.filter(function (a) { return (!a.hidden || listed(a)) && allowed(a); }), placed = {};
+    var groups = HOME_GROUPS.map(function (g) {
+      return [g[0], g[1].map(function (k) { return mine.find(function (a) { return a.key === k; }); }).filter(Boolean)];
+    });
+    groups.forEach(function (g) { g[1].forEach(function (a) { placed[a.key] = 1; }); });
+    groups.push(['More', mine.filter(function (a) { return !placed[a.key]; })]);
     var h = new Date().getHours(), hello = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
     L.content('<div class="o-launcher"><div class="o-launcher-head"><img src="/assets/img/logo-wordmark.webp" alt="Stravik" width="600" height="62"><p>' + hello + '. ' + (L.isEditor() ? 'Data team access: you can view and edit.' : 'View-only access: you can view and download.') + '</p></div>' +
-      '<div class="o-apps">' + L.apps.filter(function (a) { return (!a.hidden || listed(a)) && allowed(a); }).map(function (a) {
-        return '<a class="o-app" data-app="' + esc(a.key) + '" href="' + L.href(a.key) + '"><span class="o-app-icon" style="background:' + a.color + '">' + icon(a, 40) + '</span><span class="o-app-name">' + esc(a.name) + '</span></a>';
-      }).join('') + '</div></div>');
+      groups.filter(function (g) { return g[1].length; }).map(function (g) {
+        return '<section class="o-appgroup"><h2>' + esc(g[0]) + '</h2><div class="o-apps">' + g[1].map(tile).join('') + '</div></section>';
+      }).join('') + '</div>');
     // a count of what waits for this person, on the apps that give one (badge: async function returning {n, title})
     L.apps.filter(function (a) { return a.badge && allowed(a); }).forEach(function (a) {
       Promise.resolve().then(a.badge).then(function (b) {
