@@ -1,4 +1,4 @@
-/* App: Parts & prices (Stravik). Everyone on the staff list views and downloads; the data team edits and uploads.
+/* App: Parts (Stravik). Everyone on the staff list views and downloads; the data team edits and uploads.
    Tables: stravik_parts, stravik_specs, stravik_oe_numbers, stravik_cross_refs, stravik_applications, stravik_packaging,
    Prices: read only here, from the view stravik_price_list (built from the Pricing app's tables stravik_prices_<range>);
    they are uploaded and changed in the Pricing app. The old table stravik_prices is closed (read-only, kept for reference).
@@ -77,7 +77,7 @@
   async function list(r) {
     if (r.q.range && L.cat(r.q.range)) { if (S.range !== r.q.range) { S.offset = 0; Object.keys(S.active).forEach(function (k) { if (k.indexOf('ty_') === 0) delete S.active[k]; }); } S.range = r.q.range; }
     var c = cat(); S.range = c.subcategory_key;
-    L.cp({ crumbs: [['Parts & prices', BASE], [c.name]],
+    L.cp({ crumbs: [['Parts', BASE], [c.name]],
       buttons: '<button type="button" class="btn editor-only" id="ptNew">New</button><button type="button" class="btn ghost" id="ptXls">Download</button>' });
     L.searchBar({ placeholder: 'Search Stravik no., supplier no., description, OE, CTR or cross-reference number…', text: S.text, filters: filtersFor(c), active: S.active, onChange: function (s) { S.text = s.text; S.active = s.active; S.offset = 0; load(); } });
     $('ptNew').onclick = function () { addPart(); };
@@ -165,7 +165,7 @@
       if (!p) {
         var alt = L.must(await sb.from('stravik_parts').select('sv_pn').eq('pn_clean', L.clean(pn)).maybeSingle());
         if (alt) return L.openPart(alt.sv_pn);
-        L.cp({ crumbs: [['Parts & prices', BASE], [pn]] }); return L.content(L.empty('Part not found', esc(pn) + ' is not in the Stravik database.'));
+        L.cp({ crumbs: [['Parts', BASE], [pn]] }); return L.content(L.empty('Part not found', esc(pn) + ' is not in the Stravik database.'));
       }
       var pr = L.must(r[1]) || {}, pl = L.must(r[2]) || {}, specs = L.must(r[3]), oe = L.must(r[4]), comp = L.must(r[5]),
         apps = L.must(r[6]), appCount = r[6].count || apps.length, pack = L.must(r[7]) || {}, stock = L.must(r[8]), ed = L.isEditor();
@@ -194,7 +194,7 @@
       tabs.push({ key: 'notes', label: 'Notes', html: '<textarea id="p_notes" rows="5"' + (ed ? '' : ' readonly') + '>' + esc(p.notes || '') + '</textarea>' });
 
       L.form({
-        crumbs: [['Parts & prices', BASE], [c.name, L.href('parts', [], { range: p.subcategory })], [p.sv_pn]],
+        crumbs: [['Parts', BASE], [c.name, L.href('parts', [], { range: p.subcategory })], [p.sv_pn]],
         buttons: '<button type="button" class="btn editor-only" id="pSave">Save</button><button type="button" class="btn ghost editor-only" id="pDiscard">Discard</button>',
         actions: '<a class="btn ghost" href="' + L.href('inventory', [pn]) + '">Stock</a>' + (p.barcode ? '' : '<a class="btn ghost" href="' + L.href('barcodes', ['parts'], { range: p.subcategory }) + '">Barcode</a>'),
         status: { steps: STATUSES, current: p.status, clickable: ed, onClick: async function (s) {
@@ -356,7 +356,7 @@
         '<table class="grid small" style="width:auto;margin:8px 0"><tbody>' +
         [['OE numbers to add', addOe.length], ['Cross references to add', addX.length], ['Vehicle makes to add', addMk.length], ['Specifications to set', setSp.length]].map(function (x) { return '<tr><td>' + x[0] + '</td><td class="num"><b>' + x[1].toLocaleString() + '</b></td></tr>'; }).join('') + '</tbody></table>' +
         (bad.length ? '<div class="notice bad"><b>Fix these first (' + bad.length + '):</b><ul>' + bad.slice(0, 40).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>' : '') +
-        '<p class="muted small">Columns read: ' + colsRead.map(esc).join(', ') + '. Numbers, cross references and makes are only added, never removed. Changes go on the Stravik website at the next publish (Parts &amp; prices → Website).</p>' +
+        '<p class="muted small">Columns read: ' + colsRead.map(esc).join(', ') + '. Numbers, cross references and makes are only added, never removed. Changes go on the Stravik website at the next publish (Parts → Website).</p>' +
         '<div class="o-footer"><button class="btn" id="impGo"' + (bad.length ? ' disabled' : '') + '>Upload ' + rows.length + ' parts</button><button class="btn ghost" id="impX">Cancel</button></div>', true);
       $('impX').onclick = L.closeModal;
       $('impGo').onclick = async function () {
@@ -422,7 +422,7 @@
   }
   function historyPage(r) {
     if (r.q.q != null) { HS.text = r.q.q; HS.offset = 0; }
-    L.cp({ crumbs: [['Parts & prices', BASE], ['Change log']], buttons: '<button type="button" class="btn ghost" id="hXls">Download</button>' });
+    L.cp({ crumbs: [['Parts', BASE], ['Change log']], buttons: '<button type="button" class="btn ghost" id="hXls">Download</button>' });
     L.searchBar({ placeholder: 'Search part no., person, inquiry or value…', text: HS.text, filters: HFILT, active: HS.active, onChange: function (s) { HS.text = s.text; HS.active = s.active; HS.offset = 0; load(); } });
     L.content('<p class="muted small">Every change to a Stravik part is recorded here automatically: who made it, when, and what it was before and after. This includes new parts (with the inquiry they were created for), edits, OE numbers, cross references, specifications, vehicles, packaging and prices. Changes made directly in Supabase show as "Supabase dashboard / SQL".</p><div id="hList"></div>');
     $('hXls').onclick = async function () {
@@ -446,7 +446,7 @@
   // ---------- parts by inquiry ----------
   async function inquiryPage(r) {
     var name = r.q.name;
-    L.cp({ crumbs: name ? [['Parts & prices', BASE], ['Parts by inquiry', L.href('parts', ['inquiries'])], [name]] : [['Parts & prices', BASE], ['Parts by inquiry']],
+    L.cp({ crumbs: name ? [['Parts', BASE], ['Parts by inquiry', L.href('parts', ['inquiries'])], [name]] : [['Parts', BASE], ['Parts by inquiry']],
       buttons: name ? '<button type="button" class="btn ghost" id="iqXls">Download</button>' : '' });
     try {
       var rows = await L.fetchAll(function () { var q = sb.from('stravik_parts').select('sv_pn,subcategory,short_desc,status,source_inquiry,created_at,updated_by').not('source_inquiry', 'is', null); if (name) q = q.eq('source_inquiry', name); return q.order('sv_pn'); });
@@ -488,7 +488,7 @@
 
   // coverage per range and region, from stravik_price_coverage() (counts only, so every staff member sees this page)
   async function coverage() {
-    L.cp({ crumbs: [['Parts & prices', BASE], ['Price coverage']], buttons: '<a class="btn" href="' + L.href('pricing', ['upload']) + '">Upload prices (Pricing app)</a>' });
+    L.cp({ crumbs: [['Parts', BASE], ['Price coverage']], buttons: '<a class="btn" href="' + L.href('pricing', ['upload']) + '">Upload prices (Pricing app)</a>' });
     L.content('<div class="o-list" style="max-height:none;margin-bottom:12px"><table class="grid" id="cvTable"><tbody><tr><td class="empty">Loading…</td></tr></tbody></table></div>' +
       '<p class="muted small">All prices are kept in the <a href="' + L.href('pricing') + '">Pricing app</a>: FOB and the cost build-up, South Africa (ZAR excl. VAT, T1–T5 and retail) and the USD regions (one price per region). Region columns: parts with a selling price.</p>');
     try {
@@ -514,7 +514,7 @@
   var pubTimer = null;
   async function publishPage() {
     clearTimeout(pubTimer);
-    L.cp({ crumbs: [['Parts & prices', BASE], ['Website publishing']], buttons: '<button type="button" class="btn editor-only" id="pubGo">Publish to website</button>' });
+    L.cp({ crumbs: [['Parts', BASE], ['Website publishing']], buttons: '<button type="button" class="btn editor-only" id="pubGo">Publish to website</button>' });
     $('pubGo').onclick = requestPublish;
     try {
       var rows = L.must(await sb.from('stravik_publish_log').select('*').order('id', { ascending: false }).limit(50));
@@ -551,7 +551,7 @@
   }
 
   L.register({
-    key: 'parts', name: 'Parts & Prices', color: '#0b203d',
+    key: 'parts', name: 'Parts', color: '#0b203d',
     icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/>',
     menus: [{ label: 'Parts', href: BASE }, { label: 'Price coverage', href: L.href('parts', ['coverage']) }, { label: 'Website', href: L.href('parts', ['publish']) },
       { label: 'History', children: [{ label: 'Change log', href: L.href('parts', ['history']) }, { label: 'Parts by inquiry', href: L.href('parts', ['inquiries']) }] },
