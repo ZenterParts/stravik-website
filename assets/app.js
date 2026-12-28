@@ -530,20 +530,13 @@ function productsHome(){
   <section class="hero prange" aria-labelledby="prange-h">
     <video class="pvideo" muted loop playsinline preload="metadata" poster="/assets/products-hero-poster.webp" aria-hidden="true"><source src="/assets/products-hero.webm" type="video/webm"><source src="/assets/products-hero.mp4" type="video/mp4"></video>
     <div class="wrap"><div class="copy">
-      <h2 id="prange-h">The Stravik range</h2>
+      <h1 id="prange-h">Our products</h1>
       <p class="sub">One source for every system</p>
       <div class="actions"><a class="btn gold" href="#/find">Find a part</a><a class="btn line" href="#/request">Request a part</a></div>
     </div></div>
   </section>
-  <div class="pagehead"><div class="wrap">
-    <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Our products</span></div>
-    <h1>Our products</h1>
-    <p>Filters, electrical parts, batteries, braking, chassis systems and shock absorbers, of OE equivalent quality.</p>
-    <div class="tabs" role="list">${prodTabs("")}</div>
-  </div></div>
-
   <section class="block"><div class="wrap">
-    <div class="head"><div><h2>Product ranges</h2><p>Choose a range to see its part types, or open a catalogue to search by part number.</p></div></div>
+    <h2 class="sr">Product ranges</h2>
     <div class="pcats${mine.length===RANGES.length?" pcats-all":""}">${mine.length?mine.map(r=>r[1](cnt(r[0]))).join(""):`<p class="loading">There are no parts on your price list yet. Please contact us.</p>`}
     </div>
   </div></section>
