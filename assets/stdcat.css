@@ -144,3 +144,9 @@ body.sc-wide header.site .wrap,body.sc-wide footer.site .wrap{width:min(1280px,1
 
 /* ERP description in the list: shown in full, also on a phone */
 .sc-row .sc-mk.sc-erp{white-space:normal;overflow:visible;text-overflow:clip}
+
+/* a statement under the range name (braking: ECE R90), and a fold-out guide above the results (gas springs) */
+.sc-note{font-size:17px;line-height:1.45;font-weight:600;color:#fff;margin:0 0 8px;max-width:64ch}
+.sc-guide{border:1px solid #e3ddd1;border-radius:10px;background:#fff;margin:0 0 18px}
+.sc-guide summary{cursor:pointer;padding:14px 18px;font-weight:600}
+.sc-guide .gsguide{padding:4px 18px 18px}

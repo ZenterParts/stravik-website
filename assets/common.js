@@ -18,19 +18,14 @@ const catNode=c=>{const kids=c.types.length===1
 // Grouped to match the Zenter Parts product categories: category > subcategory > part type
 const SS_SLUG=c=>{const t=SS_TYPES.find(x=>x[0]===c);return t?{name:t[2],href:"/#/steering/"+slug(t[2])}:null;};
 const brType=c=>{const t=BR_TYPES.find(x=>x[0]===c);return {name:t[2],href:"/#/brakes/"+slug(t[2])};};
-const BRK=CATALOG.find(c=>c.id==="braking-system");
 const MENU=[
-  {name:"Braking systems",icon:"disc",cat:"Brakes",href:"/#/products/braking-system",kids:[
+  {name:"Braking systems",icon:"disc",cat:"Brakes",href:"/#/brake-catalogue",kids:[
     brType("PAD"),brType("CVP"),brType("DSC"),
-    {name:"Brake calipers",href:"/#/product/brake-calipers"},
     brType("SHO"),
-    {name:"Brake drums",href:"/#/product/brake-drums"},
-    {name:"Brake hoses",href:"/#/product/brake-hose-flexible"},
-    {name:"More braking parts",href:"/#/products/braking-system",kids:BRK.types.map(t=>({name:t.name,href:`/#/products/braking-system/${slug(t.name)}`}))},
     {name:"Search the catalogue",href:"/#/brakes"}]},
-  {name:"Chassis system",icon:"ball",cat:"Steering & Suspension",href:"/#/products/steering-suspension",kids:
+  {name:"Chassis system",icon:"ball",cat:"Steering & Suspension",href:"/#/steering-catalogue",kids:
     ["CA","TE","BS","SL","BJ","RE","IA","SR","DL","SM","EM","IS","OS"].map(SS_SLUG).filter(Boolean).concat([{name:"Search the catalogue",href:"/#/steering"}])},
-  {name:"Shock absorbers",icon:"shock",cat:"Shock Absorbers",href:"/#/products/shock-absorbers",kids:SA_TYPES.filter(t=>!/gas spring/i.test(t[2])).map(t=>({name:t[2],href:"/#/shock-absorbers/"+slug(t[2])})).concat([{name:"Gas springs",cat:"Gas Springs",href:"/#/products/gas-springs",kids:GS_TYPES.map(t=>({name:t[2],href:"/#/gas-springs/"+t[3]})).concat([{name:"Search the catalogue",href:"/#/gas-springs"}])},{name:"Search the catalogue",href:"/#/shock-absorbers"}])},   // gas springs (their own catalogue) sit with the shock absorbers
+  {name:"Shock absorbers",icon:"shock",cat:"Shock Absorbers",href:"/#/shock-absorber-catalogue",kids:SA_TYPES.filter(t=>!/gas spring/i.test(t[2])).map(t=>({name:t[2],href:"/#/shock-absorbers/"+slug(t[2])})).concat([{name:"Gas springs",cat:"Gas Springs",href:"/#/gas-spring-catalogue",kids:GS_TYPES.map(t=>({name:t[2],href:"/#/gas-springs/"+t[3]})).concat([{name:"Search the catalogue",href:"/#/gas-springs"}])},{name:"Search the catalogue",href:"/#/shock-absorbers"}])},   // gas springs (their own catalogue) sit with the shock absorbers
   {name:"Filters",icon:"f_oil",cat:"Filters",href:"/filters/",kids:[["O","Oil filters"],["A","Air filters"],["H","Cabin filters"],["D","Diesel fuel filters"],["G","Petrol fuel filters"],["R","Coolant filters"],["J","Filter kits"]].map(f=>({name:f[1],href:"/filters/?fam="+f[0]})).concat([{name:"Find by vehicle",href:"/filters/#vehicles"},{name:"Search the catalogue",href:"/filters/"}])},
   {name:"Electrical",icon:"bolt",href:"/#/products",kids:[
     {name:"Alternators",cat:"Alternators",href:"/#/alternators"},

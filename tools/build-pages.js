@@ -137,7 +137,7 @@ for (const i of SS) {
   const desc = `Stravik ${lc1(ssDesc(i))} ${i.pn}.` + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Steering & Suspension", desc: ssDesc(i), link: `/part/${i.pn}/`, kind: "ss" };
   const rel = ssRelated(i);
-  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/steering-suspension", "Chassis system"], [`/#/steering/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(ssDesc(i)))}</p></div></div>
+  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/steering-catalogue", "Chassis system"], [`/#/steering/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(ssDesc(i)))}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(T.one)}</span><div class="big">${icon(T.icon)}</div></div>
 <div class="info"><div class="type">Stravik ${esc(T.one.toLowerCase())}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
@@ -197,7 +197,7 @@ for (const i of SA) {
   const desc = `Stravik ${mp(lc1(saDesc(i)))} ${i.pn}.` + (mk.length ? ` Fits ${list(mk, 3)}${vh.length ? ": " + list(vh, 3) : ""}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Shock Absorbers", desc: saDesc(i), link: `/part/${i.pn}/`, kind: "sa" };
   const rel = saRelated(i);
-  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/shock-absorbers", "Shock absorbers"], [`/#/shock-absorbers/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(mp(lc1(saDesc(i))))}</p></div></div>
+  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/shock-absorber-catalogue", "Shock absorbers"], [`/#/shock-absorbers/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(mp(lc1(saDesc(i))))}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(T.one)}</span><div class="big">${icon(T.icon)}</div></div>
 <div class="info"><div class="type">Stravik ${esc(mp(T.one.toLowerCase()))}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
@@ -254,7 +254,7 @@ for (const i of BR) {
   const appRows = cv
     ? i.apps.map(a => `<tr><td colspan="3">${esc(a.mo)}</td><td>${esc(a.pos)}</td></tr>`).join("")
     : byMk.map(g => `<tr class="catrow"><td colspan="4">${esc(g.m.label)}</td></tr>` + g.apps.map(a => `<tr><td colspan="2">${esc(a.mo)}</td><td class="yr">${esc(a.yr)}</td><td>${esc(a.ds || a.pos)}</td></tr>`).join("")).join("");
-  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/braking-system", "Braking"], [`/#/brakes/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(brDesc(i)))}</p></div></div>
+  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/brake-catalogue", "Braking"], [`/#/brakes/${T.slug}`, T.many], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>Stravik ${esc(lc1(brDesc(i)))}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">${esc(T.one)}</span><div class="big">${icon(T.icon)}</div></div>
 <div class="info"><div class="type">Stravik ${esc(T.one.toLowerCase())}</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
@@ -553,7 +553,7 @@ for (const i of GS) {
   const desc = `Stravik ${lc1(gsDesc(i))} ${i.pn}.` + (i.stroke ? ` Stroke ${i.stroke} mm.` : "") + (mk.length ? ` Fits ${list(mk, 3)}.` : "");
   const item = { key: i.pn, no: i.pn, cat: "Gas Springs", desc: gsErp(i), link: `/part/${i.pn}/`, kind: "gs" };
   const rel = gsRelated(i);
-  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/products/gas-springs", "Gas springs"], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>${esc(gsErp(i))}</p></div></div>
+  const body = `<div class="pagehead fhead"><div class="wrap">${crumbs([["/#/", "Home"], ["/#/products", "Products"], ["/#/gas-spring-catalogue", "Gas springs"], ["", i.pn]])}<h1>${esc(i.pn)}</h1><p>${esc(gsErp(i))}</p></div></div>
 <div class="wrap detail fdetail"><div class="visual"><span class="tag">Gas spring</span><div class="gsfig"><svg viewBox="0 0 ${fig.w} ${fig.h + 8}" role="img" aria-label="Gas spring ${esc(i.pn)}: length ${esc(i.len)} mm, stroke ${esc(i.stroke)} mm">${fig.svg}</svg></div></div>
 <div class="info"><div class="type">Stravik gas spring</div>
 <dl class="specs">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>

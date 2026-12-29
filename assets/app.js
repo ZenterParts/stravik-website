@@ -261,10 +261,10 @@ const FAMILIES=[
   {id:"bat",name:"Batteries",icon:"battery",img:"/assets/img/batteries/card.webp",photo:1,href:"/batteries/",text:"SMF, EFB, AGM and heavy duty starter batteries for cars, bakkies, trucks, buses and tractors.",cat:"/batteries/catalogue/",catText:"Search the catalogue"},
   {id:"fl",name:"Filters",icon:"f_oil",img:"/assets/img/filters/card.webp",photo:1,href:"/range/filters/",text:"Air, oil, fuel and cabin filters for passenger cars, bakkies, trucks and equipment.",cat:"#/filters",catText:"Search the catalogue"},
   {id:"sp",name:"Spark plugs",icon:"spark",img:"/assets/img/spark-plugs/card.webp",photo:1,href:"/range/spark-plugs/",text:"Nickel copper, platinum and iridium spark plugs, each with its electrode gap and NGK and OE numbers.",cat:"#/spark-plugs",catText:"Search the catalogue"},
-  {id:"braking",name:"Braking",icon:"disc",img:"/assets/img/braking/card.webp",photo:1,href:"#/products/braking-system",text:"Brake pads in three compounds, discs, shoes, hydraulics, electronic control and parking brake parts.",cat:"#/brakes",catText:"Search the catalogue"},
-  {id:"ss",name:"Chassis system",icon:"ball",img:"/assets/img/steering-suspension/card.webp",photo:1,href:"#/products/steering-suspension",text:"Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts.",cat:"#/steering",catText:"Search the catalogue"},
-  {id:"shock",name:"Shock absorbers",icon:"shock",img:"/assets/img/shock-absorbers/card.webp",photo:1,href:"#/products/shock-absorbers",text:"MacPherson struts, shock absorbers, strut cartridges and dampers, matched to OE fit.",cat:"#/shock-absorbers",catText:"Search the catalogue"}];
-const famCard=f=>`<article class="fam${f.soon?" soon":""}">${f.soon?`<div class="fam-top">`:`<a class="fam-top" href="${f.href}">`}<div class="fam-pic${f.photo?" photo":""}">${f.img?`<img src="${f.img}" alt="${f.photo?"Stravik "+esc(f.name.toLowerCase()):"Stravik "+esc(f.name.toLowerCase())+" box"}" loading="lazy">`:`<span class="ic">${icon(f.icon)}</span>`}${f.soon?`<span class="fam-soon">Coming soon</span>`:""}</div><div class="fam-body"><h3>${esc(f.name)}</h3><p>${esc(f.text)}</p></div>${f.soon?`</div>`:`</a>`}<a class="fam-cat" href="${f.href}">About the range →</a></article>`;
+  {id:"braking",name:"Braking",icon:"disc",img:"/assets/img/braking/card.webp",photo:1,href:"#/brake-catalogue",text:"Brake pads, discs, shoes and commercial vehicle pads, each with its OE numbers, size and the vehicles it fits.",cat:"#/brakes",catText:"Search the catalogue"},
+  {id:"ss",name:"Chassis system",icon:"ball",img:"/assets/img/steering-suspension/card.webp",photo:1,href:"#/steering-catalogue",text:"Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts.",cat:"#/steering",catText:"Search the catalogue"},
+  {id:"shock",name:"Shock absorbers",icon:"shock",img:"/assets/img/shock-absorbers/card.webp",photo:1,href:"#/shock-absorber-catalogue",text:"MacPherson struts, shock absorbers, strut cartridges and dampers, matched to OE fit.",cat:"#/shock-absorbers",catText:"Search the catalogue"}];
+const famCard=f=>`<article class="fam${f.soon?" soon":""}">${f.soon?`<div class="fam-top">`:`<a class="fam-top" href="${f.href}">`}<div class="fam-pic${f.photo?" photo":""}">${f.img?`<img src="${f.img}" alt="${f.photo?"Stravik "+esc(f.name.toLowerCase()):"Stravik "+esc(f.name.toLowerCase())+" box"}" loading="lazy">`:`<span class="ic">${icon(f.icon)}</span>`}${f.soon?`<span class="fam-soon">Coming soon</span>`:""}</div><div class="fam-body"><h3>${esc(f.name)}</h3><p>${esc(f.text)}</p></div>${f.soon?`</div>`:`</a>`}<a class="fam-cat" href="${f.href}">${/-catalogue$/.test(f.href)?"Open the catalogue":"About the range"} →</a></article>`;
 // "Shop by product family". An approved customer on a priced-only list (assets/dealer.js) gets a pointer to the Products
 // page instead, which lists the ranges on their account. While a signed-in customer's prices are still on their way
 // the section waits, so neither version shows first. Everyone else sees the six family cards.
@@ -392,13 +392,12 @@ function requestPage(params){
 
 // ---------- New to range (edit NEWS to add entries, newest first) ----------
 const NEWS=[
-  {cat:"Gas Springs",when:"2026",title:"Stravik gas springs",text:"Gas springs for boots, tailgates, bonnets and rear windows, searchable by Stravik, OE or cross-reference number, by vehicle, or by length, stroke and force.",href:"#/products/gas-springs",cta:"About the range",img:"/assets/img/gas-springs-hero.svg"},
+  {cat:"Gas Springs",when:"2026",title:"Stravik gas springs",text:"Gas springs for boots, tailgates, bonnets and rear windows, searchable by Stravik, OE or cross-reference number, by vehicle, or by length, stroke and force.",href:"#/gas-spring-catalogue",cta:"Open the catalogue",img:"/assets/img/gas-springs-hero.svg"},
   {cat:"Batteries",when:"2026",title:"Stravik batteries",text:"SMF, EFB, AGM and heavy duty starter batteries, searchable by Stravik or SAB number, case, capacity or vehicle, with case drawings.",href:"/batteries/",cta:"About the range",img:"/assets/img/batteries/mock_gold.webp"},
-  {cat:"Brakes",when:"2026",title:"Brake catalogue",text:"Brake pads, discs, shoes and commercial vehicle pads, each with its Stravik number, OE numbers, size and the vehicles it fits.",href:"#/products/braking-system",cta:"About the range",img:"/assets/img/pads-comfort.webp"},
-  {cat:"Steering & Suspension",when:"2026",title:"Chassis system catalogue",text:"Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts, each with its OE cross-references and the vehicles it fits.",href:"#/products/steering-suspension",cta:"About the range",img:"/assets/img/ss-box.webp",count:"ss"},
+  {cat:"Brakes",when:"2026",title:"Brake catalogue",text:"Brake pads, discs, shoes and commercial vehicle pads, each with its Stravik number, OE numbers, size and the vehicles it fits.",href:"#/brake-catalogue",cta:"Open the catalogue",img:"/assets/img/pads-comfort.webp"},
+  {cat:"Steering & Suspension",when:"2026",title:"Chassis system catalogue",text:"Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts, each with its OE cross-references and the vehicles it fits.",href:"#/steering-catalogue",cta:"Open the catalogue",img:"/assets/img/ss-box.webp",count:"ss"},
   {cat:"Filters",when:"2026",title:"Stravik filters",text:"Air, oil, fuel and cabin filters for passenger cars, bakkies, trucks and equipment, searchable by OE or cross-reference number.",href:"/range/filters/",cta:"About the range",icon:"f_oil",count:"fl"},
-  {cat:"Brakes",when:"2026",title:"Brake pads in three compounds",text:"Ceramic, semi-metallic and low-metallic pads, each in its own colour-coded box, so the counter can match the pad to how the vehicle is driven.",href:"#/product/brake-pads",cta:"Compare compounds",img:"/assets/img/pads-heavy-duty.webp"},
-  {cat:"Brakes",when:"2026",title:"Braking system parts",text:"New lines across friction, hydraulics, electronic control and the parking brake, from wear sensors and wheel cylinders to ABS sensors.",href:"#/products/braking-system",cta:"View the range",icon:"disc",count:"brk"}];
+  {cat:"Brakes",when:"2026",title:"Brake pads in three compounds",text:"Ceramic, semi-metallic and low-metallic pads, each in its own colour-coded box, so the counter can match the pad to how the vehicle is driven.",href:"#/product/brake-pads",cta:"Compare compounds",img:"/assets/img/pads-heavy-duty.webp"}];
 function newsCard(n){return `<article class="newsc"><a href="${n.href}"><div class="npic">${n.img?`<img src="${n.img}" alt="" loading="lazy">`:`<span class="ic">${icon(n.icon)}</span>`}</div><div class="nbody"><span class="nwhen">${esc(n.when)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><span class="ncta">${esc(n.cta)} →</span></div></a></article>`;}
 function newPage(){
   // priced-only: the news of the catalogues this customer has parts in (the counts are loaded before this page opens)
@@ -511,16 +510,16 @@ function productsHome(){
     ["Spark Plugs",m=>pc("/assets/img/spark-plugs/card.webp","spark","Spark Plugs","Nickel copper, platinum and iridium spark plugs, each with its plug type, electrode gap, NGK and OE numbers and the vehicles it fits.",["",m],`<a class="btn gold" href="/range/spark-plugs/">About the range</a>`,1)],
     ["Batteries",m=>pc("/assets/img/batteries/card.webp","battery","Batteries","SMF, EFB, AGM and heavy duty starter batteries, each with its SAB number, case, capacity and the vehicles it fits.",["",m],`<a class="btn gold" href="#/products/batteries">About the range</a>`,1)],
     ["Clutch Kits",m=>pc("/assets/img/clutch-kits/card.webp","kit","Clutch Kits","Clutch kits and clutch discs for cars, bakkies and light commercials, each with its kit type, OD, splines, OE and cross-reference numbers.",["",m],`<a class="btn gold" href="/range/clutch-kits/">About the range</a>`,1)],
-    ["Brakes",m=>pc("/assets/img/braking/card.webp","disc","Braking System",esc(B.intro),["",m],`<a class="btn gold" href="#/products/braking-system">About the range</a>`,1,"pcat-row2")],
-    ["Steering & Suspension",m=>pc("/assets/img/steering-suspension/card.webp","ball","Steering and Suspension","Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts, each with its OE numbers.",["",m],`<a class="btn gold" href="#/products/steering-suspension">About the range</a>`,1)],
-    ["Shock Absorbers",m=>pc(S.img,"shock","Shock Absorbers","MacPherson struts, shock absorbers, strut cartridges and dampers, each with its OE numbers and vehicle applications.",["",m],`<a class="btn gold" href="#/products/shock-absorbers">About the range</a>`,1)],
+    ["Brakes",m=>pc("/assets/img/braking/card.webp","disc","Braking Systems","Brake pads, discs, shoes and commercial vehicle pads, each with its Stravik number, OE numbers, size and the vehicles it fits.",["",m],`<a class="btn gold" href="#/brake-catalogue">Open the catalogue</a>`,1,"pcat-row2")],
+    ["Steering & Suspension",m=>pc("/assets/img/steering-suspension/card.webp","ball","Steering and Suspension","Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts, each with its OE numbers.",["",m],`<a class="btn gold" href="#/steering-catalogue">Open the catalogue</a>`,1)],
+    ["Shock Absorbers",m=>pc(S.img,"shock","Shock Absorbers","MacPherson struts, shock absorbers, strut cartridges and dampers, each with its OE numbers and vehicle applications.",["",m],`<a class="btn gold" href="#/shock-absorber-catalogue">Open the catalogue</a>`,1)],
     ["Alternators",m=>pc("/assets/img/alternators/card.webp","alternator","Alternators","Alternators and alternator parts (bearings, brushes, pulleys, regulators, rotors, stators), with vehicle fitment and OE numbers.",["",m],`<a class="btn gold" href="/range/alternators/">About the range</a>`,1)],
     ["Starters",m=>pc("/assets/img/starters/card.webp","starter","Starter Motors","12 V and 24 V starter motors for cars, pickups and light commercials, with vehicle fitment and OE numbers.",["",m],`<a class="btn gold" href="/range/starters/">About the range</a>`,1)],
     ["Ignition Coils",m=>pc("/assets/img/ignition-coils/card.webp","bolt","Ignition Coils","Ignition coils, coil packs and pencil coils for cars, bakkies and motorcycles, each with its connector, OE numbers and vehicles.",["",m],`<a class="btn gold" href="/range/ignition-coils/">About the range</a>`,1)],
     ["Water Pumps",m=>pc("/assets/img/water-pumps/card.webp","pump","Water Pumps","Mechanical and electric water pumps, with vehicle fitment by make, model, year and engine, and their OE and cross-reference numbers.",["",m],`<a class="btn gold" href="/range/water-pumps/">About the range</a>`,1)],
     ["Horns",m=>pc("/assets/img/horns/card.webp","horn","Horns","Disc and trumpet horns for 12 V and 24 V, single or as high and low tone sets, with their Bosch, Fiamm and Hella numbers.",["",m],`<a class="btn gold" href="/range/horns/">About the range</a>`,1)],
     ["Bulbs",m=>pc("/assets/img/bulbs/card.webp","bulb","Bulbs","Halogen, miniature, LED and HID xenon bulbs, each with its bulb type, base, voltage and wattage.",["",m],`<a class="btn gold" href="/range/bulbs/">About the range</a>`,1)],
-    ["Gas Springs",m=>pc("/assets/img/gas-springs/card.webp","sa_gas","Gas Springs","Gas springs for boots, tailgates, bonnets and rear windows, each with its length, stroke, force, OE numbers and vehicles.",["",m],`<a class="btn gold" href="#/products/gas-springs">About the range</a>`,1)],
+    ["Gas Springs",m=>pc("/assets/img/gas-springs/card.webp","sa_gas","Gas Springs","Gas springs for boots, tailgates, bonnets and rear windows, each with its length, stroke, force, OE numbers and vehicles.",["",m],`<a class="btn gold" href="#/gas-spring-catalogue">Open the catalogue</a>`,1)],
     ["Wiper Blades",m=>pc("/assets/img/wiper-blades/card.webp","wiper","Wiper Blades","Conventional, flat, hybrid, rear and truck and bus wiper blades from 10\" to 40\", with their OE and Bosch, Denso and Valeo numbers.",["",m],`<a class="btn gold" href="/range/wiper-blades/">About the range</a>`,1)]];
   const ORD=["Filters","Spark Plugs","Batteries","Clutch Kits","Starters","Alternators","Horns","Bulbs","Ignition Coils","Gas Springs","Water Pumps","Wiper Blades","Steering & Suspension","Brakes","Shock Absorbers"],oi=n=>{const i=ORD.indexOf(n);return i<0?99:i;};
   RANGES.sort((a,b)=>oi(a[0])-oi(b[0])).forEach((r,i)=>{const f=r[1];r[1]=m=>{const h=f(m).replace(" pcat-row2","");return i===12?h.replace('class="pcat','class="pcat pcat-row2'):h;};});
@@ -604,12 +603,12 @@ function products(catId,typeId,q){
 const BRLINK={"brake-pads":"brake-pads","brake-discs-rotors":"brake-discs","brake-shoes":"brake-shoes"};
 function product(id,params){
   const p=byId(id);
-  if(!p&&id in OLD_SS){location.replace(OLD_SS[id]?"#/steering/"+OLD_SS[id]:"#/products/steering-suspension");return;}
+  if(!p&&id in OLD_SS){location.replace(OLD_SS[id]?"#/steering/"+OLD_SS[id]:"#/steering-catalogue");return;}
   if(p&&p.cat.id==="shock-absorbers"){location.replace("#/shock-absorbers");return;}
   if(!p){notFound();return;}
   const pads=p.special==="pads";
   const start=PADS.find(x=>x.key===params.get("c"))||PADS[0];
-  const related=p.type.subs.filter(x=>x!==p).slice(0,4);
+  const related=[];   // the other braking part types have no page of their own
   app.innerHTML=`
   <div class="pagehead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/products">Our products</a><span>/</span><a href="#/products/${p.cat.id}">${esc(p.cat.name)}</a><span>/</span><a href="#/products/${p.cat.id}/${p.type.id}">${esc(p.type.name)}</a></div><h1>${esc(p.name)}</h1></div></div>
   <div class="wrap detail">
@@ -968,7 +967,7 @@ function ssPage(slugT,params){
   try{if(localStorage.getItem("stravik-fview")==="cards")view="cards";}catch(e){}
   const STEP=()=>view==="list"?100:48;let shown=STEP();
   const T0=SS_TYPES.find(t=>slug(t[2])===slugT);let code=T0?T0[0]:"";
-  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/products/steering-suspension">Chassis System</a><span>/</span><span>Catalogue</span></div><h1>Chassis system catalogue</h1>
+  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/steering-catalogue">Chassis System</a><span>/</span><span>Catalogue</span></div><h1>Chassis system catalogue</h1>
     <p>Search by Stravik or OE number, vehicle or model code, or pick a make and part type.</p></div></div>
     <div class="wrap catalog"><aside class="side fside"><nav aria-label="Part types" class="ftypes-nav" id="snav"></nav></aside>
     <div><div class="fsearch" role="search">
@@ -989,7 +988,7 @@ function ssPage(slugT,params){
     const nav=()=>{app.querySelector("#snav").innerHTML=`<h4>Part types</h4><a href="#/steering" aria-current="${!code}">All parts<span>${d.items.length.toLocaleString("en-US")}</span></a>`+
       SS_GROUPS.map(g=>`<h4 style="margin-top:14px">${g}</h4>`+SS_TYPES.filter(t=>t[3]===g&&d.count[t[0]]).map(t=>`<a href="#/steering/${SSI[t[0]].slug}" aria-current="${t[0]===code}">${esc(t[2])}<span>${d.count[t[0]].toLocaleString("en-US")}</span></a>`).join("")).join("");};
     const head=()=>{const T=SSI[code];app.querySelector(".pagehead h1").textContent=T?T.many:"Chassis system catalogue";
-      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/products/steering-suspension">Chassis System</a><span>/</span>`+(T?`<a href="#/steering">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
+      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/steering-catalogue">Chassis System</a><span>/</span>`+(T?`<a href="#/steering">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
       document.title=(T?T.many:"Chassis system catalogue")+" | Stravik";};
     const showX=()=>{qx.hidden=!inp.value;};
     const sync=()=>{const p=new URLSearchParams();if(q)p.set("q",q);if(mkIx>=0)p.set("make",d.makes[mkIx].name);history.replaceState(null,"","#/steering"+(code?"/"+SSI[code].slug:"")+(p.toString()?"?"+p:""));};
@@ -1109,7 +1108,7 @@ function saPage(slugT,params){
   const STEP=()=>view==="list"?100:48;let shown=STEP();
   const T0=SA_TYPES.find(t=>slug(t[2])===slugT);let code=T0?T0[0]:"";
   const small=matchMedia("(max-width:600px)").matches;
-  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/products/shock-absorbers">Shock Absorbers</a><span>/</span><span>Catalogue</span></div><h1>Shock absorber catalogue</h1>
+  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/shock-absorber-catalogue">Shock Absorbers</a><span>/</span><span>Catalogue</span></div><h1>Shock absorber catalogue</h1>
     <p>Search by Stravik or OE number, or pick the vehicle make, model and year. Matched to OE fit.</p></div></div>
     <div class="wrap catalog"><aside class="side fside"><nav aria-label="Part types" class="ftypes-nav" id="anav"></nav></aside>
     <div><div class="fsearch" role="search">
@@ -1136,7 +1135,7 @@ function saPage(slugT,params){
     const nav=()=>{app.querySelector("#anav").innerHTML=`<h4>Part types</h4><a href="#/shock-absorbers" aria-current="${!code}">All parts<span>${d.items.length.toLocaleString("en-US")}</span></a>`+
       SA_TYPES.filter(t=>d.count[t[0]]).map(t=>`<a href="#/shock-absorbers/${SAI[t[0]].slug}" aria-current="${t[0]===code}">${esc(t[2])}<span>${d.count[t[0]].toLocaleString("en-US")}</span></a>`).join("");};
     const head=()=>{const T=SAI[code];app.querySelector(".pagehead h1").textContent=T?T.many:"Shock absorber catalogue";
-      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/products/shock-absorbers">Shock Absorbers</a><span>/</span>`+(T?`<a href="#/shock-absorbers">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
+      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/shock-absorber-catalogue">Shock Absorbers</a><span>/</span>`+(T?`<a href="#/shock-absorbers">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
       document.title=(T?T.many:"Shock absorber catalogue")+" | Stravik";};
     const showX=()=>{qx.hidden=!inp.value;};
     const sync=()=>{const p=new URLSearchParams();if(q)p.set("q",q);if(mkIx>=0)p.set("make",d.makes[mkIx].name);if(mo)p.set("model",mo);if(yr)p.set("year",yr);history.replaceState(null,"","#/shock-absorbers"+(code?"/"+SAI[code].slug:"")+(p.toString()?"?"+p:""));};
@@ -1267,7 +1266,7 @@ function brPage(slugT,params){
   const T0=BR_TYPES.find(t=>slug(t[2])===slugT);let code=T0?T0[0]:"";
   const small=matchMedia("(max-width:600px)").matches;
   const POS=[["front","Front"],["rear","Rear"]];
-  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/products/braking-system">Braking System</a><span>/</span><span>Catalogue</span></div><h1>Brake catalogue</h1>
+  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/brake-catalogue">Braking System</a><span>/</span><span>Catalogue</span></div><h1>Brake catalogue</h1>
     <p>Brake pads, discs and shoes. Search by Stravik, OE or WVA number, or pick the vehicle make, model and year.</p></div></div>
     <div class="wrap catalog"><aside class="side fside"><nav aria-label="Part types" class="ftypes-nav" id="bnav"></nav></aside>
     <div><div class="fsearch" role="search">
@@ -1295,7 +1294,7 @@ function brPage(slugT,params){
     const nav=()=>{app.querySelector("#bnav").innerHTML=`<h4>Part types</h4><a href="#/brakes" aria-current="${!code}">All parts<span>${d.items.length.toLocaleString("en-US")}</span></a>`+
       BR_TYPES.filter(t=>d.count[t[0]]).map(t=>`<a href="#/brakes/${BRI[t[0]].slug}" aria-current="${t[0]===code}">${esc(t[2])}<span>${d.count[t[0]].toLocaleString("en-US")}</span></a>`).join("");};
     const head=()=>{const T=BRI[code];app.querySelector(".pagehead h1").textContent=T?T.many:"Brake catalogue";
-      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/products/braking-system">Braking System</a><span>/</span>`+(T?`<a href="#/brakes">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
+      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/brake-catalogue">Braking System</a><span>/</span>`+(T?`<a href="#/brakes">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
       document.title=(T?T.many:"Brake catalogue")+" | Stravik";};
     const showX=()=>{qx.hidden=!inp.value;};
     const sync=()=>{const p=new URLSearchParams();if(q)p.set("q",q);if(mkIx>=0)p.set("make",d.makes[mkIx].name);if(mo)p.set("model",mo);if(yr)p.set("year",yr);if(pos)p.set("pos",pos);history.replaceState(null,"","#/brakes"+(code?"/"+BRI[code].slug:"")+(p.toString()?"?"+p:""));};
@@ -1628,7 +1627,7 @@ function gsPage(slugT,params){
   const STEP=()=>view==="list"?100:48;let shown=STEP();
   const T0=GS_TYPES.find(t=>t[3]===slugT);let code=T0?T0[0]:"";
   const small=matchMedia("(max-width:600px)").matches;
-  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/products/gas-springs">Gas Springs</a><span>/</span><span>Catalogue</span></div><h1>Gas spring catalogue</h1>
+  app.innerHTML=`<div class="pagehead fhead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/gas-spring-catalogue">Gas Springs</a><span>/</span><span>Catalogue</span></div><h1>Gas spring catalogue</h1>
     <p>Search by Stravik, OE or cross-reference number, pick the vehicle, or match the old gas spring by length, stroke and force.</p></div></div>
     <div class="wrap catalog"><aside class="side fside"><nav aria-label="Fitting positions" class="ftypes-nav" id="gnav"></nav></aside>
     <div><div class="fsearch" role="search">
@@ -1662,7 +1661,7 @@ function gsPage(slugT,params){
     const nav=()=>{app.querySelector("#gnav").innerHTML=`<h4>Fitting positions</h4><a href="#/gas-springs" aria-current="${!code}">All gas springs<span>${d.items.length.toLocaleString("en-US")}</span></a>`+
       GS_TYPES.filter(t=>d.count[t[0]]).map(t=>`<a href="#/gas-springs/${t[3]}" aria-current="${t[0]===code}">${esc(GSI[t[0]].short)}<span>${d.count[t[0]].toLocaleString("en-US")}</span></a>`).join("");};
     const head=()=>{const T=GSI[code];app.querySelector(".pagehead h1").textContent=T?T.many:"Gas spring catalogue";
-      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/products/gas-springs">Gas Springs</a><span>/</span>`+(T?`<a href="#/gas-springs">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
+      app.querySelector(".crumbs").innerHTML=`<a href="#/">Home</a><span>/</span><a href="#/gas-spring-catalogue">Gas Springs</a><span>/</span>`+(T?`<a href="#/gas-springs">Catalogue</a><span>/</span><span>${esc(T.many)}</span>`:`<span>Catalogue</span>`);
       document.title=(T?T.many:"Gas spring catalogue")+" | Stravik";};
     const showX=()=>{qx.hidden=!inp.value;};
     const sync=()=>{const p=new URLSearchParams();if(q)p.set("q",q);if(mkIx>=0)p.set("make",d.makes[mkIx].name);if(mo)p.set("model",mo);if(yr)p.set("year",yr);if(len)p.set("len",len);if(stk)p.set("stroke",stk);if(frc)p.set("force",frc);if((len||stk||frc)&&tol!==10)p.set("tol",tol);history.replaceState(null,"","#/gas-springs"+(code?"/"+GSI[code].slug:"")+(p.toString()?"?"+p:""));};

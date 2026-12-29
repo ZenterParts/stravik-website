@@ -327,6 +327,7 @@ function page(app,id,params){
     <div class="sc-hero-g">
       <div class="sc-hero-t">
         <h1>${esc(c.title)}</h1>
+        ${c.note?`<p class="sc-note">${esc(c.note)}</p>`:""}
         <p class="sc-lead">${esc(c.lead)}</p>
         <div class="sc-facts" id="scFacts"></div>
       </div>
@@ -348,6 +349,7 @@ function page(app,id,params){
   </div></div>
   <div class="sc-in sc-body">
     <section class="sc-res" aria-label="Results">
+      ${c.guide?c.guide():""}
       <p class="sc-count" id="scCount" aria-live="polite">Loading the catalogue…</p>
       <ol class="sc-list" id="scList"></ol>
       <button type="button" class="sc-more" id="scMore" hidden>Show more</button>

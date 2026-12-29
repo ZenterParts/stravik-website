@@ -25,8 +25,10 @@ const BRT={};BR_TYPES.forEach(t=>BRT[t[0]]=t);
 const BR_NOTVEH=new Set(BR_BRANDS.concat(["COMMERCIAL VEHICLES","IMPORT"]));
 const brMake=m=>BR_MKL[m]||MKL[m]||tc(m);
 const BRAKES={
-  icon:"disc",title:"Brakes",tab:"Brake catalogue",one:"brake part",many:"brake parts",cat:"Brakes",data:"/brakes.json",
-  crumbs:crumbs("Braking systems","#/products/braking-system"),hero:"/assets/img/pads-comfort.webp",photo:"/assets/img/braking/photo.webp",
+  icon:"disc",title:"Braking systems",tab:"Brake catalogue",one:"brake part",many:"brake parts",cat:"Brakes",data:"/brakes.json",
+  crumbs:[["Our products","#/products"]],
+  note:"We prioritise safety and reliability, with key braking products certified to ECE R90 standards.",
+  hero:"/assets/img/pads-comfort.webp",photo:"/assets/img/braking/photo.webp",
   lead:"Brake pads, discs, shoes and commercial vehicle pads. Find the right Stravik part by Stravik, OE or WVA number, size or vehicle.",
   placeholder:"Stravik, OE or WVA no., size, or vehicle (e.g. Corolla)",
   filters:[{k:"Part type",h:"Part type",any:"All part types",order:BR_TYPES.map(t=>t[1])},
@@ -52,7 +54,7 @@ const BRAKES={
 const SST={};SS_TYPES.forEach(t=>SST[t[0]]=t);
 const STEERING={
   icon:"ball",title:"Chassis system",tab:"Chassis system catalogue",one:"part",many:"parts",cat:"Steering & Suspension",data:"/steering-suspension.json",
-  crumbs:crumbs("Chassis system","#/products/steering-suspension"),hero:"/assets/img/ss-box.webp",photo:"/assets/img/steering-suspension/photo.webp",
+  crumbs:[["Our products","#/products"]],hero:"/assets/img/ss-box.webp",photo:"/assets/img/steering-suspension/photo.webp",
   lead:"Ball joints, tie rod ends, rack ends, control arms, stabiliser links, bushes and mounts. Find the right Stravik part by Stravik or OE number, or vehicle.",
   placeholder:"Stravik or OE no., or vehicle and model code (e.g. Hilux KUN25)",
   filters:[{k:"Part type",h:"Part type",any:"All part types",order:SS_TYPES.map(t=>t[1])},
@@ -76,7 +78,7 @@ const STEERING={
 const SAT={};SA_TYPES.forEach(t=>SAT[t[0]]=t);
 const SHOCKS={
   icon:"shock",title:"Shock absorbers",tab:"Shock absorber catalogue",one:"part",many:"parts",cat:"Shock Absorbers",data:"/shock-absorbers.json",
-  crumbs:crumbs("Shock absorbers","#/products/shock-absorbers"),photo:"/assets/img/shock-absorbers/photo.webp",
+  crumbs:[["Our products","#/products"]],photo:"/assets/img/shock-absorbers/photo.webp",
   lead:"MacPherson struts, shock absorbers, strut cartridges and dampers, matched to OE fit. Find the right Stravik part by Stravik or OE number, or vehicle.",
   placeholder:"Stravik or OE no., or vehicle and model code (e.g. Corolla ZZE121)",
   filters:[{k:"Part type",h:"Part type",any:"All part types",order:SA_TYPES.map(t=>t[1])},
@@ -121,9 +123,16 @@ const FILTERS={
 // gas-springs.json parts: [Stravik no, type, extended length, stroke, force N, rod Ø, body Ø, position, [OE], [cross-references], [[make, model, years, position, note]]]
 const GST={};GS_TYPES.forEach(t=>GST[t[0]]=t);
 const gsShort=t=>((GST[t]||[])[1]||"Gas spring").replace(/ gas spring$/i,"");
+// how to match an old gas spring by its size
+function gsGuide(){
+  const g=GS_SPRING({len:480,stroke:190,rod:"8",body:"18",scale:1,cy:62,pad:20,dims:true,id:"ovg"});
+  return `<details class="sc-guide"><summary>No number on the old gas spring? Match it by size</summary><div class="gsguide"><div class="gsdraw"><svg viewBox="0 0 ${g.w} ${g.h+10}" role="img" aria-label="Gas spring dimensions: A extended length, B stroke, rod and body diameter">${g.svg}</svg></div>
+    <div><ul class="checks"><li><span><b>A, extended length:</b> centre to centre of the end fittings, fully extended</span></li><li><span><b>B, stroke:</b> how far the rod travels</span></li><li><span><b>Force:</b> printed on the body, in newtons (N)</span></li><li><span><b>Rod and body Ø:</b> diameter of the rod and of the cylinder</span></li></ul>
+    <p style="margin-top:12px">Replace gas springs in pairs and check the end fittings match.</p></div></div></details>`;
+}
 const GAS={
   icon:"sa_gas",title:"Gas springs",tab:"Gas spring catalogue",one:"gas spring",many:"gas springs",cat:"Gas Springs",data:"/gas-springs.json",
-  crumbs:crumbs("Shock absorbers","#/products/shock-absorbers"),hero:"/assets/img/gas-springs-hero.svg",photo:"/assets/img/gas-springs/photo.webp",
+  crumbs:[["Our products","#/products"]],guide:gsGuide,hero:"/assets/img/gas-springs-hero.svg",photo:"/assets/img/gas-springs/photo.webp",
   lead:"Gas springs for boots, tailgates, bonnets and rear windows, matched to OE length, stroke and force. Search by Stravik, OE or cross-reference number, vehicle, or size (e.g. 373 mm).",
   placeholder:"Stravik, OE or cross-reference no., vehicle, or length (e.g. 373 mm)",
   filters:[{k:"Fitting",h:"Fitting",any:"All fittings",order:GS_TYPES.map(t=>t[1].replace(/ gas spring$/i,""))},
@@ -168,8 +177,16 @@ function filForward(parts,qs){
   ["q","make","model"].forEach(k=>{if(old.get(k))p.set(k,old.get(k));});
   location.replace("/filters/"+(p.toString()?"?"+p.toString():""));
 }
+// the ranges' old overview pages (#/products/<range>, with or without a part type) and the general braking part pages
+// (#/product/<part type>, all but the brake pad compounds) open the catalogue
+const OVERVIEW={"braking-system":"brakes","steering-suspension":"steering","shock-absorbers":"shock-absorbers","gas-springs":"gas-springs"};
+const OLDPART={"brake-discs-rotors":"brake-discs","brake-shoes":"brake-shoes"};
+const BRPARTS=new Set(CATALOG.find(c=>c.id==="braking-system").types.flatMap(t=>t.subs.map(s=>slug(s[0]))));
 function forward(){
-  const [path,qs]=location.hash.replace(/^#/,"").split("?"),parts=path.split("/").filter(Boolean),m=MOVED[parts[0]];
+  let [path,qs]=location.hash.replace(/^#/,"").split("?"),parts=path.split("/").filter(Boolean);
+  if(parts[0]==="products"&&OVERVIEW[parts[1]])parts=[OVERVIEW[parts[1]]];
+  else if(parts[0]==="product"&&parts[1]!=="brake-pads"&&BRPARTS.has(parts[1]))parts=["brakes"].concat(OLDPART[parts[1]]||[]);
+  const m=MOVED[parts[0]];
   if(BAT_OLD[parts[0]]){batForward(parts,qs);return;}
   if(FIL_OLD[parts[0]]||(parts[0]==="products"&&parts[1]==="filters")){filForward(parts,qs);return;}
   if(!m)return;
