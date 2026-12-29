@@ -26,9 +26,9 @@ module.exports = {
         <div class="ph-sec">Store of the Month race</div><p class="m-muted">Your store is leading its class: R 1,000 extra for its Heroes if it stays on top.</p>`,
     });
     return K.cover(Object.assign({ edition: ed }, module.exports.cover)) +
-      K.section(1, "What you earn", "A part of what your store buys from Stravik goes to the people who sell it.",
+      K.section(1, "What you earn", "Your store shares part of its Stravik sales with the people who sell them.",
         K.boxes([
-          { icon: "people", big: "2%", t: "Your share", s: "Every month the Heroes at your store share 2% of what the store bought from Stravik, split by who sold what.", navy: 1 },
+          { icon: "people", big: "2%", t: "Your share", s: "Every month the Heroes at your store share 2% of the store's Stravik sales, split by who sold what.", navy: 1 },
           { icon: "bolt", big: "Monthly", t: "Paid every month", s: "Your store owner pays you through payroll once the month's sales report is approved." },
           { icon: "star", big: "R 1,000", t: "Store of the Month", s: "Extra for the Heroes of the best store in its class. Store of the Quarter adds R 2,500." },
         ]) +

@@ -51,7 +51,7 @@ module.exports = {
       K.section(1, "What All Star is", "Rewards for stores that sell Stravik, and for the All Stars Heroes behind the counter.",
         K.boxes([
           { icon: "store", big: "1–3%", t: "Your store's reward", s: "On all your Stravik sales of the quarter: 1% at Bronze, 2% at Silver, 3% at Gold.", navy: 1 },
-          { icon: "people", big: "2%", t: "Your Heroes' share", s: "Every month your Heroes share 2% of what your store bought from Stravik that month, split by who sold what." },
+          { icon: "people", big: "2%", t: "Your Heroes' share", s: "Every month your Heroes share 2% of your Stravik sales, split by who sold what. With your store's reward, never more than 5% in total." },
           { icon: "star", big: "R 1,000", t: "Store of the Month", s: "For the Heroes of the best store in each class. Store of the Quarter adds R 2,500." },
         ]) +
         K.h3("Your quarterly target") +
@@ -62,7 +62,7 @@ module.exports = {
         ]) +
         K.note("Store of the Month and Store of the Quarter go to the store with the highest percentage of its target in its class. Classes are A metro, B regional hub town, C small town and rural, so stores compete with stores like them.")) +
 
-      K.section(2, "How sales count", "Your store's reward is worked out on product value. Your Heroes' rewards are worked out on what you buy.",
+      K.section(2, "How sales count", "Rewards are worked out on product value.",
         K.boxes([
           { icon: "list", t: "Units you report", s: "In your monthly sales report: how many of each Stravik part you sold." },
           { icon: "tag", t: "× your buy price", s: "The price you pay Stravik for that part." },
@@ -70,9 +70,8 @@ module.exports = {
         ]) +
         K.cols(
           K.p("<b>Product value</b> = units you report × your buy price, for the units invoiced to your store.") +
-          K.p("If you report more of a part than was invoiced to you, the extra doesn't count. Your page tells you when that happens.") +
-          K.p("<b>Heroes' rewards</b> = 2% of what Stravik invoiced to your store in the month (excluding VAT). Each Hero gets the same part of it as their part of your sales. In a month with no purchases there is no Heroes' reward."),
-          K.tip("Report every month, even a quiet one. Without a report, your Heroes get nothing for that month, and your store is not in the Store of the Month race."))) +
+          K.p("If you report more of a part than was invoiced to you, the extra doesn't count. Your page tells you when that happens."),
+          K.tip("Report every month, even a quiet one. Your Heroes' share and the Store of the Month race are worked out month by month."))) +
 
       K.section(3, "Signing in", "All Star uses your normal Stravik login.",
         K.cols(
