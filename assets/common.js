@@ -126,7 +126,7 @@ function cartPaint(){
 }
 addEventListener("storage",e=>{if(e.key===CART_KEY)cartPaint();});
 const toastEl=document.getElementById("toast");let toastT;
-function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),2600);}
+function toast(msg){toastEl.textContent=msg;if(window.STV_DEMO){const s=document.createElement("small");s.className="toast-demo";s.textContent="Test demo account: practice only, nothing is processed.";toastEl.appendChild(s);}toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),window.STV_DEMO?4200:2600);}
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("button[data-cart-key]");if(!b)return;
   e.preventDefault();const k=b.dataset.cartKey;

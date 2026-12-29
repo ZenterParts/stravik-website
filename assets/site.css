@@ -571,6 +571,9 @@ nav.main a.cart-link{display:inline-flex;align-items:center;gap:7px}
 .fcart svg{width:20px;height:20px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);opacity:0;transition:opacity .2s,transform .2s;background:var(--gold);color:var(--on-gold);padding:12px 18px;border-radius:8px;font-weight:600;z-index:70;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 12px 30px -12px rgba(0,0,0,.4)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .toast-demo{display:block;margin-top:4px;font-size:12px;font-weight:500;opacity:.85}
+.demobar{background:#fff4d6;color:#5a4300;border-bottom:1px solid #f0d58a;font-size:14px;line-height:1.45;padding:9px 16px;text-align:center}
+.demobar b{font-weight:700}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .cartwrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:32px;padding:44px 0 90px;align-items:start}
 .panel{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;overflow:hidden}

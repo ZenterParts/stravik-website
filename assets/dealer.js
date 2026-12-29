@@ -54,8 +54,8 @@ const approved=()=>!!(D()&&D().status==="Approved");
 async function refresh(){
   const c=await client();
   const {data:{session}}=await c.auth.getSession();
-  if(!session){S.me=null;S.prices=null;paintAll();return null;}
-  S.me=must(await c.rpc("stravik_dealer_me"));
+  if(!session){S.me=null;S.prices=null;demoBar(null);paintAll();return null;}
+  S.me=must(await c.rpc("stravik_dealer_me"));demoBar(S.me);
   // prices: map = new parts, rmap = remanufactured (the same Stravik number, a separate price)
   const pm=a=>new Map((a||[]).filter(x=>x[1]!=null).map(x=>[x[0],{p:x[1],i:x[2]}]));
   if(approved()){const p=must(await c.rpc("stravik_dealer_prices"));S.prices=p?Object.assign(p,{map:pm(p.prices),rmap:pm(p.reman)}):null;}else S.prices=null;
@@ -71,6 +71,15 @@ async function refresh(){
     }catch(e){console.error(e);}
   }
   paintAll();return S.me;
+}
+// a test demo account (stravik_dealers.is_demo) sees a bar under the header, and every message says it is a test (common.js toast)
+function demoBar(me){
+  const on=!!(me&&me.dealer&&me.dealer.demo);window.STV_DEMO=on;document.documentElement.classList.toggle("is-demo",on);
+  let b=document.getElementById("demobar");
+  if(on&&!b){b=document.createElement("div");b.id="demobar";b.className="demobar";b.setAttribute("role","note");
+    b.innerHTML="<b>Test demo account</b> · Try anything: orders are not delivered, and Heroes, sales reports and rewards are for practice only. You can send a sales report for the current month.";
+    const h=document.querySelector("header.site");if(h)h.insertAdjacentElement("afterend",b);else document.body.prepend(b);}
+  else if(!on&&b)b.remove();
 }
 function ensure(){return S.loading||(S.loading=refresh().catch(e=>{console.error(e);return null;}));}
 
