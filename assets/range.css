@@ -23,7 +23,9 @@
 
 /* hero: navy panel, angled cut into the photo (the Stravik cover format) */
 .rl-hero{position:relative;background:var(--rl-navy);color:#FFFFFF;overflow:hidden}
-.rl-hero-grid{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);min-height:clamp(340px,36vw,500px)}
+/* the photo column stops at 806px (896px with the 90px overlap): that is the photo's own shape at the 500px height, so wide
+   screens widen the navy panel instead of cropping the top and bottom of the photo */
+.rl-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) min(56%,806px);min-height:clamp(340px,36vw,500px)}
 .rl-hero-copy{position:relative;z-index:2;display:flex;align-items:center;padding-block:40px;padding-left:max(20px,calc((100vw - 1200px)/2));padding-right:24px}
 .rl-hero-text{display:grid;gap:14px;max-width:470px}
 .rl-crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:#C3CAD6}
