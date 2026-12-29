@@ -51,20 +51,25 @@ const msg=e=>{const m=String(e&&(e.message||e.error_description)||e);
 const S={me:null,prices:null,loading:null};
 const D=()=>S.me&&S.me.dealer;
 const approved=()=>!!(D()&&D().status==="Approved");
-async function refresh(){
+let BUSY=null;
+function refresh(){return BUSY||(BUSY=refresh0().finally(()=>{BUSY=null;}));}
+async function refresh0(){
   const c=await client();
   const {data:{session}}=await c.auth.getSession();
   if(!session){S.me=null;S.prices=null;demoBar(null);paintAll();return null;}
-  S.me=must(await c.rpc("stravik_dealer_me"));demoBar(S.me);
+  // one call for the account, its prices and the South African range (stravik_session); what it does not bring is asked for on its own
+  let one=null;try{one=must(await c.rpc("stravik_session"));}catch(e){console.error(e);}
+  const part=async(k,fn)=>one&&k in one?one[k]:must(await c.rpc(fn));
+  S.me=await part("me","stravik_dealer_me");demoBar(S.me);
   // prices: map = new parts, rmap = remanufactured (the same Stravik number, a separate price)
   const pm=a=>new Map((a||[]).filter(x=>x[1]!=null).map(x=>[x[0],{p:x[1],i:x[2]}]));
-  if(approved()){const p=must(await c.rpc("stravik_dealer_prices"));S.prices=p?Object.assign(p,{map:pm(p.prices),rmap:pm(p.reman)}):null;}else S.prices=null;
+  if(approved()){const p=await part("prices","stravik_dealer_prices");S.prices=p?Object.assign(p,{map:pm(p.prices),rmap:pm(p.reman)}):null;}else S.prices=null;
   // South African customers (country South Africa, price group T1 to T5 or PREF) see the South African range only:
   // their price list is kept to the parts in that range and treated as priced-only, so every catalogue hides the rest.
   // If the range cannot be read, or has no parts for them, nothing changes and they see what any customer sees.
   S.sa=null;
   if(S.prices&&D().country==="South Africa"&&["T1","T2","T3","T4","T5","PREF"].indexOf(D().price_group)>=0){
-    try{const sa=must(await c.rpc("stravik_sa_stock"));
+    try{const sa=await part("sa","stravik_sa_stock");
       if(sa&&sa.parts){const keep=new Set(sa.stock.map(x=>x[0]));
         [S.prices.map,S.prices.rmap].forEach(m=>Array.from(m.keys()).forEach(k=>{if(!keep.has(k))m.delete(k);}));
         S.prices.priced_only=true;S.sa=sa;}
