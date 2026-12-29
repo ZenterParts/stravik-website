@@ -31,6 +31,10 @@ const V = {}; ASSETS.forEach(f => V[f] = "/assets/" + f + "?v=" + crypto.createH
 { const before = rd("index.html"), after = before.replace(/\/assets\/(site\.css|stdcat\.css|catalog\.js|common\.js|dealer\.js|stdcat\.js|stdcat-ranges\.js|app\.js|gate\.js)(\?v=[0-9a-z]+)?/g, (m, f) => V[f]);
   if (after !== before) { fs.writeFileSync(path.join(ROOT, "index.html"), after); console.log("index.html: asset versions updated"); }
   // the stand-alone app pages load the same shared files: stamp them too, so they never keep an old copy
+  // the range pages, with their own range.css and range-live.js
+  fs.readdirSync(path.join(ROOT, "range")).map(d => "range/" + d + "/index.html").filter(f => fs.existsSync(path.join(ROOT, f))).forEach(f => {
+    const b = rd(f), a = b.replace(/\/assets\/([\w-]+\.(?:js|css))(\?v=[0-9a-z]+)?(?=["'])/g, (m, x) => fs.existsSync(path.join(ROOT, "assets", x)) ? "/assets/" + x + "?v=" + crypto.createHash("sha1").update(rd("assets/" + x)).digest("hex").slice(0, 10) : m);
+    if (a !== b) fs.writeFileSync(path.join(ROOT, f), a); });
   ["autobarn", "allstar", "network", "insync"].forEach(d => { const f = d + "/index.html"; if (!fs.existsSync(path.join(ROOT, f))) return;
     const b = rd(f), a = b.replace(/\/assets\/(site\.css|stdcat\.css|catalog\.js|common\.js|dealer\.js|stdcat\.js|stdcat-ranges\.js|app\.js|gate\.js)(\?v=[0-9a-z]+)?/g, (m, x) => V[x]);
     if (a !== b) { fs.writeFileSync(path.join(ROOT, f), a); console.log(f + ": asset versions updated"); } }); }
