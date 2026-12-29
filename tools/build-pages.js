@@ -274,7 +274,7 @@ ${cantFind}`;
 
 // ================= batteries =================
 const BTR = JSON.parse(rd("batteries.json"));
-const { BAT_TYPES, BAT_DWG, BAT_PHOTO } = ctx;
+const { BAT_TYPES, BAT_DWG, batPic } = ctx;
 const BTT = {}; BAT_TYPES.forEach(t => BTT[t[0]] = { code: t[0], one: t[1], many: t[2], icon: t[3], slug: slug(t[2]) });
 const BT = BTR.parts.map(p => ({ pn: p[0], t: p[1], ser: p[2] || "", grp: p[3] || "", box: p[4] || "", ah: p[5], cca: p[6], l: p[7], w: p[8], h: p[9], lay: p[10] || "", hd: p[11] || "", dwg: p[12] || "", org: p[13] || "", sab: p[14] || [], dsc: p[15] || "", apps: [] }));
 // vehicles are listed once with the batteries recommended for them (same SAB size) and the alternative-size batteries
@@ -287,7 +287,7 @@ const btDesc = i => (BTT[i.t] ? BTT[i.t].one : "Battery") + " 12V " + i.ah + "Ah
 const btLc = t => t.replace(/^Heavy duty/, "heavy duty");   // keep SMF, EFB and AGM in capitals
 const BT_GRP = { "DIN (European) cases": "European (DIN) case", "JIS (Asian) cases": "Asian (JIS) case", "Heavy duty": "heavy duty case" };
 const btOrigin = o => ({ Hungary: "EU", Turkey: "K", Tunisia: "TU" })[o] || o;
-const btPhoto = i => { const k = BAT_PHOTO.exact[i.pn] || BAT_PHOTO.rep[i.ser + "|" + i.t]; return k ? "/assets/img/batteries/" + k + ".webp" : ""; };
+const btPhoto = i => batPic(i.t, i.ser, i.box, i.l, i.w, i.h);
 const btMakes = i => uniq(i.apps.filter(a => a.rec).map(a => a.mk));
 const btBySab = new Map(); BT.forEach(i => i.sab.forEach(s => { if (!btBySab.has(s)) btBySab.set(s, []); btBySab.get(s).push(i); }));
 // battery barcode (EAN-13): 12 + Stravik no. on the phone keypad (S and Z = 1) + supplier code for the country of manufacture + check digit.
@@ -355,7 +355,7 @@ for (const i of BT) {
 <div class="bstats"><div><b>${esc(i.ah)}</b><span>Ah</span></div><div><b>${esc(i.cca)}</b><span>CCA (EN)</span></div><div><b>${esc(i.box)}</b><span>Case</span></div><div><b>${esc(String(i.lay).split(" ")[0])}</b><span>Layout</span></div></div>
 ${buyBox(item)}
 <div class="actions"><a class="btn gold" href="/warranty/battery/?pn=${encodeURIComponent(i.pn)}">Register warranty</a><a class="btn line" href="#vehicles">Vehicles it fits</a><a class="btn line" href="/#/contact?part=${encodeURIComponent(T.one)}&amp;ref=${encodeURIComponent(i.pn)}">Ask about this battery</a></div>
-${/\/mock_/.test(ph) ? `<p class="sib">The picture shows the ${esc(i.ser)} SMF label design; the case size and shape depend on the battery.</p>` : ""}
+${ph ? `<p class="sib">Picture for illustration: the standard Stravik ${esc(btLc(T.one))} in this case size.</p>` : ""}
 </div></div>
 <section class="ptabs" id="details"><nav class="ptabbar" aria-label="Battery information"><div class="wrap">${tabs.map(([k, t]) => `<a href="#${k}" data-tab="${k}">${esc(t)}</a>`).join("")}</div></nav><div class="wrap">
 <div class="ppanel" id="description" data-panel="description"><h2>Description</h2>${i.dsc ? `<p class="bdsc"><b>${esc(i.dsc)}</b></p>` : ""}<p class="gsub">${esc(i.pn)} · ${esc(BT_SERINFO[i.ser] || i.ser)}</p><p>${esc(BT_TYPEINFO[i.t] || "")}</p>

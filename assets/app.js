@@ -1356,7 +1356,7 @@ const BAT_GROUPS=[["DIN (European) cases","European (DIN) case"],["JIS (Asian) c
 const BAT_ORG={Hungary:"EU",Turkey:"K",Tunisia:"TU"};const batOrigin=o=>BAT_ORG[o]||(o||"");
 const EU_MARK=`<svg class="eu" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#003399"/>${Array.from({length:12},(_,k)=>{const a=k*Math.PI/6,x=20+13*Math.sin(a),y=20-13*Math.cos(a);return `<path transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(.26)" d="M0-10 2.35-3.24 9.51-3.09 3.8 1.24 5.88 8.09 0 4 -5.88 8.09 -3.8 1.24 -9.51-3.09 -2.35-3.24z" fill="#ffcc00"/>`;}).join("")}<text x="20" y="24.6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#fff">EU</text></svg>`;
 const batOriginHtml=o=>o==="Hungary"?`<span class="borig">${EU_MARK}Made in EU</span>`:o?`<span class="borig">Made in ${esc(batOrigin(o))}</span>`:"";
-const batPhoto=i=>{const k=BAT_PHOTO.exact[i.pn]||BAT_PHOTO.rep[i.ser+"|"+i.t];return k?"/assets/img/batteries/"+k+".webp":"";};
+const batPhoto=i=>batPic(i.t,i.ser,i.box,i.l,i.w,i.h);
 let BTP=null;
 function loadBAT(){return viewed(loadBAT0);}
 function loadBAT0(){

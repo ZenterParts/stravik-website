@@ -261,8 +261,9 @@ function drawList(app,data){
   function detHtml(d,r){
     dapps=(d.apps||[]).map(a=>{const b=a.slice();if(b[3])b[3]=sabs(b[3]);return b;});
     const bat=r.range==="Batteries",specs=(d.specs||[]).filter(s=>s[0]!=="Drawing"&&s[0]!=="Catalogue page");
-    const ph=bat&&typeof BAT_PHOTO!=="undefined"&&BAT_PHOTO.exact?BAT_PHOTO.exact[r.pn]:null,dw=bat&&/^D\d{2}$/.test(d.drawing||"")?d.drawing:null;
-    const pics=(ph?'<figure class="sld-fig"><img src="'+IMGB+ph+'.webp" alt="Stravik '+esc(r.pn)+'"><figcaption>Photo for illustration</figcaption></figure>':"")+
+    const sv=n=>((d.specs||[]).find(s=>s[0]===n)||[])[1]||"",tc=sv("Technology"),bt=/^heavy/i.test(tc)?"HDB":/^marine/i.test(tc)?"MAR":tc.slice(0,3).toUpperCase();
+    const ph=bat&&typeof batPic==="function"?batPic(bt,sv("Series"),sv("Case"),parseFloat(sv("Length")),parseFloat(sv("Width")),parseFloat(sv("Height"))):"",dw=bat&&/^D\d{2}$/.test(d.drawing||"")?d.drawing:null;
+    const pics=(ph?'<figure class="sld-fig"><img src="'+ph+'" alt="Stravik '+esc(r.pn)+'"><figcaption>Picture for illustration</figcaption></figure>':"")+
       (dw?'<figure class="sld-fig dw"><a href="'+IMGB+"dwg/"+dw+'.jpg" target="_blank" rel="noopener"><img src="'+IMGB+"dwg/"+dw+'.jpg" alt="Technical drawing '+dw+'"></a><figcaption>Technical drawing '+dw+' · <a href="'+IMGB+"dwg/"+dw+'.jpg" target="_blank" rel="noopener">open full size</a></figcaption></figure>':"");
     const chips=a=>'<div class="sld-chips">'+a.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>";
     const nav=[dapps.length?'<button type="button" data-jump="sld-veh">Vehicle applications ('+num(dapps.length)+")</button>":"",specs.length?'<button type="button" data-jump="sld-spec">Technical details</button>':"",dw?'<button type="button" data-jump="sld-pic">Drawing</button>':""].filter(Boolean);

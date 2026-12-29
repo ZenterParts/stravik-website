@@ -935,7 +935,7 @@ nav.main > a,nav.main .dd-btn{font-size:16px}
 .borig{display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .borig .eu{width:26px;height:26px;flex:none}
 .bcard{grid-template-columns:minmax(0,1fr)}
-.bcard .bph{display:block;aspect-ratio:6/5;border-radius:6px;background:#f2f2f0;overflow:hidden;margin-bottom:10px}
+.bcard .bph{display:block;aspect-ratio:4/3;border-radius:6px;background:#fff;overflow:hidden;margin-bottom:10px}
 .bcard .bph img{width:100%;height:100%;object-fit:contain}
 .bcard .bph .ic{width:100%;height:100%;display:grid;place-items:center;background:var(--gold-tint);border-radius:6px}
 .bcard .bph .ic svg{width:64px;height:64px}

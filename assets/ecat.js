@@ -279,7 +279,7 @@ const byPn={};CAT.forEach(r=>{byPn[r.pn]=r;r.sabs=String(r.sab||"").match(/\d{3}
 VEH.forEach(v=>{v._t=(v.m+" "+v.o+" "+v.y+" sab "+v.r+" "+v.a).toLowerCase();});
 const vByPn={};VEH.forEach(v=>v.fit.concat(v.alt).forEach(p=>(vByPn[p]=vByPn[p]||[]).push(v)));
 const IMGD="/assets/img/batteries/";
-const photo=r=>{const k=BAT_PHOTO.exact[r.pn]||BAT_PHOTO.rep[r.series+"|"+r.type];return k?IMGD+k+".webp":null;};
+const photo=r=>batPic(r.type,r.series,r.box,r.L,r.W,r.H)||null;
 const dwimg=id=>id&&DW[id]?IMGD+"dwg/"+id+".jpg":null;
 const dwthumb=id=>id&&DW[id]?IMGD+"dwg/"+id+"-thumb.webp":null;
 const BATICO=`<svg class="batico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="18" width="48" height="34" rx="4"/><path d="M16 18v-5h8v5M40 18v-5h8v5M17 33h8M44 29v8M40 33h8"/></svg>`;
