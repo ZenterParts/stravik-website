@@ -9,8 +9,8 @@
 //     and managing the Heroes; then a card per Hero with photo, reward and how it adds up (stravik_as_owner,
 //     stravik_as_owner_breakdown, stravik_sales_setup, stravik_my_staff). Photos: private bucket stravik-hero-photos.
 // Rewards follow the Stravik All Star Reward Plan: owner 1%, 2% or 3% at 60%, 100% or 150% of the quarterly target;
-// Heroes share 2% of the store's product value every month (4% in the first 60 days after the first delivery), split by
-// salesperson; Store of the Month and Store of the Quarter per class add R1,000 and R2,500 for the Heroes.
+// Heroes share 2% of what the store bought from Stravik in the month (invoiced, excl. VAT), split by each Hero's part of the
+// store's sales; Store of the Month and Store of the Quarter per class add R1,000 and R2,500 for the Heroes.
 // "Product value" = units reported x the store's buy price, for the units invoiced to the store.
 // A Hero's login is a user with the email m<mobile digits>@counter.stravikparts.com and a password built from the PIN and
 // the mobile number (the edge function stravik-staff builds it the same way). Styles: assets/autobarn.css, assets/allstar.css.
@@ -97,7 +97,7 @@ function signIn(mode){
     </form>
     <aside class="ab-side">
       <h2>How All Star works</h2>
-      <ul><li><b>Your store</b> earns 1% at Bronze, 2% at Silver or 3% at Gold, on all its Stravik sales of the quarter.</li><li><b>All Stars Heroes</b>, the counter team, share 2% of the store's Stravik sales every month, by who sold what. 4% in the first 60 days.</li><li>The best store of each class wins Store of the Month and Store of the Quarter: extra rewards for its Heroes.</li></ul>
+      <ul><li><b>Your store</b> earns 1% at Bronze, 2% at Silver or 3% at Gold, on all its Stravik sales of the quarter.</li><li><b>All Stars Heroes</b>, the counter team, share 2% of what the store buys from Stravik every month, by who sold what.</li><li>The best store of each class wins Store of the Month and Store of the Quarter: extra rewards for its Heroes.</li></ul>
       <p>Heroes: sign in with your mobile number to see your own rewards. Your store owner adds you and sets your PIN.</p>
     </aside>
   </div>`;
@@ -278,10 +278,10 @@ async function hero(cm){
         <button type="button" class="linkbtn" id="hzpic">${pic?"Change your photo":"Add your photo"}</button>${pic?` · <button type="button" class="linkbtn" id="hzdel">Remove</button>`:""}</div>
       ${last?`<div class="as-label">Your reward for ${esc(monthName(last.period))}</div>
       <div class="as-amount" data-count="${Number(last.share||0)}">R0.00</div>
-      <p>For the <b>${num(last.units)}</b> Stravik ${last.units===1?"part":"parts"} you sold${last.booster?", with the 4% launch booster":""}. ${last.status==="Approved"?"Approved: your store pays you through payroll.":"Being checked: approved by the 10th, then your store pays you through payroll."}</p>
+      <p>For the <b>${num(last.units)}</b> Stravik ${last.units===1?"part":"parts"} you sold. ${last.status==="Approved"?"Approved: your store pays you through payroll.":"Being checked: approved by the 10th, then your store pays you through payroll."}</p>
       ${last.heroes>1&&last.rank<=3?`<div class="as-rank r${last.rank}"><span>${last.rank===1?"1st":last.rank===2?"2nd":"3rd"}</span>${last.rank===1?`Top Hero at your store in ${esc(monthName(last.period).split(" ")[0])}! Take a bow 👏`:`${last.rank===2?"Second":"Third"} of ${num(last.heroes)} Heroes in ${esc(monthName(last.period).split(" ")[0])}. The top spot is in sight!`}</div>`:""}
       ${(last.parts||[]).length?`<details class="hz-how"><summary>How you got here</summary><ul class="hz-parts">${last.parts.map(p=>`<li><b>${esc(p.pn)}</b><span>${esc((p.desc||"").slice(0,60))}</span><em>${num(p.units)} ${p.units===1?"part":"parts"}</em></li>`).join("")}</ul>
-        <p class="dhint">Your reward is ${last.booster?"4%":"2%"} of what these parts are worth to your store.</p></details>`:""}`:
+        <p class="dhint">Every month the Heroes at your store share 2% of what the store bought from Stravik that month. Your part depends on how much of the store's Stravik sales you made.</p></details>`:""}`:
       `<div class="as-label">Your rewards</div><div class="as-amount">R0.00</div><p>Nothing has been reported for you yet. Your rewards appear after your store sends its monthly Stravik sales report.</p>`}
     </section>
     <section class="as-card">
@@ -430,7 +430,7 @@ function heroesSection(){
     <div class="as-cardh"><span class="as-kicker">All Stars Heroes · ${esc(label)}</span>
       <span class="hz-switch" role="group" aria-label="Period"><button type="button" data-hzp="quarter" aria-pressed="${quarter}">This quarter</button><button type="button" data-hzp="month" aria-pressed="${!quarter}">${lastM?esc(monthName(lastM.period).split(" ")[0]):"Latest month"}</button></span></div>
     <div class="hz-sum"><div><div class="as-label">Rewards for your Heroes</div><div class="as-amount" data-count="${total}">R0.00</div>
-      <p class="as-sub">${!quarter&&lastM&&lastM.award?"<b>+R1,000</b> if you stay Store of the Month. ":""}You pay your Heroes through payroll once the month is approved. Each Hero sees only their own rewards, never your prices.</p></div>
+      <p class="as-sub">${!quarter&&lastM&&lastM.award?"<b>+R1,000</b> if you stay Store of the Month. ":""}2% of what your store buys from Stravik each month, split by who sold what. You pay your Heroes through payroll once the month is approved. Each Hero sees only their own rewards, never your prices.</p></div>
       ${donut(rows.filter(r=>r.units>0).map(r=>({label:r.s.name,value:r.units,sub:num(r.units)+" parts"})).concat(unUnits>0?[{label:"Not linked to a Hero",value:unUnits,sub:num(unUnits)+" parts"}]:[]),num(rows.reduce((a,r)=>a+r.units,0)+unUnits)+" parts","parts")}</div>
     ${staff.length?`<div class="hz-grid">${rows.map(card).join("")}
       ${unShare>0?`<article class="hz-card un"><div class="hz-head">${avatar("?",null,"")}<div class="hz-name"><b>Not linked to a Hero</b><span>${num(unUnits)} parts without a Hero's name</span></div></div><div class="hz-amt">${esc(rand(unShare))}</div><p class="dhint">Choose the Hero for these sales when you next send or correct a report.</p></article>`:""}
@@ -455,8 +455,8 @@ async function downloadBreakdown(){
     {name:"Sales",head:["Invoice date","Invoice number","Part number","Quantity","Value excl. VAT","Salesperson","Month","Stravik PN","Description","Range","Hero","Your buy price","At your buy price","Report"],
       widths:[13,16,16,10,15,20,14,13,50,16,22,14,16,26],fmts:{1:"dd/mm/yyyy",5:"#,##0.00",12:"#,##0.00",13:"#,##0.00"},
       rows:lines.map(l=>[day(l.date),l.invoice||"",l.code||l.pn,Number(l.qty),l.value==null?"":Number(l.value),l.salesperson||"",monthName(l.period),l.pn,l.desc||"",l.range||"",l.staff||"Not linked to a Hero",Number(l.price||0),Number(l.credited||0),STAT[l.status]||l.status])},
-    {name:"Months",head:["Month","Parts","Reported at your buy price","Product value","Quarter so far","% of target","Store reward","Heroes' rewards","Report"],widths:[16,8,16,14,14,10,14,14,26],
-      rows:(B.months||[]).map(m=>{run+=Number(m.value||0);return [monthName(m.period),Number(m.units),Number(m.reported),Number(m.value),Number(run.toFixed(2)),T?Number((run/T*100).toFixed(1)):"",Number((Number(m.value||0)*(reached?reached.rate:0)).toFixed(2)),Number(m.pool),STAT[m.status]||m.status];})},
+    {name:"Months",head:["Month","Parts","Reported at your buy price","Product value","Quarter so far","% of target","Store reward","Bought from Stravik","Heroes' rewards","Report"],widths:[16,8,16,14,14,10,14,18,14,26],
+      rows:(B.months||[]).map(m=>{run+=Number(m.value||0);return [monthName(m.period),Number(m.units),Number(m.reported),Number(m.value),Number(run.toFixed(2)),T?Number((run/T*100).toFixed(1)):"",Number((Number(m.value||0)*(reached?reached.rate:0)).toFixed(2)),Number(m.purchases||0),Number(m.pool),STAT[m.status]||m.status];})},
     {name:"Ranges",head:["Range","Units","Product value"],widths:[24,10,16],rows:(B.ranges||[]).map(r=>[r.range,Number(r.units),Number(r.value)])},
     {name:"Parts",head:["Stravik PN","Description","Range","Units","Product value"],widths:[14,60,18,10,16],rows:(B.parts||[]).map(p=>[p.pn,p.desc||"",p.range||"",Number(p.units),Number(p.value)])},
     {name:"Heroes",head:["Hero","Parts","Product value","Reward"],widths:[28,10,16,12],rows:(B.heroes||[]).map(h=>[h.staff_id?names[h.staff_id]||"":"Not linked to a Hero",Number(h.units),Number(h.value),Number(h.share)])}],
@@ -710,7 +710,7 @@ function paneReports(){
       <input type="file" id="rfile" accept=".xlsx,.csv,.txt" hidden>
     </div>
     <p class="dhint">Sending a month again replaces that month's report until it is approved. <button type="button" class="linkbtn" id="rtpl">Download an empty template</button></p>
-    ${S.reports.length?`<h2 class="ab-h">Reports sent</h2><div class="ab-scroll"><table class="ab-table" id="rtab"><thead><tr><th>Month</th><th>Status</th><th class="n">Product value</th><th class="n">Store reward</th><th class="n">Heroes' rewards</th><th>Sent on</th><th>Approved on</th></tr></thead><tbody>${S.reports.map(r=>{const c=calcOf(r.id)||{};return `<tr class="ab-o" data-r="${r.id}" tabindex="0"><td class="no">${esc(monthName(r.period))}</td><td>${statPill(r)}${r.late?` <span class="ab-dim">late</span>`:""}</td><td class="n"><b>${esc(rand(c.value_checked))}</b></td><td class="n">${esc(rand(storeRew(r,c)))}</td><td class="n">${esc(rand(c.pool))}</td><td>${esc(day(r.submitted_at))}</td><td>${r.status==="Approved"&&r.approved_at?esc(day(r.approved_at)):""}</td></tr>`;}).join("")}</tbody></table></div><p class="dhint">The store reward is at the tier your store has reached in that quarter so far; it is final when the quarter ends.</p>`:""}
+    ${S.reports.length?`<h2 class="ab-h">Reports sent</h2><div class="ab-scroll"><table class="ab-table" id="rtab"><thead><tr><th>Month</th><th>Status</th><th class="n">Product value</th><th class="n">Store reward</th><th class="n">Heroes' rewards</th><th>Sent on</th><th>Approved on</th></tr></thead><tbody>${S.reports.map(r=>{const c=calcOf(r.id)||{};return `<tr class="ab-o" data-r="${r.id}" tabindex="0"><td class="no">${esc(monthName(r.period))}</td><td>${statPill(r)}${r.late?` <span class="ab-dim">late</span>`:""}</td><td class="n"><b>${esc(rand(c.value_checked))}</b></td><td class="n">${esc(rand(storeRew(r,c)))}</td><td class="n">${esc(rand(c.pool))}</td><td>${esc(day(r.submitted_at))}</td><td>${r.status==="Approved"&&r.approved_at?esc(day(r.approved_at)):""}</td></tr>`;}).join("")}</tbody></table></div><p class="dhint">The store reward is at the tier your store has reached in that quarter so far; it is final when the quarter ends. Your Heroes' rewards are 2% of what your store bought from Stravik in that month.</p>`:""}
   </section>`;
   P.querySelector("#rper").onchange=e=>{R.period=e.target.value;};
   const file=P.querySelector("#rfile");P.querySelector("#rup").onclick=()=>{R.period=P.querySelector("#rper").value;if(locked(R.period))return;file.click();};
@@ -740,19 +740,19 @@ async function openQuick(period){
     // parts in an earlier report of this month that are not invoiced (any more) stay on the list
     (q.lines||[]).forEach(l=>{if(!known.has(l.pn)){const sp=R.setup.parts.find(x=>x[0]===l.pn);parts.push({pn:l.pn,desc:sp?sp[2]:"",range:sp?sp[3]:"",invoiced:0,reported_before:0,available:0,price:sp?sp[1]:0,extra:true});known.add(l.pn);}});
     parts.forEach(p=>{if(!rows.has(p.pn))rows.set(p.pn,[{staff:"",qty:0}]);});
-    R.quick={period,parts,rows,filter:"",dirty:false,sent:(R.setup.reports||[]).find(r=>r.period.slice(0,7)===period)};
+    R.quick={period,parts,rows,bought:Number(q.purchases||0),filter:"",dirty:false,sent:(R.setup.reports||[]).find(r=>r.period.slice(0,7)===period)};
     paneQuick();
   }catch(e){toast(msg(e));}
 }
 function qkTotals(){
   const Q=R.quick,price=new Map(Q.parts.map(p=>[p.pn,Number(p.price||0)]));let u=0,v=0;
   Q.rows.forEach((a,pn)=>a.forEach(x=>{u+=x.qty;v+=x.qty*(price.get(pn)||0);}));
-  // the Heroes get 2% (no launch booster: 5% in total at most, up to 3% for the store)
-  return {u,v,pool:v*0.02,boost:false};
+  // the Heroes share 2% of what the store bought from Stravik in the month
+  return {u,v,pool:u>0?Q.bought*0.02:0};
 }
 function qkBar(){
-  const t=qkTotals(),el=app.querySelector("#qksave");if(!el)return;
-  el.querySelector("span").innerHTML=t.u?`<b>${num(t.u)}</b> ${t.u===1?"part":"parts"} sold · <b>${esc(rand(t.v))}</b> product value · about <b>${esc(rand(t.pool))}</b> for your Heroes`:"Enter what you sold";
+  const Q=R.quick,t=qkTotals(),el=app.querySelector("#qksave");if(!el)return;
+  el.querySelector("span").innerHTML=t.u?`<b>${num(t.u)}</b> ${t.u===1?"part":"parts"} sold · <b>${esc(rand(t.v))}</b> product value · ${t.pool>0?`<b>${esc(rand(t.pool))}</b> for your Heroes to share (2% of the ${esc(rand(Q.bought))} you bought)`:"no Heroes' rewards: nothing was invoiced to your store this month"}`:"Enter what you sold";
   el.querySelector("#qkgo").disabled=!t.u;
 }
 function qkWarn(pn){
@@ -874,7 +874,7 @@ function paneView(){
   const parts=new Map();L.forEach(l=>{let x=parts.get(l.pn);if(!x)parts.set(l.pn,x={pn:l.pn,d:l.desc,u:0,v:0});x.u+=l.qty;x.v+=Number(l.credited||0);});
   P.innerHTML=`<section class="as-panel"><p><button type="button" class="linkbtn" id="rback">← All reports</button></p>
     <h2 class="ab-h">${esc(monthName(r.period))} ${statPill(r)}</h2>
-    <p class="ab-lead">Product value <b>${esc(rand(c.value_checked))}</b> · your store's reward <b>${esc(rand(storeRew(r,c)))}</b> · rewards for your Heroes <b>${esc(rand(c.pool))}</b>.${Number(c.not_covered||0)>0.004?` <span class="ab-dim">${esc(rand(c.not_covered))} of what you reported is more than was invoiced to your store, so it does not count.</span>`:""}</p>
+    <p class="ab-lead">Product value <b>${esc(rand(c.value_checked))}</b> · your store's reward <b>${esc(rand(storeRew(r,c)))}</b> · rewards for your Heroes <b>${esc(rand(c.pool))}</b>${c.purchases!=null?` (2% of the <b>${esc(rand(c.purchases))}</b> your store bought from Stravik that month)`:""}.${Number(c.not_covered||0)>0.004?` <span class="ab-dim">${esc(rand(c.not_covered))} of what you reported is more than was invoiced to your store, so it does not count.</span>`:""}</p>
     <div class="ab-scroll"><table class="ab-table"><thead><tr><th>Hero</th><th class="n">Parts</th><th class="n">Product value</th><th class="n">Reward</th></tr></thead><tbody>${(c.people||[]).map(p=>`<tr><td>${p.name?`<b>${esc(p.name)}</b>`:`<span class="ab-dim">Not linked to a Hero</span>`}</td><td class="n">${num(p.units)}</td><td class="n">${esc(rand(p.value))}</td><td class="n"><b>${esc(rand(p.share))}</b></td></tr>`).join("")}</tbody></table></div>
     <h3 class="as-h3">Parts reported</h3><div class="ab-scroll"><table class="ab-table"><thead><tr><th>Part</th><th class="n">Units</th><th class="n">At your buy price</th></tr></thead><tbody>${Array.from(parts.values()).sort((a,b)=>b.v-a.v).map(x=>`<tr><td><b>${esc(x.pn)}</b> <span class="ab-dim">${esc(x.d||"")}</span></td><td class="n">${num(x.u)}</td><td class="n">${esc(rand(x.v))}</td></tr>`).join("")}</tbody></table></div>
     ${(()=>{const rs=sentOf(r.period.slice(0,7))||{};
