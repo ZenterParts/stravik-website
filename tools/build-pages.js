@@ -306,7 +306,7 @@ const BT_TYPEINFO = {
   EFB: "An enhanced flooded battery (EFB) built for start-stop vehicles. Reinforced plates and carbon additives give fast charge acceptance and a much higher cycle life than a standard battery, for reliable engine restarts in traffic.",
   AGM: "An absorbent glass mat (AGM) battery. The electrolyte is held in glass-fibre mats, making the battery spill-proof, vibration resistant and capable of the highest cycling performance. Designed for advanced start-stop systems with brake energy recovery.",
   HDB: "A heavy duty battery for trucks, buses, agricultural and construction equipment. Robust plates and case are designed for high cranking loads, constant vibration and long operating hours." };
-const BT_SERINFO = { "Platinum Series": "Platinum Series, the flagship Stravik range (blue label band).", "Gold Series": "Gold Series, the Stravik performance range (bronze label band).", "Silver Series": "Silver Series, the Stravik value range (grey label band).",
+const BT_SERINFO = { "Platinum Series": "Platinum Series, the flagship Stravik range.", "Gold Series": "Gold Series, the Stravik performance range.", "Silver Series": "Silver Series, the Stravik value range.",
   "EFB-II Start-Stop": "EFB-II Start-Stop range of enhanced flooded batteries.", "EFB Start-Stop": "EFB Start-Stop range of enhanced flooded batteries.", "AGM Start-Stop": "AGM Start-Stop range of absorbent glass mat batteries." };
 const BT_SERCOL = { "Platinum Series": "#1d4f8f", "Gold Series": "#A97C42", "Silver Series": "#8f96a3", "EFB-II Start-Stop": "#2c6db5", "EFB Start-Stop": "#2c6db5", "AGM Start-Stop": "#1d6b3a", "Marine": "#0e6e8c" };
 const BT_TECH = { SMF: "SMF technology", EFB: "EFB technology", AGM: "AGM technology", HDB: "Heavy duty", MAR: "Marine" };

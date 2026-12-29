@@ -116,9 +116,9 @@ const TPL=`<div class="ewrap"><header class="top">
   <p class="small">Heavy duty batteries are sized for commercial and off-road vehicles and are available in standard and EFB technology. Ratings are relative within the Stravik range.</p>
   <h3 class="gh" id="g-range">Stravik ranges</h3>
   <div class="rgrid">
-   <div class="rcard"><i style="background:#1d4f8f"></i><div><h4>Platinum Series</h4><p>Blue label band. The flagship Stravik range, available in SMF and heavy duty batteries.</p></div></div>
-   <div class="rcard"><i style="background:#A97C42"></i><div><h4>Gold Series</h4><p>Bronze label band. The performance range for everyday reliability, in SMF and heavy duty batteries.</p></div></div>
-   <div class="rcard"><i style="background:#8f96a3"></i><div><h4>Silver Series</h4><p>Grey label band. The value range for dependable starting, in SMF and heavy duty batteries.</p></div></div>
+   <div class="rcard"><i style="background:#1d4f8f"></i><div><h4>Platinum Series</h4><p>The flagship Stravik range, available in SMF and heavy duty batteries.</p></div></div>
+   <div class="rcard"><i style="background:#A97C42"></i><div><h4>Gold Series</h4><p>The performance range for everyday reliability, in SMF and heavy duty batteries.</p></div></div>
+   <div class="rcard"><i style="background:#8f96a3"></i><div><h4>Silver Series</h4><p>The value range for dependable starting, in SMF and heavy duty batteries.</p></div></div>
    <div class="rcard"><i style="background:#2c6db5"></i><div><h4>EFB and EFB-II Start-Stop</h4><p>Enhanced flooded batteries for start-stop cars and, in heavy duty sizes, for commercial vehicles with high electrical demand.</p></div></div>
    <div class="rcard"><i style="background:#1d6b3a"></i><div><h4>AGM Start-Stop</h4><p>Absorbent glass mat batteries for advanced start-stop systems and vehicles fitted with AGM from the factory.</p></div></div>
   </div>
@@ -211,7 +211,7 @@ const TPL=`<div class="ewrap"><header class="top">
  <!-- labels -->
  <section class="panel" id="p-lab" role="tabpanel" aria-labelledby="t-lab" hidden>
   <h2 class="sec-h">Approved label artwork</h2>
-  <p class="sec-p">SMF batteries, Platinum, Gold and Silver series. One label layout across the range: the colour band and the SMF tab show the series. Select any image to enlarge it.</p>
+  <p class="sec-p">SMF batteries. The Platinum, Gold and Silver series share one label, with a gold band and the SMF tab. Select any image to enlarge it.</p>
   <div class="lgrid" id="lgrid"></div>
   <div class="ltops" id="ltops"></div>
  </section>
@@ -271,7 +271,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const TYPES=[["SMF","SMF"],["EFB","EFB"],["AGM","AGM"],["HDB","Heavy duty"],["MAR","Marine"]];
 const TNAME={SMF:"SMF battery",EFB:"EFB battery",AGM:"AGM battery",HDB:"Heavy duty battery",MAR:"Marine battery"};
 const ORG={"Made in EU":"EU","Made in K":"K","Made in TU":"TU"};
-const LABEL={"Platinum Series":"art_front_plat","Gold Series":"art_front_gold","Silver Series":"art_front_silver"};
+const LABEL={"Platinum Series":"art_front_gold","Gold Series":"art_front_gold","Silver Series":"art_front_gold"};   // one SMF label for every series
 const byPn={};CAT.forEach(r=>{byPn[r.pn]=r;r.sabs=String(r.sab||"").match(/\d{3}[A-Z]?/g)||[];
   r._t=[r.pn,r.series,r.type,TNAME[r.type],r.box,r.group,ORG[r.origin],r.ah+"ah",r.ah+" ah",r.cca+"a",r.cca,r.L+"x"+r.W+"x"+r.H,r.layout,r.hd,"sab "+r.sab,r.sab,r.dwg||""].join(" ").toLowerCase();});
 // vehicles by part, part counts by drawing
@@ -395,8 +395,8 @@ $("#dgrid").innerHTML=Object.keys(DW).map(id=>{const d=DW[id],u=dUsers(id),sp=d.
 $("#dgrid").addEventListener("click",e=>{const c=e.target.closest("[data-dwg]");if(!c)return;const u=dUsers(c.dataset.dwg);if(u.length)openPart(u[0],"d",u);});
 
 /* ---------- labels ---------- */
-const SER=[["Platinum Series","Blue band","mock_plat","art_front_plat"],["Gold Series","Bronze band","mock_gold","art_front_gold"],["Silver Series","Grey band","mock_silver","art_front_silver"]];
-$("#lgrid").innerHTML=SER.map(s=>`<div class="lcard"><button type="button" class="zoom mockz" data-z="${s[2]}" data-t="Stravik ${s[0]} SMF battery"><img src="${LIMG(s[2])}" alt="Stravik ${s[0]} SMF battery" loading="lazy"></button>
+const SER=[["SMF","Gold band","mock_gold","art_front_gold"]];
+$("#lgrid").innerHTML=SER.map(s=>`<div class="lcard"><button type="button" class="zoom mockz" data-z="${s[2]}" data-t="Stravik ${s[0]} battery"><img src="${LIMG(s[2])}" alt="Stravik ${s[0]} battery" loading="lazy"></button>
  <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${s[0]}</h3><p>${s[1]}</p></div>
  <button type="button" class="zoom" data-z="${s[3]}" data-t="${s[0]} front label, 267 × 100 mm" style="border:1px solid var(--line)"><img src="${LIMG(s[3])}" alt="${s[0]} front label" loading="lazy"></button><p>Front label · 267 × 100 mm</p></div>`).join("");
 $("#ltops").innerHTML=[["art_top_115","Top label · 115 × 65 mm","Barcode and rating, installation date, charge indicator and warnings. Same on every series.",440],["art_top_55","Top label · 55 × 65 mm","SMF battery, sealed maintenance free (EN, FR, PT, AR). Same on every series.",212]]
@@ -455,7 +455,7 @@ function openPart(pn,v,order){
   $("#gpanels").innerHTML=`<div class="gpanel" data-gp="desc">${aboutHtml(r)}</div>
    <div class="gpanel" data-gp="feat">${featHtml(r)}</div>
    <div class="gpanel" data-gp="spec"><div class="gsec"><h3>Technical specifications</h3>${specHtml(r)}
-     ${lab?`<div class="lab"><button type="button" class="zoom" data-z="${lab}" data-t="${esc(r.series)} front label, 267 × 100 mm"><img src="${LIMG(lab)}" alt="${esc(r.series)} front label"></button><p class="small">Label artwork: front label, ${esc(r.series)} · 267 × 100 mm</p></div>`:""}</div>
+     ${lab?`<div class="lab"><button type="button" class="zoom" data-z="${lab}" data-t="SMF front label, 267 × 100 mm"><img src="${LIMG(lab)}" alt="SMF front label"></button><p class="small">Label artwork: SMF front label · 267 × 100 mm</p></div>`:""}</div>
      ${users.length?`<div class="gsec gusers"><h3>Part numbers using drawing ${esc(r.dwg)}</h3>${users.map(([o,l])=>`<h4>${esc(o)} (${l.length})</h4><div>${l.map(x=>`<button type="button" class="uchip" data-pn="${esc(x)}" aria-pressed="${x===r.pn}">${esc(x)}</button>`).join("")}</div>`).join("")}</div>`:""}</div>
    <div class="gpanel" data-gp="app"><div class="gsec"><h3>Vehicle applications</h3>${veh.length?`<p class="gsub">Battery ${esc(r.pn)} · SAB ${esc(r.sab||"–")} · ${veh.length} South African vehicle applications (SABAT 2019)</p>
     <input class="vf" id="d-vf" type="search" placeholder="Filter by make or model (e.g. Toyota, Polo)" aria-label="Filter vehicle applications"><div class="vlist"><table><thead><tr><th>Make</th><th>Model</th><th>Year</th><th>SAB</th></tr></thead><tbody id="d-vb"></tbody></table></div><p class="small" id="d-vn"></p>`
@@ -509,7 +509,7 @@ const TYPEINFO={
  EFB:"An enhanced flooded battery (EFB) built for start-stop vehicles. Reinforced plates and carbon additives give fast charge acceptance and a much higher cycle life than a standard battery, for reliable engine restarts in traffic.",
  AGM:"An absorbent glass mat (AGM) battery. The electrolyte is held in glass-fibre mats, making the battery spill-proof, vibration resistant and capable of the highest cycling performance. Designed for advanced start-stop systems with brake energy recovery.",
  HDB:"A heavy duty battery for trucks, buses, agricultural and construction equipment. Robust plates and case are designed for high cranking loads, constant vibration and long operating hours.",  MAR:"A dual-purpose marine battery for boats: it starts the engine and powers onboard equipment."};
-const SERINFO={"Platinum Series":"Platinum Series, the flagship Stravik range (blue label band).","Gold Series":"Gold Series, the Stravik performance range (bronze label band).","Silver Series":"Silver Series, the Stravik value range (grey label band).",
+const SERINFO={"Platinum Series":"Platinum Series, the flagship Stravik range.","Gold Series":"Gold Series, the Stravik performance range.","Silver Series":"Silver Series, the Stravik value range.",
  "EFB-II Start-Stop":"EFB-II Start-Stop range of enhanced flooded batteries.","EFB Start-Stop":"EFB Start-Stop range of enhanced flooded batteries.","AGM Start-Stop":"AGM Start-Stop range of absorbent glass mat batteries."};
 function caseInfo(r){
   if(/DIN/.test(r.group))return `${r.box} is a standard European DIN case (EN 50342-2)`+(r.H<=176?`, in the low 175 mm height for vehicles with limited space under the bonnet.`:`, 190 mm high.`);
