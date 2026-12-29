@@ -175,7 +175,7 @@ function searchAll(q){
         add(S,ss.items);add(F,fl.items);add(A,sa.items);add(B,br.items);add(T,bt.items);add(G,gs.items);std.forEach(r=>add(r.list,r.d.items));}
       if(S.length||F.length||A.length||B.length||T.length||G.length||std.some(r=>r.list.length))mode="number";
     }
-    if(mode==="text"){const w=lc(q).split(/\s+/).filter(Boolean);std=stdR.map(r=>({id:r.id,c:r.c,d:r.d,list:r.d.items.filter(i=>w.every(t=>i.text.includes(t))).map(i=>({i,score:0}))}));S=ss.items.filter(i=>ssmatch(i,q)).map(i=>({i,score:0}));F=fl.items.filter(i=>fmatch(i,q)).map(i=>({i,score:0}));A=sa.items.filter(i=>samatch(i,q)).map(i=>({i,score:0}));B=br.items.filter(i=>brmatch(i,q)).map(i=>({i,score:0}));T=bt.items.filter(i=>batmatch(i,q)).map(i=>({i,score:0}));G=gs.items.filter(i=>gsmatch(i,q)).map(i=>({i,score:0}));}
+    if(mode==="text"){if(window.svq)q=window.svq(q);const w=lc(q).split(/\s+/).filter(Boolean);std=stdR.map(r=>({id:r.id,c:r.c,d:r.d,list:r.d.items.filter(i=>w.every(t=>i.text.includes(t))).map(i=>({i,score:0}))}));S=ss.items.filter(i=>ssmatch(i,q)).map(i=>({i,score:0}));F=fl.items.filter(i=>fmatch(i,q)).map(i=>({i,score:0}));A=sa.items.filter(i=>samatch(i,q)).map(i=>({i,score:0}));B=br.items.filter(i=>brmatch(i,q)).map(i=>({i,score:0}));T=bt.items.filter(i=>batmatch(i,q)).map(i=>({i,score:0}));G=gs.items.filter(i=>gsmatch(i,q)).map(i=>({i,score:0}));}
     std.forEach(r=>r.list.sort((a,b)=>b.score-a.score));S.sort((a,b)=>b.score-a.score);F.sort((a,b)=>b.score-a.score);A.sort((a,b)=>b.score-a.score);B.sort((a,b)=>b.score-a.score);T.sort((a,b)=>b.score-a.score);G.sort((a,b)=>b.score-a.score);
     const words=lc(q).split(/\s+/).filter(w=>w.length>2);
     const P=words.length?ALL.filter(p=>words.every(w=>lc(p.name+" "+p.type.name+" "+p.cat.name+" "+p.desc).includes(w))):[];
@@ -703,7 +703,7 @@ function fmatch(i,q){
   if(!q)return true;
   const c=fclean(q);
   if(c.length>=3&&i.keys.some(k=>k.includes(c)))return true;
-  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words=(window.svq?window.svq(q):q).toLowerCase().split(/\s+/).filter(Boolean);
   return words.every(w=>i.text.includes(w)||(fclean(w).length>=2&&i.keys.some(k=>k.includes(fclean(w)))));
 }
 // the final filter descriptions already start with the type ("Oil filter, spin-on – H 72 × OD 66 mm"); older ones get the type in front
@@ -906,7 +906,7 @@ function ssmatch(i,q){
   if(!q)return true;
   const c=fclean(q);
   if(c.length>=3&&i.keys.some(k=>k.includes(c)))return true;
-  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words=(window.svq?window.svq(q):q).toLowerCase().split(/\s+/).filter(Boolean);
   return words.every(w=>i.text.includes(w)||(fclean(w).length>=2&&i.keys.some(k=>k.includes(fclean(w)))));
 }
 const ssCase=t=>{t=String(t||"").replace(/[A-Z]{3,}/g,w=>w.toLowerCase());return t.charAt(0).toUpperCase()+t.slice(1);};
@@ -1051,7 +1051,7 @@ function samatch(i,q){
   if(!q)return true;
   const c=fclean(q);
   if(c.length>=3&&i.keys.some(k=>k.includes(c)))return true;
-  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words=(window.svq?window.svq(q):q).toLowerCase().split(/\s+/).filter(Boolean);
   return words.every(w=>i.text.includes(w)||(fclean(w).length>=2&&i.keys.some(k=>k.includes(fclean(w)))));
 }
 // vehicle filter: make index (-1 = any), model, year

@@ -256,7 +256,7 @@ function numHit(i,q){const c=clean(q);if(c.length<3)return null;
   if(clean(i.pn).includes(c))return {k:"pn"};
   const o=i.oe.find(n=>clean(n).includes(c));if(o)return {k:"OE",v:o};
   const x=i.xr.find(n=>clean(n).includes(c));if(x)return {k:"Cross-reference",v:x};return null;}
-function textHit(i,q){const w=lc(q).split(/\s+/).filter(Boolean);return w.length&&w.every(t=>i.text.includes(t));}
+function textHit(i,q){const w=lc(window.svq?window.svq(q):q).split(/\s+/).filter(Boolean);return w.length&&w.every(t=>i.text.includes(t));}
 const yrOk=st=>!st.yr||/^\d{4}$/.test(st.yr);
 const yrIn=(a,st)=>!st.yr||!yrOk(st)||(+st.yr>=a.y0&&+st.yr<=a.y1);
 function appOk(a,st){return (!st.mk||a.mk===st.mk)&&(!st.mo||a.mo===st.mo)&&(!st.en||a.en===st.en)&&yrIn(a,st);}
