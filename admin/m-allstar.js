@@ -83,7 +83,7 @@
         { label: 'Report', render: function (s) { return s.report ? pill(s.report.status) + '<div class="small muted">' + esc(L.dt(s.report.submitted_at)) + '</div>' : '<span class="muted">' + (s.registered ? 'Not sent' : '') + '</span>'; } },
         { label: 'Product value', num: true, render: function (s) { return s.report ? '<b>' + rand(s.report.value) + '</b>' : ''; } },
         { label: '% of month target', num: true, render: function (s) { return s.report && s.report.pct != null ? s.report.pct + '%' : ''; } },
-        { label: "Heroes' rewards", num: true, render: function (s) { return s.report ? rand(s.report.pool) + '<div class="small muted">2% of ' + rand(s.report.purchases) + ' bought</div>' : ''; } },
+        { label: "Heroes' rewards", num: true, render: function (s) { return s.report ? rand(s.report.pool) : ''; } },
         { label: 'Heroes', num: true, render: function (s) { return s.registered ? L.qty(s.heroes) : ''; } },
         { label: 'To look at', render: function (s) { return flags(s).map(function (f) { return L.pill(f[0], f[1]); }).join(' '); } }
       ], st, function (s) { return s.report ? L.href('allstar', ['r', s.report.id]) : null; });
@@ -99,10 +99,10 @@
         };
       }
       $('asXls').onclick = function () {
-        L.saveXlsx([{ name: monthName(S.period), head: ['Store', 'Town', 'Class', 'Network', 'Report', 'Sent', 'Late', 'Version', 'Reported at buy price', 'Product value', 'Not covered', '% of month target', 'Bought this month', "Heroes' rewards", 'Not linked to a Hero', 'Heroes registered', 'Below 30% of purchases', 'Leading Store of the Month', 'Checked by', 'Approved by'],
-          widths: [30, 16, 7, 16, 18, 18, 7, 8, 16, 14, 12, 12, 16, 14, 14, 10, 12, 12, 26, 26],
+        L.saveXlsx([{ name: monthName(S.period), head: ['Store', 'Town', 'Class', 'Network', 'Report', 'Sent', 'Late', 'Version', 'Reported at buy price', 'Product value', 'Not covered', '% of month target', "Heroes' rewards", 'Not linked to a Hero', 'Heroes registered', 'Below 30% of purchases', 'Leading Store of the Month', 'Checked by', 'Approved by'],
+          widths: [30, 16, 7, 16, 18, 18, 7, 8, 16, 14, 12, 12, 14, 14, 10, 12, 12, 26, 26],
           rows: st.map(function (s) { var r = s.report || {}; return [s.store, s.town || '', s.class, s.network, s.report ? LABEL[r.status] : (s.registered ? 'Not sent' : 'Not registered'), r.submitted_at ? L.dt(r.submitted_at) : '', r.late ? 'Yes' : '', r.version || '',
-            r.value_credited == null ? '' : Number(r.value_credited), r.value == null ? '' : Number(r.value), r.not_covered == null ? '' : Number(r.not_covered), r.pct == null ? '' : Number(r.pct), r.purchases == null ? '' : Number(r.purchases), r.pool == null ? '' : Number(r.pool), r.unlinked == null ? '' : Number(r.unlinked),
+            r.value_credited == null ? '' : Number(r.value_credited), r.value == null ? '' : Number(r.value), r.not_covered == null ? '' : Number(r.not_covered), r.pct == null ? '' : Number(r.pct), r.pool == null ? '' : Number(r.pool), r.unlinked == null ? '' : Number(r.unlinked),
             Number(s.heroes || 0), s.low ? 'Yes' : '', Number(r.award) > 0 ? 'Yes' : '', r.checked_by || '', r.approved_by || '']; }) }], 'Stravik_All_Star_' + S.period + (S.test ? '_test' : '') + '.xlsx');
       };
     } catch (e) { L.fail(e); }
@@ -119,7 +119,7 @@
       var q3 = /-(03|06|09|12)$/.test(S.period);
       var sum = function (f) { return cns.reduce(function (a, c) { return a + (c.lines || []).filter(function (l) { return !f || l.funded_by === f; }).reduce(function (b, l) { return b + Number(l.amount); }, 0); }, 0); };
       box.innerHTML = '<h2 style="margin:0 0 4px">Credit notes for ' + esc(monthName(S.period)) + '</h2>' +
-        '<p class="muted" style="margin:0 0 10px">Each approved report makes its store\'s monthly credit note (the Heroes\' rewards: 2% of the store\'s purchases of the month). Closing the month adds Store of the Month' + (q3 ? ', and closes the quarter: owner rebates and Store of the Quarter' : '') + '. ' +
+        '<p class="muted" style="margin:0 0 10px">Each approved report makes its store\'s monthly credit note (the Heroes\' rewards: 2% of its reported Stravik sales). Closing the month adds Store of the Month' + (q3 ? ', and closes the quarter: owner rebates and Store of the Quarter' : '') + '. ' +
         (d.closed ? '<b>This month is closed.</b>' : 'Close it once every report of the month is approved or rejected.') + '</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px">' + (d.can_close && !d.closed ? '<button type="button" class="btn" id="asClose">Close ' + esc(monthName(S.period)) + (q3 ? ' and the quarter' : '') + '</button>' : '') +
         (cns.length ? '<button type="button" class="btn ghost" id="asRec">Download the reconciliation</button>' : '') + '</div>' +
@@ -194,7 +194,7 @@
           (r.status === 'Rejected' ? '<div class="notice"><b>Rejected</b> by ' + who(r.rejected_by, r.rejected_at, r.reject_note) + '</div>' : '') +
           '<div class="o-groups">' +
           L.group('Rewards', [['Product value', '<b>' + rand(m.value_checked) + '</b>' + (notCov > 0.004 ? ' <span class="flag">' + rand(notCov) + ' of what was reported is not covered by invoices</span>' : '')],
-            ['Reported at buy price', rand(r.value_credited)], ["Heroes' rewards", '<b>' + rand(m.pool) + '</b> <span class="small muted">' + '2% of ' + rand(d.purchases) + ' bought from Stravik this month</span>'],
+            ['Reported at buy price', rand(r.value_credited)], ["Heroes' rewards", '<b>' + rand(m.pool) + '</b> <span class="small muted">' + '2% of the product value</span>'],
             ['Month target', rand(m.month_target) + (m.pct != null ? ' <span class="small muted">' + m.pct + '% reached</span>' : '') + (Number(m.award) > 0 ? ' ' + L.pill('Leading Store of the Month', 'Active') : '')],
             ['Quarter so far', q.value_checked != null ? rand(q.value_checked) + ' <span class="small muted">' + q.pct + '% of ' + rand(q.target) + '</span> ' + (q.tier ? L.pill(q.tier, 'Active') : '<span class="small muted">not yet Bronze</span>') : '']]) +
           L.group('Report', [['Sent', esc(L.dt(r.submitted_at)) + (r.late ? ' <span class="flag">after the 5th</span>' : '')], ['Sent by', esc(r.submitted_by || '')], ['How', esc(r.file_name || '')], ['Version', String(r.version) + (vs.length ? ' <span class="small muted">see the changes below</span>' : '')],
