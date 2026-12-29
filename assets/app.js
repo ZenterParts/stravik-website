@@ -129,7 +129,7 @@ function vehicleIndex(){
   return VIX||(VIX=dready().then(()=>{VIXR=drev();return Promise.all([loadSS(),loadFilters(),loadSA(),loadBR(),loadBAT(),loadGS(),loadStd()]).then(([ss,fl,sa,br,bt,gs,std])=>{
     const makes=new Map();const add=(label,model)=>{const k=label.toUpperCase();if(!makes.has(k))makes.set(k,{label,models:new Set()});if(model)makes.get(k).models.add(model);};
     ss.items.forEach(i=>i.apps.forEach(a=>{const m=ss.makes[a.mk];if(m&&!/other makes/i.test(m.label))add(m.label,ssCase(a.veh).replace(/^\s+|\s+$/g,""));}));
-    fl.items.forEach(i=>(i.mk||[]).forEach(mk=>{(i.mo||"").split(/[;,]/).map(x=>x.trim()).filter(Boolean).forEach(mo=>add(mk,mo));if(!i.mo)add(mk);}));
+    fl.items.forEach(i=>i.apps.forEach(a=>add(a.mk,a.mo)));
     sa.items.forEach(i=>i.apps.forEach(a=>{const m=sa.makes[a.mk];if(m)add(m.label,ssCase(a.mo).trim());}));
     br.items.forEach(i=>i.apps.forEach(a=>{const m=br.makes[a.mk];if(m&&m.veh)add(m.label,a.mo.trim());}));
     (bt.vehicles||[]).forEach(v=>{const m=bt.makes[v[0]];if(m)add(m.label,String(v[1]||"").trim());});
@@ -144,7 +144,7 @@ const mkHit=(want,have)=>{const w=lc(want),h=lc(have);return w===h||h.split(" / 
 function vehicleMatch(ix,mk,mo,yr){
   const m=lc(mo).replace(/\s+/g," ").trim(),y=parseInt(yr,10)||0;
   const ss=ix.ss.items.filter(i=>i.apps.some(a=>{const M=ix.ss.makes[a.mk];return M&&mkHit(mk,M.label)&&(!m||lc(a.veh+" "+a.mc).includes(m))&&yearIn(a.yr,y);}));
-  const fl=ix.fl.items.filter(i=>(i.mk||[]).some(x=>mkHit(mk,x))&&(!m||lc(i.mo).includes(m))&&yearIn(i.y,y));
+  const fl=ix.fl.items.filter(i=>i.apps.some(a=>fappOk(a,{mk,m,y})));
   const sa=ix.sa.items.filter(i=>i.apps.some(a=>{const M=ix.sa.makes[a.mk];return M&&mkHit(mk,M.label)&&(!m||lc(a.mo+" "+a.mc).includes(m))&&yearIn(a.yr,y);}));
   const br=ix.br.items.filter(i=>i.apps.some(a=>{const M=ix.br.makes[a.mk];return M&&M.veh&&mkHit(mk,M.label)&&(!m||lc(a.mo).includes(m))&&yearIn(a.yr,y);}));
   const bt=ix.bt.items.filter(i=>i.apps.some(a=>{const M=ix.bt.makes[a.mk];return a.rec&&M&&mkHit(mk,M.label)&&batAppOk(a,{mk:-1,mo:"",mq:m,yr:y,sg:""});}));
@@ -190,10 +190,10 @@ function ssResults(d,list,q,max){
   <div class="ftable-wrap"><table class="ftable ss"><thead><tr><th>Stravik no.</th><th>Part</th><th>Fits</th><th>OE numbers</th><th><span class="sr">Cart</span></th></tr></thead><tbody>${shown.map(x=>ssrow(d,x.i,q,-1)).join("")}</tbody></table></div>
   ${list.length>max?`<p class="rmore"><a class="btn line" href="#/steering?q=${encodeURIComponent(q)}">See all ${list.length.toLocaleString("en-US")} in the steering &amp; suspension catalogue</a></p>`:""}</div>`;
 }
-function flResults(d,list,q,max){
+function flResults(d,list,q,max,v){
   if(!list.length)return "";const shown=list.slice(0,max);
   return `<div class="rgroup"><h2>Filters <span>${list.length} ${list.length===1?"filter":"filters"}</span></h2>
-  <div class="ftable-wrap"><table class="ftable"><thead><tr><th>Stravik no.</th><th>Filter</th><th>Fits</th><th>OE / ref. numbers</th><th><span class="sr">Cart</span></th></tr></thead><tbody>${shown.map(x=>frow(d,x.i,q)).join("")}</tbody></table></div>
+  <div class="ftable-wrap"><table class="ftable"><thead><tr><th>Stravik no.</th><th>Filter</th><th>Fits</th><th>OE / ref. numbers</th><th><span class="sr">Cart</span></th></tr></thead><tbody>${shown.map(x=>frow(d,x.i,q,v)).join("")}</tbody></table></div>
   ${list.length>max?`<p class="rmore"><a class="btn line" href="/filters/?q=${encodeURIComponent(q)}">See all ${list.length} in the filter catalogue</a></p>`:""}</div>`;
 }
 // standard catalogue ranges (assets/stdcat.js): ignition coils, bulbs, horns, wiper blades, water pumps, alternators, starters, spark plugs, clutch kits
@@ -359,7 +359,7 @@ function findPage(params){
       const sv={mk:ix.sa.makes.findIndex(M=>mkHit(mk,M.label)),mo:"",yr:parseInt(yr,10)||0};
       const bv={mk:ix.br.makes.findIndex(M=>M.veh&&mkHit(mk,M.label)),mo:"",mq:lc(mo).replace(/\s+/g," ").trim(),yr:parseInt(yr,10)||0};
       box.innerHTML=`<p class="rsum"><b>${n.toLocaleString("en-US")}</b> ${n===1?"part fits":"parts fit"} <b>${esc(label)}</b></p>`+
-        (n?brResults(ix.br,r.br.map(i=>({i})),"",100,bv)+batResults(ix.bt,r.bt.map(i=>({i})),"",100,{mk:ix.bt.makes.findIndex(M=>mkHit(mk,M.label)),mo:"",mq:bv.mq,yr:bv.yr,sg:""})+ssResults(ix.ss,r.ss.map(i=>({i})),"",100)+saResults(ix.sa,r.sa.map(i=>({i})),"",100,sv)+gsResults(ix.gs,r.gs.map(i=>({i})),"",100,{mk:ix.gs.makes.findIndex(M=>mkHit(mk,M.label)),mo:"",yr:parseInt(yr,10)||0})+flResults(ix.fl,r.fl.map(i=>({i})),"",100)+r.std.map(x=>stdResults(x,"",100,(x.d.mkList.find(M=>mkHit(mk,M))||""))).join(""):`<div class="noresults"><p>No parts listed for this vehicle yet. Check the spelling of the model, or try without the year.</p></div>`)+cantFind("",label);
+        (n?brResults(ix.br,r.br.map(i=>({i})),"",100,bv)+batResults(ix.bt,r.bt.map(i=>({i})),"",100,{mk:ix.bt.makes.findIndex(M=>mkHit(mk,M.label)),mo:"",mq:bv.mq,yr:bv.yr,sg:""})+ssResults(ix.ss,r.ss.map(i=>({i})),"",100)+saResults(ix.sa,r.sa.map(i=>({i})),"",100,sv)+gsResults(ix.gs,r.gs.map(i=>({i})),"",100,{mk:ix.gs.makes.findIndex(M=>mkHit(mk,M.label)),mo:"",yr:parseInt(yr,10)||0})+flResults(ix.fl,r.fl.map(i=>({i})),"",100,{mk,m:bv.mq,y:bv.yr})+r.std.map(x=>stdResults(x,"",100,(x.d.mkList.find(M=>mkHit(mk,M))||""))).join(""):`<div class="noresults"><p>No parts listed for this vehicle yet. Check the spelling of the model, or try without the year.</p></div>`)+cantFind("",label);
     }).catch(fail);
     return;
   }
@@ -694,24 +694,51 @@ function loadFilters(){return viewed(loadFilters0);}
 function loadFilters0(){
   return FDP||(FDP=catJson("/filters.json").then(d=>{
     d.T={};d.types.forEach(t=>d.T[t[0]]={code:t[0],slug:t[1],name:t[2],one:t[3]});
-    d.items.forEach(i=>{i.keys=[fclean(i.pn)].concat((i.n||[]).map(fclean));i.text=[(i.mk||[]).join(" "),i.mo||"",i.e||"",i.d||"",d.T[i.t].one].join(" ").toLowerCase();});
+    // every vehicle the filter fits: a = [make index, model, model code, engine, fuel, cc, years]
+    d.items.forEach(i=>{
+      i.keys=[fclean(i.pn)].concat((i.n||[]).map(fclean));
+      i.apps=(i.a||[]).map(a=>{const mk=d.makes[a[0]]||"",mo=fmodel(a[1]);return {mk,mo,yr:fyears(a[6]),t:lc([mk,a[1],mo,a[2],a[3]].join(" "))};});
+      if(!i.apps.length)i.apps=(i.mk||[]).map(mk=>({mk,mo:fmodel(i.mo),yr:fyears(i.y),t:lc([mk,i.mo,i.e].join(" "))}));
+      i.about=lc([i.d,d.T[i.t].one].join(" "));
+      i.text=[...new Set(i.apps.map(a=>a.t))].join(" ")+" "+lc([(i.mk||[]).join(" "),i.mo,i.e].join(" "))+" "+i.about;});
     d.makes=[...new Set(d.items.flatMap(i=>i.mk||[]))].sort((a,b)=>a.localeCompare(b));
     return d;}).catch(e=>{FDP=null;throw e;}));
 }
+// the model without its codes and engine: "COROLLA Compact (_E11_) 1.6 Aut. (AE111_)" -> "COROLLA Compact"; "ALMERA ALMERA" -> "ALMERA"
+function fmodel(t){let w=String(t||"").replace(/\s*\(.*$/,"").replace(/\s+\d+[.,]\d.*$/,"").trim().split(/\s+/).filter(Boolean);const h=w.length/2;if(h&&w.length%2===0&&w.slice(0,h).join(" ")===w.slice(h).join(" "))w=w.slice(0,h);return w.join(" ");}
+// "02.2000-06.2005", "2002-06", "05.2010 -", "2012" -> [first year, last year]
+function fyears(t){const r=String(t||"").trim(),n=(r.match(/\d{4}/g)||[]).map(Number);if(!n.length)return null;if(n.length>1)return [n[0],n[1]];
+  const m=/^\d{4}\s*[-–]\s*(\d{2})$/.exec(r);if(m){let y=Math.floor(n[0]/100)*100+Number(m[1]);if(y<n[0])y+=100;return [n[0],y];}
+  if(/[-–]\s*$/.test(r))return [n[0],0];if(/^[-–]/.test(r))return [0,n[0]];return [n[0],n[0]];}
+const fyIn=(r,y)=>!y||!r||(y>=r[0]&&(!r[1]||y<=r[1]));
+const fappOk=(a,v)=>mkHit(v.mk,a.mk)&&(!v.m||a.t.includes(v.m))&&fyIn(a.yr,v.y);
+// the vehicles to show in a result: the ones that were searched for, otherwise the makes
+function fveh(i,q,v){
+  let apps=[];
+  if(v)apps=i.apps.filter(a=>fappOk(a,v));
+  else if(q){const w=lc(window.svq?window.svq(q):q).split(/\s+/).filter(x=>x&&!i.about.includes(x));if(w.length)apps=i.apps.filter(a=>w.every(x=>a.t.includes(x)));}
+  if(!apps.length)return i.apps.length===1&&i.mo?[(i.mk||[]).join(", "),i.mo,i.y].filter(Boolean).join(" · "):(i.mk||[]).join(", ");
+  const by=new Map();apps.forEach(a=>{const k=[a.mk,a.mo].filter(Boolean).join(" ");if(!by.has(k))by.set(k,[]);if(a.yr)by.get(k).push([a.yr[0],a.yr[1]||9999]);});
+  // ranges that touch are joined; a gap between two generations stays visible
+  const out=[...by].map(([k,l])=>{const j=[];l.sort((x,y)=>x[0]-y[0]).forEach(r=>{const p=j[j.length-1];if(p&&r[0]<=p[1]+1)p[1]=Math.max(p[1],r[1]);else j.push(r.slice());});
+    return k+(j.length?" "+j.map(r=>r[0]===r[1]?r[0]:(r[0]||"")+"–"+(r[1]===9999?"":r[1])).join(" / "):"");});
+  return out.slice(0,3).join(", ")+(out.length>3?" +"+(out.length-3)+" more":"");
+}
 const FCOUNT=(d,code)=>d.items.filter(i=>i.t===code).length;
+const FTYPEW=/^(air|oil|fuel|cabin|coolant|filters?)$/;
 function fmatch(i,q){
   if(!q)return true;
   const c=fclean(q);
   if(c.length>=3&&i.keys.some(k=>k.includes(c)))return true;
   const words=(window.svq?window.svq(q):q).toLowerCase().split(/\s+/).filter(Boolean);
-  return words.every(w=>i.text.includes(w)||(fclean(w).length>=2&&i.keys.some(k=>k.includes(fclean(w)))));
+  return words.every(w=>(FTYPEW.test(w)?i.about:i.text).includes(w.replace(/^filters$/,"filter"))||(fclean(w).length>=2&&i.keys.some(k=>k.includes(fclean(w)))));
 }
 // the final filter descriptions already start with the type ("Oil filter, spin-on – H 72 × OD 66 mm"); older ones get the type in front
 const fdesc=(d,i)=>{const s=i.d||"";return /filter/i.test(s.slice(0,40))?s:d.T[i.t].one+(s?", "+s.charAt(0).toLowerCase()+s.slice(1):"");};
-function frow(d,i,q){
+function frow(d,i,q,v){
   const c=fclean(q),hit=c.length>=3?(i.n||[]).filter(n=>fclean(n).includes(c)):[];
   const nums=hit.concat((i.n||[]).filter(n=>!hit.includes(n))),shown=nums.slice(0,3);
-  const veh=[(i.mk||[]).join(", "),i.mo,i.y].filter(Boolean).join(" · ");
+  const veh=fveh(i,q,v);
   const item={key:i.pn,no:i.pn,cat:"Filters",desc:fdesc(d,i),link:"/filter/"+i.pn+"/",kind:"filter"},on=Cart.has(i.pn);
   return `<tr data-href="/filter/${esc(i.pn)}/"><td class="fpn"><a href="/filter/${esc(i.pn)}/">${esc(i.pn)}</a></td>`+
     `<td class="fty">${(()=>{const f=fdesc(d,i),k=f.indexOf(" – ");return k>0?`<b>${esc(f.slice(0,k))}</b> <span>${esc(f.slice(k+3))}</span>`:`<b>${esc(f)}</b>`;})()}</td>`+
